@@ -5,10 +5,10 @@ const vm = require('vm');
 // 载入 V9 策略（含 evaluateBlockStrongV9）
 const sandbox = {};
 vm.createContext(sandbox);
-vm.runInContext(fs.readFileSync(path.join(__dirname, 'v9', 'js', 'strategy.js'), 'utf8'), sandbox);
+vm.runInContext(fs.readFileSync(path.join(__dirname, 'js', 'strategy.js'), 'utf8'), sandbox);
 const { handleRate, evaluateBlockStrongV9 } = sandbox;
 
-const ROOT = path.join(__dirname, 'v8', 'cache');
+const ROOT = path.join(__dirname, '..', 'v8', 'cache');
 
 function loadRows(f) {
   try {
@@ -45,7 +45,7 @@ const files = [];
 })(ROOT);
 for (const f of files) f.sig = classify(f.arr);
 
-const cal = JSON.parse(fs.readFileSync(path.join(__dirname, 'v9', 'calendar.json'), 'utf8'));
+const cal = JSON.parse(fs.readFileSync(path.join(__dirname, 'calendar.json'), 'utf8'));
 const idxOf = new Map(cal.map((d, i) => [d, i]));
 const dateInfo = d => { const i = idxOf.get(d); if (i === undefined) return null; return { td: d, pd1: cal[i - 1], pd2: cal[i - 2] }; };
 const pick = (kind, tf, pred) => files.filter(f => f.kind === kind && f.typeFolder === tf && pred(f.sig));
