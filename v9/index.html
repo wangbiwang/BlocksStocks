@@ -6,7 +6,7 @@
         <title>BlocksStocks V9 · 主线龙头</title>
         <!-- 引入样式文件 -->
         <link rel="stylesheet" href="./lib/elementplus.css" />
-        <link rel="stylesheet" type="text/css" href="./css/index.css" />
+        <link rel="stylesheet" type="text/css" href="./css/index.css?v=V9.20260913-11" />
     </head>
     <body>
         <div id="app">
@@ -18,112 +18,110 @@
                         <a href="./preselect.html" class="page-tab">当日预筛</a>
                     </div>
                     <span class="time-display">{{ Intervals.time }}</span>
-                    <el-button
-                        class="nav-button"
-                        :disabled="GlobalState.isRequesting"
-                        @click="jumpToValidDate(-1)"
-                        size="small"
-                        circle
-                        title="跳转到上一个有 Block 强势结果的日期"
-                    >
-                        <el-icon><d-arrow-left /></el-icon>
-                    </el-button>
-                    <el-button
-                        class="nav-button"
-                        :disabled="GlobalState.isRequesting"
-                        @click="changeDate(-1)"
-                        size="small"
-                        circle
-                    >
-                        <el-icon><arrow-left /></el-icon>
-                    </el-button>
-                    <el-date-picker
-                        class="date-picker"
-                        v-model="Dates.requestDate"
-                        type="date"
-                        format="YYYY/MM/DD"
-                        placeholder="选择日期"
-                        :disabled-date="Dates.disabledDate"
-                        :disabled="GlobalState.isRequesting"
-                        @change="Submit"
-                    >
-                    </el-date-picker>
-                    <el-button
-                        class="nav-button"
-                        :disabled="GlobalState.isRequesting"
-                        @click="changeDate(1)"
-                        size="small"
-                        circle
-                    >
-                        <el-icon><arrow-right /></el-icon>
-                    </el-button>
-                    <el-button
-                        class="nav-button"
-                        :disabled="GlobalState.isRequesting"
-                        @click="jumpToValidDate(1)"
-                        size="small"
-                        circle
-                        title="跳转到下一个有 Block 强势结果的日期"
-                    >
-                        <el-icon><d-arrow-right /></el-icon>
-                    </el-button>
-                    <el-button
-                        type="primary"
-                        size="small"
-                        @click="Submit"
-                        :disabled="GlobalState.isRequesting"
-                        :loading="GlobalState.isRequesting"
-                    >
-                        查询
-                    </el-button>
-                    <el-button
-                        type="success"
-                        size="small"
-                        @click="downloadCacheData"
-                        :disabled="GlobalState.isRequesting"
-                        style="margin-left: 8px"
-                    >
-                        下载
-                    </el-button>
-                    <el-button
-                        type="success"
-                        size="small"
-                        @click="startBacktest"
-                        :disabled="Backtest.isRunning"
-                        :loading="Backtest.isRunning"
-                        style="margin-left: 8px"
-                    >
-                        回测
-                    </el-button>
-                    <el-input-number
-                        v-model="Backtest.intervalSeconds"
-                        :min="1"
-                        :max="300"
-                        :step="1"
-                        size="small"
-                        controls-position="right"
-                        style="width: 80px; margin-left: 4px"
-                        :disabled="Backtest.isRunning"
-                    ></el-input-number>
-                    <span style="margin-left: 2px; font-size: 12px; color: #666">秒</span>
-                    <el-button
-                        type="danger"
-                        size="small"
-                        @click="stopBacktest"
-                        v-if="Backtest.isRunning"
-                        style="margin-left: 4px"
-                    >
-                        停止
-                    </el-button>
-                    <span v-if="Backtest.result.totalDays > 0" style="margin-left: 12px; font-size: 13px">
-                        总:{{ Backtest.result.totalDays }} | 可购:{{ Backtest.result.buyableDays }} | 胜率:{{
-                        Backtest.result.winRate }}
-                    </span>
+
+                    <!-- 日期导航：步进 / 跳转到下一个有效日期 / 日期选择 -->
+                    <div class="date-nav">
+                        <el-button
+                            class="nav-button nav-jump"
+                            :disabled="GlobalState.isRequesting"
+                            @click="jumpToValidDate(-1)"
+                            size="small"
+                            circle
+                            title="跳转到上一个有 Block 强势结果的日期"
+                        >
+                            <el-icon><d-arrow-left /></el-icon>
+                        </el-button>
+                        <el-button
+                            class="nav-button"
+                            :disabled="GlobalState.isRequesting"
+                            @click="changeDate(-1)"
+                            size="small"
+                            circle
+                            title="前一个交易日"
+                        >
+                            <el-icon><arrow-left /></el-icon>
+                        </el-button>
+                        <el-date-picker
+                            class="date-picker"
+                            v-model="Dates.requestDate"
+                            type="date"
+                            format="YYYY/MM/DD"
+                            placeholder="选择日期"
+                            :disabled-date="Dates.disabledDate"
+                            :disabled="GlobalState.isRequesting"
+                            @change="Submit"
+                        >
+                        </el-date-picker>
+                        <el-button
+                            class="nav-button"
+                            :disabled="GlobalState.isRequesting"
+                            @click="changeDate(1)"
+                            size="small"
+                            circle
+                            title="后一个交易日"
+                        >
+                            <el-icon><arrow-right /></el-icon>
+                        </el-button>
+                        <el-button
+                            class="nav-button nav-jump"
+                            :disabled="GlobalState.isRequesting"
+                            @click="jumpToValidDate(1)"
+                            size="small"
+                            circle
+                            title="跳转到下一个有 Block 强势结果的日期"
+                        >
+                            <el-icon><d-arrow-right /></el-icon>
+                        </el-button>
+                    </div>
+
+                    <!-- 操作组：查询 / 回测 -->
+                    <div class="action-group">
+                        <el-button
+                            type="primary"
+                            size="small"
+                            @click="Submit"
+                            :disabled="GlobalState.isRequesting"
+                            :loading="GlobalState.isRequesting"
+                        >
+                            查询
+                        </el-button>
+                        <el-button
+                            size="small"
+                            @click="startBacktest"
+                            :disabled="Backtest.isRunning"
+                            :loading="Backtest.isRunning"
+                        >
+                            回测
+                        </el-button>
+                        <el-input-number
+                            class="interval-input"
+                            v-model="Backtest.intervalSeconds"
+                            :min="1"
+                            :max="300"
+                            :step="1"
+                            size="small"
+                            controls-position="right"
+                            :disabled="Backtest.isRunning"
+                        ></el-input-number>
+                        <span class="unit-label">秒</span>
+                        <el-button type="danger" size="small" @click="stopBacktest" v-if="Backtest.isRunning">
+                            停止
+                        </el-button>
+                        <span class="backtest-result" v-if="Backtest.result.totalDays > 0">
+                            总:{{ Backtest.result.totalDays }} | 可购:{{ Backtest.result.buyableDays }} | 胜率:{{
+                                Backtest.result.winRate
+                            }}
+                        </span>
+                        <span class="backtest-countdown" v-if="Backtest.countdown > 0" title="等待间隔结束后自动切换下一个交易日">
+                            <span class="countdown-dot"></span>下一日 {{ Backtest.countdown }}s
+                        </span>
+                    </div>
+
                     <el-button class="theme-toggle" @click="GlobalState.toggleTheme" size="small" circle>
                         <el-icon v-if="GlobalState.isDarkTheme"><opportunity /></el-icon>
                         <el-icon v-else><moon /></el-icon>
                     </el-button>
-                    <span style="font-size: 11px; color: #999; white-space: nowrap">V9.20260908-1</span>
+                    <span class="version-tag">V9.20260913-11</span>
                 </div>
 
                 <!-- 上部分：行业 table + 概念 table -->
@@ -158,7 +156,7 @@
                                     type="warning"
                                     size="small"
                                     class="cache-tag"
-                                    @click="clearIndustriesCache"
+                                    title="当前显示的是本地缓存的数据，不是刚抓取的"
                                 >
                                     缓存
                                 </el-tag>
@@ -372,7 +370,7 @@
                                     type="warning"
                                     size="small"
                                     class="cache-tag"
-                                    @click="clearConceptsCache"
+                                    title="当前显示的是本地缓存的数据，不是刚抓取的"
                                 >
                                     缓存
                                 </el-tag>
@@ -592,7 +590,7 @@
                                     type="warning"
                                     size="small"
                                     class="cache-tag"
-                                    @click="clearStocksCache"
+                                    title="当前显示的是本地缓存的数据，不是刚抓取的"
                                 >
                                     缓存
                                 </el-tag>
@@ -621,7 +619,16 @@
 
                                                                     <template #default="{ row }">
 
-                                                                        <a :href="`https://stockpage.10jqka.com.cn/${row.code}/`" target="_blank" rel="noopener" class="stock-link" @click.stop>{{ row['股票简称'] }}</a>
+                                                                        <a
+                                                                            :href="`https://stockpage.10jqka.com.cn/${row.code}/`"
+                                                                            target="_blank"
+                                                                            rel="noopener"
+                                                                            class="stock-link"
+                                                                            @click.stop
+                                                                            @mouseenter="showStockKline(row, $event)"
+                                                                            @mouseleave="hideStockKline"
+                                                                            >{{ row['股票简称'] }}</a
+                                                                        >
 
                                                                     </template>
 
@@ -828,13 +835,13 @@
                                         </div>
                                     </template>
                                     <template #default="{ row }">
-                                        <span v-if="row['昨日涨停']" style="color: #f56c6c; font-weight: 700">
+                                        <span v-if="row['昨日涨停']" class="limit-up-cell">
                                             {{ row[Dates.shareDate.pd1]?.涨停时间 || "--:--" }}
-                                            <span style="font-weight: 400; color: #999; margin-left: 2px"
+                                            <span class="limit-board-count"
                                                 >{{ row[Dates.shareDate.pd1]?.连板天数 || 0 }}板</span
                                             >
                                         </span>
-                                        <span v-else style="color: #999">-</span>
+                                        <span v-else class="text-dim">-</span>
                                     </template>
                                 </el-table-column>
                             </el-table>
@@ -859,10 +866,11 @@
         <script src="./lib/hexin-v.js"></script>
         <!-- v5 自定义模块 -->
         <script src="./js/utils.js"></script>
-        <script src="./js/strategy.js?v=V9.20260908-1"></script>
-        <script src="./js/strategy-preselect.js?v=V9.20260908-1"></script>
-        <script src="./js/proxy-client.js"></script>
-        <script src="./js/strategy-v9.js?v=V9.20260908-1"></script>
-        <script src="./js/index.js?v=V9.20260908-1"></script>
+        <script src="./js/kline.js?v=V9.20260913-11"></script>
+        <script src="./js/strategy.js?v=V9.20260913-11"></script>
+        <script src="./js/strategy-preselect.js?v=V9.20260913-11"></script>
+        <script src="./js/proxy-client.js?v=V9.20260913-11"></script>
+        <script src="./js/strategy-v9.js?v=V9.20260913-11"></script>
+        <script src="./js/index.js?v=V9.20260913-11"></script>
     </body>
 </html>

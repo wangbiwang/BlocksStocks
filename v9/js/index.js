@@ -108,6 +108,8 @@ async function fetchWithRetry(requestParams, question, options = {}) {
             const data = res?.data?.data?.answer?.[0]?.txt?.[0]?.content?.components?.[0]?.data?.datas
 
             if (Array.isArray(data) && data.length > 0 ? data[0]['code'] : true) {
+                // 把“本次响应是否来自服务端缓存”挂在结果上，交给上层汇总
+                if (data && typeof data === 'object') data._cached = !!res?._cached
                 return data
             }
             throw new Error('Invalid data')
@@ -207,6 +209,9 @@ function createDataModule(config) {
             }
 
             const successResults = results.filter(Boolean)
+
+            // 本次查询是否全部命中服务端缓存 —— 回测据此决定“直接跳过等待”还是“按间隔等”
+            module.isFromCache = successResults.length > 0 && successResults.every((r) => r._cached)
 
             if (successResults.length === questions.length) {
                 cache[targetKey] = successResults
@@ -540,6 +545,8 @@ const App = {
             isRunning: false,
             shouldStop: false,
             timeoutId: null,
+            countdownTimer: null,
+            countdown: 0,                 // 等待下一日时的剩余秒数（0 = 不在等待）
             intervalSeconds: 30,
             consecutiveErrors: 0,
             result: {
@@ -798,6 +805,25 @@ const App = {
         }
 
         /* ================================================================
+         * 个股走势弹窗（hover 股票简称触发，见 js/kline.js）
+         * ================================================================ */
+
+        const showStockKline = (row, event) => {
+            if (typeof KlinePopover === 'undefined' || !row?.code) return
+            KlinePopover.show({
+                code: row.code,
+                name: row['股票简称'],
+                anchor: event?.currentTarget,
+                date: Dates.shareDate.td,
+            })
+        }
+
+        const hideStockKline = () => {
+            if (typeof KlinePopover === 'undefined') return
+            KlinePopover.scheduleHide(180)
+        }
+
+        /* ================================================================
          * 缓存管理
          * ================================================================ */
 
@@ -831,94 +857,29 @@ const App = {
         }
 
         /* ================================================================
-         * 数据下载
-         * ================================================================ */
-
-        const downloadCacheData = async () => {
-            const { td, tdcn } = Dates.shareDate
-            if (!td) {
-                ElementPlus.ElMessage.warning('请先选择日期')
-                return
-            }
-
-            try {
-                const industriesData = Industries.Data[0].filters || []
-                const conceptsData = Concepts.Data[0].filters || []
-                const stocksData = Stocks.Data[0].filters || []
-
-                if (!industriesData.length && !conceptsData.length && !stocksData.length) {
-                    ElementPlus.ElMessage.warning('没有可下载的数据')
-                    return
-                }
-
-                const zip = new JSZip()
-                const folderName = td
-                const folder = zip.folder(folderName)
-
-                if (industriesData.length > 0) {
-                    folder.file(
-                        `industry_${td}.json`,
-                        JSON.stringify({
-                            fetchTime: new Date().toISOString(),
-                            date: td,
-                            dateCn: tdcn,
-                            count: industriesData.length,
-                            dates: Dates.shareDate,
-                            data: industriesData,
-                        }, null, 2),
-                    )
-                }
-
-                if (conceptsData.length > 0) {
-                    folder.file(
-                        `concept_${td}.json`,
-                        JSON.stringify({
-                            fetchTime: new Date().toISOString(),
-                            date: td,
-                            dateCn: tdcn,
-                            count: conceptsData.length,
-                            dates: Dates.shareDate,
-                            data: conceptsData,
-                        }, null, 2),
-                    )
-                }
-
-                if (stocksData.length > 0) {
-                    folder.file(
-                        `stock_${td}.json`,
-                        JSON.stringify({
-                            fetchTime: new Date().toISOString(),
-                            date: td,
-                            dateCn: tdcn,
-                            count: stocksData.length,
-                            dates: Dates.shareDate,
-                            data: stocksData,
-                        }, null, 2),
-                    )
-                }
-
-                const blob = await zip.generateAsync({ type: 'blob' })
-                const url = URL.createObjectURL(blob)
-                const a = document.createElement('a')
-                a.href = url
-                a.download = `${td}.zip`
-                document.body.appendChild(a)
-                a.click()
-                document.body.removeChild(a)
-                URL.revokeObjectURL(url)
-
-                ElementPlus.ElMessage.success(
-                    `已下载 ${td}.zip：行业${industriesData.length} 概念${conceptsData.length} 股票${stocksData.length}`,
-                )
-            } catch (error) {
-                console.error('下载数据失败:', error)
-                ElementPlus.ElMessage.error('下载数据失败')
-            }
-        }
-
-        /* ================================================================
          * 回测功能
          * ================================================================ */
+
+        /**
+         * 等待下一日时的倒计时（缓存命中会立即切换，那时不启动）
+         */
+        const stopBacktestCountdown = () => {
+            if (Backtest.countdownTimer) {
+                clearInterval(Backtest.countdownTimer)
+                Backtest.countdownTimer = null
+            }
+            Backtest.countdown = 0
+        }
+
+        const startBacktestCountdown = (seconds) => {
+            stopBacktestCountdown()
+            Backtest.countdown = Math.max(0, Math.round(seconds))
+            if (Backtest.countdown <= 0) return
+            Backtest.countdownTimer = setInterval(() => {
+                Backtest.countdown = Math.max(0, Backtest.countdown - 1)
+                if (Backtest.countdown === 0) stopBacktestCountdown()
+            }, 1000)
+        }
 
         const startBacktest = async () => {
             Backtest.isRunning = true
@@ -930,9 +891,11 @@ const App = {
                 clearTimeout(Backtest.timeoutId)
                 Backtest.timeoutId = null
             }
+            stopBacktestCountdown()
 
             const autoSwitch = async () => {
                 if (Backtest.shouldStop) {
+                    stopBacktestCountdown()
                     Backtest.isRunning = false
                     return
                 }
@@ -942,6 +905,7 @@ const App = {
                 const idx = list.indexOf(current)
 
                 if (idx === -1 || idx >= list.length - 1) {
+                    stopBacktestCountdown()
                     Backtest.isRunning = false
                     debugLog('[自动切换] 已到达最后一个交易日，停止自动切换')
                     return
@@ -974,11 +938,16 @@ const App = {
                     const isFromCache = Industries.isFromCache && Concepts.isFromCache
 
                     if (isFromCache) {
+                        stopBacktestCountdown()
                         debugLog('[自动切换] 数据来自缓存，立即切换到下一个交易日')
                         autoSwitch()
                     } else {
                         debugLog(`[自动切换] 数据加载完成，等待${Backtest.intervalSeconds}秒后进行下一次切换`)
-                        Backtest.timeoutId = setTimeout(autoSwitch, Backtest.intervalSeconds * 1000)
+                        startBacktestCountdown(Backtest.intervalSeconds)
+                        Backtest.timeoutId = setTimeout(() => {
+                            stopBacktestCountdown()
+                            autoSwitch()
+                        }, Backtest.intervalSeconds * 1000)
                     }
                 } catch (error) {
                     console.error('[自动切换] 数据加载失败:', error)
@@ -990,6 +959,7 @@ const App = {
                         debugLog('[自动切换] 连续三次错误，自动停止')
                         Backtest.shouldStop = true
                         Backtest.isRunning = false
+                        stopBacktestCountdown()
                         if (Backtest.timeoutId) {
                             clearTimeout(Backtest.timeoutId)
                             Backtest.timeoutId = null
@@ -998,7 +968,11 @@ const App = {
                     }
 
                     debugLog(`[自动切换] 等待${Backtest.intervalSeconds}秒后继续尝试`)
-                    Backtest.timeoutId = setTimeout(autoSwitch, Backtest.intervalSeconds * 1000)
+                    startBacktestCountdown(Backtest.intervalSeconds)
+                    Backtest.timeoutId = setTimeout(() => {
+                        stopBacktestCountdown()
+                        autoSwitch()
+                    }, Backtest.intervalSeconds * 1000)
                 }
             }
 
@@ -1012,6 +986,7 @@ const App = {
                 clearTimeout(Backtest.timeoutId)
                 Backtest.timeoutId = null
             }
+            stopBacktestCountdown()
             Backtest.isRunning = false
             Backtest.consecutiveErrors = 0
             debugLog('[自动切换] 已停止')
@@ -1054,11 +1029,15 @@ const App = {
                 clearTimeout(Backtest.timeoutId)
                 Backtest.timeoutId = null
             }
+            stopBacktestCountdown()
 
             // 中断所有进行中的请求
             Industries.abort()
             Concepts.abort()
             Stocks.abort()
+
+            // 销毁走势弹窗（echarts 实例）
+            if (typeof KlinePopover !== 'undefined') KlinePopover.destroy()
         })
 
         /* ================================================================
@@ -1091,13 +1070,14 @@ const App = {
             handleIndustryRowClick,
             handleConceptRowClick,
             handleStockRowClick,
+            showStockKline,
+            hideStockKline,
             industryRowClassName,
             conceptRowClassName,
             stockRowClassName,
             clearIndustriesCache,
             clearConceptsCache,
             clearStocksCache,
-            downloadCacheData,
             Backtest,
             startBacktest,
             stopBacktest,

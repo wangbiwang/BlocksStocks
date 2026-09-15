@@ -49,6 +49,8 @@ async function proxyRequest(axiosConfig, timeout = 20000) {
 
     return {
       status: result.status,
+      // 透传服务端缓存标记：回测靠它决定“缓存就跳过等待”
+      _cached: !!result._cached,
       data: {
         data: {
           answer: [{ txt: [{ content: { components: [{ data: { datas: result.data || [] } }] } }] }],

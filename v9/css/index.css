@@ -54,11 +54,11 @@
 
     /* ---- 文字 ---- */
     --text-primary:       #e6e8ec;   /* 面板标题 */
-    --text-secondary:     #8896a6;   /* 次要说明 */
+    --text-secondary:     #93a1b3;   /* 次要说明 */
     --text-table:         #c4c9d1;   /* 表格数据 */
-    --text-table-header:  #8896a6;   /* 表头文字 */
-    --text-subtitle:      #5c697a;   /* 子标题/日期标注 */
-    --text-muted:         #444e5c;   /* 禁用/占位 */
+    --text-table-header:  #93a1b3;   /* 表头文字 */
+    --text-subtitle:      #7d8b9e;   /* 子标题/日期标注 */
+    --text-muted:         #4a5563;   /* 禁用/占位 */
 
     /* ---- 边框（比 v3 可见度更高） ---- */
     --border-control:   #262d38;   /* 控制栏边框 */
@@ -133,8 +133,8 @@ body.light-theme {
     --text-secondary:     #6b7280;
     --text-table:         #111827;
     --text-table-header:  #374151;
-    --text-subtitle:      #9ca3af;
-    --text-muted:         #d1d5db;
+    --text-subtitle:      #6b7280;
+    --text-muted:         #cbd5e1;
 
     /* ---- 边框 ---- */
     --border-control:   #e5e7eb;
@@ -199,9 +199,8 @@ html, body, #app {
 .global-control-bar {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 14px;
-    padding: 0 var(--spacing-xl);
+    gap: 10px;
+    padding: 0 var(--spacing-lg);
     background: var(--bg-control-bar);
     color: var(--text-table);
     border-radius: var(--radius-lg);
@@ -213,38 +212,62 @@ html, body, #app {
 }
 
 .global-control-bar .time-display {
-    color: var(--text-table);
-    font-weight: 600;
-    font-size: 14px;
+    color: var(--text-secondary);
+    font-weight: 500;
+    font-size: 13px;
     font-variant-numeric: tabular-nums;
-    min-width: 150px;
+    min-width: 132px;
     height: var(--control-item-h-sm);
     line-height: var(--control-item-h-sm);
     flex-shrink: 0;
 }
 
-.global-control-bar .nav-button {
-    width: var(--control-item-h-sm);
+/* ---- 日期导航：整组收进一个内嵌控件 ---- */
+.global-control-bar .date-nav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
     height: var(--control-item-h-sm);
+    padding: 0 4px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-md);
+    flex-shrink: 0;
+    transition: border-color var(--transition-fast);
+}
+
+.global-control-bar .date-nav:hover {
+    border-color: var(--color-accent-dim);
+}
+
+.global-control-bar .date-nav .nav-button {
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
     padding: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid var(--border-control);
-    background: var(--bg-table-header);
-    color: var(--text-table);
-    transition: background var(--transition-fast),
-                border-color var(--transition-fast);
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+    transition: background var(--transition-fast), color var(--transition-fast);
 }
 
-.global-control-bar .nav-button:hover:not(.is-disabled) {
+.global-control-bar .date-nav .nav-button:hover:not(.is-disabled) {
     background: var(--bg-table-hover);
-    border-color: var(--color-accent);
+    color: var(--color-accent);
 }
 
-.global-control-bar .nav-button.is-disabled {
-    opacity: 0.4;
+.global-control-bar .date-nav .nav-button.is-disabled {
+    opacity: 0.35;
     cursor: not-allowed;
+}
+
+/* 跨板块跳转比逐日步进低一档，避免一排按钮争抢注意力 */
+.global-control-bar .date-nav .nav-button.nav-jump {
+    color: var(--text-subtitle);
 }
 
 .global-control-bar .theme-toggle {
@@ -254,37 +277,39 @@ html, body, #app {
     color: var(--text-table);
 }
 
-.global-control-bar .date-picker {
-    height: var(--control-item-h-sm);
-    line-height: var(--control-item-h-sm);
+.global-control-bar .date-nav .date-picker {
+    width: 148px;
+    height: 28px;
+    line-height: 28px;
     flex-shrink: 0;
 }
 
-.global-control-bar .date-picker .el-input__wrapper {
-    background: var(--bg-panel);
-    border: 1px solid var(--border-control);
-    border-radius: var(--radius-md);
+/* 日期框嵌在 .date-nav 里，容器由外层提供，这里去掉自己的边框 */
+.global-control-bar .date-nav .date-picker .el-input__wrapper {
+    background: transparent;
+    border: none;
     box-shadow: none;
-    transition: border-color var(--transition-fast);
-    height: var(--control-item-h);
-    line-height: var(--control-item-h);
-    padding: 0 var(--spacing-sm);
-    flex-shrink: 0;
+    padding: 0 4px;
+    height: 28px;
 }
 
-.global-control-bar .date-picker .el-input__wrapper:hover,
-.global-control-bar .date-picker .el-input__wrapper.is-focus {
-    border-color: var(--color-accent);
-}
-.global-control-bar .date-picker .el-input__wrapper.is-focus {
-    box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.15);
-}
-.global-control-bar .date-picker .el-input__wrapper.is-focus .el-input__inner {
-    color: var(--color-accent);
+.global-control-bar .date-nav .date-picker .el-input__wrapper:hover,
+.global-control-bar .date-nav .date-picker .el-input__wrapper.is-focus {
+    border: none;
+    box-shadow: none;
 }
 
-.global-control-bar .date-picker .el-input__inner {
+.global-control-bar .date-nav .date-picker .el-input__inner {
     color: var(--text-table);
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.global-control-bar .date-nav .date-picker .el-input__prefix,
+.global-control-bar .date-nav .date-picker .el-input__suffix {
+    color: var(--text-subtitle);
 }
 
 .global-control-bar .el-button {
@@ -303,6 +328,72 @@ html, body, #app {
 .global-control-bar .theme-toggle i {
     font-size: 15px;
     line-height: 1;
+}
+
+/* Element Plus 会给相邻按钮加 margin-left，统一改由容器 gap 控制 */
+.global-control-bar .el-button + .el-button {
+    margin-left: 0;
+}
+
+.global-control-bar .action-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.global-control-bar .action-group .interval-input {
+    width: 78px;
+}
+
+.global-control-bar .unit-label {
+    font-size: 12px;
+    color: var(--text-subtitle);
+}
+
+.global-control-bar .backtest-result {
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* 回测等待下一日时的倒计时（缓存命中的日期不会出现） */
+.global-control-bar .backtest-countdown {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgba(88, 166, 255, 0.14);
+    color: var(--color-accent);
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.global-control-bar .backtest-countdown .countdown-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: pulse 1s ease-in-out infinite;
+}
+
+.global-control-bar .version-tag {
+    font-size: 11px;
+    color: var(--text-subtitle);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 窄窗口优先保住功能控件，版本号让位 */
+@media (max-width: 1280px) {
+    .global-control-bar .version-tag {
+        display: none;
+    }
 }
 
 /* ================================================================
@@ -479,6 +570,8 @@ html, body, #app {
     overflow: hidden;
     text-overflow: ellipsis;
     color: var(--text-table);
+    /* 等宽数字：涨跌幅、金额等数值列上下对齐 */
+    font-variant-numeric: tabular-nums;
 }
 
 /* ---- 表头子标题 ---- */
@@ -490,7 +583,7 @@ html, body, #app {
 }
 
 .column-subtitle {
-    font-size: 9px;
+    font-size: 10px;
     color: var(--text-subtitle);
     font-weight: 400;
     margin-top: 1px;
@@ -540,6 +633,23 @@ html, body, #app {
 
 .f600 {
     font-weight: 600;
+}
+
+/* 弱化文字（占位、次要标注） */
+.text-dim {
+    color: var(--text-subtitle);
+}
+
+/* 涨停详情：时间用涨色，连板天数弱化 */
+.limit-up-cell {
+    color: var(--color-up);
+    font-weight: 700;
+}
+
+.limit-up-cell .limit-board-count {
+    color: var(--text-subtitle);
+    font-weight: 400;
+    margin-left: 2px;
 }
 
 /* ================================================================
@@ -608,41 +718,143 @@ html, body, #app {
 .el-picker__popper {
     background-color: var(--bg-panel) !important;
     border: 1px solid var(--border-control) !important;
-    box-shadow: var(--shadow-control) !important;
+    border-radius: var(--radius-lg) !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55) !important;
+    padding: 2px;
 }
+
+body.light-theme .el-picker__popper {
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14) !important;
+}
+
+/* 箭头跟随面板底色，否则暗色下会露出一块白 */
+.el-picker__popper .el-popper__arrow::before {
+    background: var(--bg-panel) !important;
+    border: 1px solid var(--border-control) !important;
+}
+
+/* 关键：Element Plus 的白底画在 .el-picker-panel 上（不是外层 popper），
+   只改外层会被这层白盖住 —— 结果就是深色页面里弹出个白面板，浅色文字全看不清 */
+.el-picker__popper .el-picker-panel,
+.el-picker__popper .el-picker-panel__footer {
+    background-color: var(--bg-panel) !important;
+    color: var(--text-table) !important;
+}
+
+.el-picker__popper .el-picker-panel__footer {
+    border-top: 1px solid var(--border-row) !important;
+}
+
+/* footer 的“此刻 / 确定” */
+.el-picker__popper .el-picker-panel__footer .el-button {
+    background-color: transparent !important;
+    border-color: var(--border-control) !important;
+    color: var(--text-table) !important;
+}
+
+.el-picker__popper .el-picker-panel__footer .el-button:hover:not(.is-disabled) {
+    color: var(--color-accent) !important;
+    border-color: var(--color-accent) !important;
+}
+
+.el-picker__popper .el-picker-panel__footer .el-button.is-disabled {
+    opacity: 0.4;
+}
+
 .el-picker__popper .el-date-picker__header-label,
 .el-picker__popper .el-date-table td {
     color: var(--text-table) !important;
 }
-/* Element Plus 2.7.7 单元格结构为 .el-date-table-cell / .el-date-table-cell__text（旧 .cell 选择器失效） */
-.el-picker__popper .el-date-table td.disabled .el-date-table-cell__text {
-    color: var(--text-muted) !important;
-}
-/* 选中日：主色圆角块，白字加粗 */
-.el-picker__popper .el-date-table td.current:not(.disabled) .el-date-table-cell {
-    background-color: var(--color-accent) !important;
-    border-radius: 6px;
-}
-.el-picker__popper .el-date-table td.current:not(.disabled) .el-date-table-cell__text {
-    color: #ffffff !important;
+
+/* ---- 头部：月份标题 + 翻页按钮 ---- */
+.el-picker__popper .el-date-picker__header-label {
+    font-size: 14px;
     font-weight: 600;
+    /* 同样不能用 --text-primary：浅色主题里它是白字，会看不见 */
+    color: var(--text-table) !important;
 }
-/* 今天（未选中时）：主色文字 */
-.el-picker__popper .el-date-table td.today:not(.current) .el-date-table-cell__text {
-    color: var(--color-accent);
-    font-weight: 500;
+
+.el-picker__popper .el-date-picker__header-label:hover {
+    color: var(--color-accent) !important;
 }
-/* hover：浅色圆角块 */
-.el-picker__popper .el-date-table td.available:not(.disabled):hover .el-date-table-cell {
-    background-color: var(--bg-table-hover) !important;
-    border-radius: 6px;
-}
-/* DatePicker 头部按钮 */
+
 .el-picker__popper .el-date-picker__header button {
     color: var(--text-secondary);
+    background: transparent;
 }
+
 .el-picker__popper .el-date-picker__header button:hover {
     color: var(--color-accent);
+    background: var(--bg-table-hover);
+    border-radius: var(--radius-sm);
+}
+
+/* ---- 星期表头 ---- */
+.el-picker__popper .el-date-table th {
+    padding-bottom: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-subtitle);
+    border-bottom: 1px solid var(--border-row);
+}
+
+/* ---- 单元格 ---- */
+/* Element Plus 会给不可选的格子铺一层浅色底，在暗色面板里最扎眼，先去掉 */
+.el-picker__popper .el-date-table td .el-date-table-cell {
+    background-color: transparent !important;
+}
+
+.el-picker__popper .el-date-table td .el-date-table-cell__text {
+    border-radius: var(--radius-md);
+}
+
+/* 可选日期：实色文字（不透明），面板里最清楚的一档
+   文字用表格数据色：暗色 #c4c9d1 / 浅色 #111827。
+   不能用 --text-primary —— 浅色主题里它是给深色标题栏用的白字 */
+.el-picker__popper .el-date-table td.available:not(.disabled) .el-date-table-cell__text {
+    color: var(--text-table) !important;
+    opacity: 1;
+    font-weight: 500;
+}
+
+.el-picker__popper .el-date-table td.available:not(.disabled):hover .el-date-table-cell {
+    background-color: rgba(88, 166, 255, 0.16) !important;
+}
+
+/* hover 时保持实色，底块由上面的规则提供 */
+.el-picker__popper .el-date-table td.available:not(.disabled):hover .el-date-table-cell__text {
+    color: var(--text-table) !important;
+    opacity: 1;
+}
+
+/* 不可选（超范围 / 周末）与跨月日期：同一个文字色压到 40% 不透明度，
+   也就是“颜色虚一点、透明一点”，仍然看得见 */
+.el-picker__popper .el-date-table td.disabled .el-date-table-cell__text,
+.el-picker__popper .el-date-table td.prev-month .el-date-table-cell__text,
+.el-picker__popper .el-date-table td.next-month .el-date-table-cell__text {
+    color: var(--text-table) !important;
+    opacity: 0.4;
+    font-weight: 400;
+}
+
+.el-picker__popper .el-date-table td.disabled .el-date-table-cell {
+    cursor: not-allowed;
+}
+
+/* 今天（未选中）：主色描边，不跟选中态抢位置 */
+.el-picker__popper .el-date-table td.today:not(.current):not(.disabled) .el-date-table-cell__text {
+    color: var(--color-accent) !important;
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px var(--color-accent-dim);
+}
+
+/* 选中日：主色圆角块（Element Plus 把底色画在 __text 上，不是 cell 上） */
+.el-picker__popper .el-date-table td.current:not(.disabled) .el-date-table-cell__text {
+    background-color: var(--color-accent) !important;
+    color: var(--color-white) !important;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    box-shadow: none;
 }
 
 /* ================================================================
@@ -658,7 +870,7 @@ html, body, #app {
 .el-button--default:hover:not(.is-disabled) {
     --el-button-bg-color: var(--bg-table-hover);
     --el-button-border-color: var(--color-accent);
-    --el-button-text-color: var(--text-primary);
+    --el-button-text-color: var(--text-table);
 }
 
 /* 输入框数字选择器 */
@@ -673,7 +885,6 @@ html, body, #app {
  * 缓存标签
  * ================================================================ */
 .cache-tag {
-    cursor: pointer;
     margin-left: var(--spacing-xs);
 }
 
@@ -704,4 +915,133 @@ html, body, #app {
 }
 .stock-link:hover {
     text-decoration: underline;
+}
+
+/* ================================================================
+ * 个股走势弹窗（hover 蜡烛图）
+ * ================================================================ */
+.kline-popover {
+    position: fixed;
+    z-index: 3000;
+    display: none;
+    width: 520px;
+    padding: 10px 12px 12px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+body.light-theme .kline-popover {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+}
+
+.kline-popover .kline-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.kline-popover .kline-title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+}
+
+.kline-popover .kline-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-table);
+    white-space: nowrap;
+}
+
+.kline-popover .kline-code {
+    font-size: 11px;
+    color: var(--text-subtitle);
+    letter-spacing: 0;
+}
+
+.kline-popover .kline-quote {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.kline-popover .kline-price {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-table);
+}
+
+.kline-popover .kline-pct {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.kline-popover .kline-price.up,
+.kline-popover .kline-pct.up {
+    color: var(--color-up);
+}
+
+.kline-popover .kline-price.down,
+.kline-popover .kline-pct.down {
+    color: var(--color-down);
+}
+
+.kline-popover .kline-meta {
+    margin-top: 5px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.kline-popover .kline-tabs {
+    display: flex;
+    gap: 2px;
+    margin: 8px 0 2px;
+}
+
+.kline-popover .kline-tab {
+    padding: 3px 10px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.kline-popover .kline-tab:hover {
+    color: var(--text-table);
+    background: var(--bg-table-hover);
+}
+
+.kline-popover .kline-tab.active {
+    color: var(--color-accent);
+    background: rgba(88, 166, 255, 0.14);
+    font-weight: 600;
+}
+
+.kline-popover .kline-chart {
+    width: 100%;
+    height: 380px;
+}
+
+.kline-popover .kline-state {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 92px;
+    bottom: 12px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: var(--text-secondary);
 }
