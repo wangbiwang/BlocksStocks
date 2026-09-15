@@ -34,6 +34,11 @@
     heatMax: 500,           // 昨日热度榜前 500 才有人气；昨日涨停可忽略
     blockRank0935Max: 5,    // 板块今早 09:35 涨幅全市场排名前 5（主线）
     nStrongBlocksMax: 999,  // 当日强势板块总数上限（默认放宽）
+    // 资金流向硬门槛：回测证明不可行——涨停当天资金流向为负是常态，
+    // 开了会把 20240516 我爱我家、20240711 大众交通、20240816 深圳华强 这类真龙头一起挡掉
+    // （30 个历史信号只剩 3 个）。默认关闭，只在评分里做加减分。
+    flowMustPositive: false,
+    requireFirstLimitUp: true, // 昨日涨停时，前一日不能也涨停（只在“昨日首次强”上出手）
   };
 
   function isMainBoard(code) {
@@ -45,7 +50,7 @@
    * 个股是否入选（返回详细结果，便于页面展示每项原因）
    */
   function evaluateStockV9(item, dates, ctx) {
-    const { td, pd1 } = dates;
+    const { td, pd1, pd2 } = dates;
     const c = item['code'] || '';
     const mainBoard = isMainBoard(c);
 
@@ -71,6 +76,18 @@
     const nStrongBlocks = (ctx && ctx.nStrongBlocks) || 0;
     const marketOk = ctx && ctx.marketOk !== undefined ? !!ctx.marketOk : true;
 
+    // 资金流向闸：昨日 + 今日 09:35 都要净流入。
+    // 挡的是“封着涨停但资金在出”那种（华脉科技 20260909：昨日 -8165 万、09:35 -3848 万）
+    const flowPd1 = item[pd1] ? item[pd1].资金流向 : undefined;
+    const flow0935 = item[td + ' 09:35'] ? item[td + ' 09:35'].资金流向 : undefined;
+    const flowKnown = typeof flowPd1 === 'number' && typeof flow0935 === 'number';
+    const flowOk = !V9_CONFIG.flowMustPositive || !flowKnown || (flowPd1 > 0 && flow0935 > 0);
+
+    // 新鲜度闸：昨日涨停、前一日也涨停 → 已经在连板中段，不是在“首次强”上出手
+    const pd2Chg = item[pd2] ? item[pd2].涨跌幅 : undefined;
+    const pd2LimitUp = typeof pd2Chg === 'number' && pd2Chg >= limit;
+    const freshOk = !V9_CONFIG.requireFirstLimitUp || !(pd1LimitUp && pd2LimitUp);
+
     const checks = {
       blockStrong: !!blockStrong,                          // 主线板块
       marketOk: !!marketOk,                                // 大盘环境（可选门控）
@@ -81,6 +98,8 @@
       heatOk: pd1LimitUp || (heatVal >= V9_CONFIG.heatMin && heatVal <= V9_CONFIG.heatMax),
       blockRank0935: blockRank0935 <= V9_CONFIG.blockRank0935Max,
       nStrongBlocksOk: nStrongBlocks <= V9_CONFIG.nStrongBlocksMax,
+      flowOk: flowOk,                                      // 昨日 + 今日资金都在流入
+      freshOk: freshOk,                                    // 昨日是“首次涨停”，不是连板中段
     };
 
     const isHit = Object.values(checks).every(Boolean);
@@ -95,6 +114,7 @@
     if (delta >= -3 && delta < 0) score += 4;                     // 小幅分歧
     else if (delta >= 0) score += 6;                              // 持续走强
     score += (heatVal >= 30 && heatVal <= 180) ? 6 : 3;           // 热度适中
+    if (flowKnown && flowPd1 > 0 && flow0935 > 0) score += 4;     // 昨日 + 今日资金同步净流入（只加分，不拦）
     score = Math.round(score * 10) / 10;
 
     // 标签（信息性，不参与门槛）

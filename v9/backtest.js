@@ -56,16 +56,18 @@ function stat(arr) {
   // 构造 item 并评估 V9
   const evalV9 = (r, gate, useV9Block = true) => {
     const pd1 = cal[cal.indexOf(r.D) - 1];
+    const pd2 = cal[cal.indexOf(r.D) - 2];
     const item = {
       code: r.code,
-      [`${r.D} 09:35`]: { 涨跌幅: r.s_chg0935 },
+      [`${r.D} 09:35`]: { 涨跌幅: r.s_chg0935, 资金流向: r.s_flow0935 },
       [`${r.D} 09:33`]: { 涨跌幅: r.s_chg0933 },
-      [pd1]: { 热度排名: r.s_heat, 涨跌幅: r.s_pd1Chg },
+      [pd1]: { 热度排名: r.s_heat, 涨跌幅: r.s_pd1Chg, 资金流向: r.s_flowPd1 },
+      [pd2]: { 涨跌幅: r.s_pd2Chg },
       '09:35涨跌幅排名': r.s_rank0935,
       '昨日涨跌幅排名': r.s_rankPd1,
     };
     const ctx = { blockStrong: (useV9Block ? r.b_strong_v9 === 1 : r.b_strong === 1), blockChg0935: r.b_chg0935, blockRank0935: r.b_rank0935, nStrongBlocks: r.nStrongBlocks, marketOk: gate ? marketOk(r.D) : true };
-    return evaluateStockV9(item, { td: r.D, pd1 }, ctx);
+    return evaluateStockV9(item, { td: r.D, pd1, pd2 }, ctx);
   };
 
   const dedupe = arr => { const m = new Map(); for (const x of arr) { const k = x.D + '|' + x.code; if (!m.has(k)) m.set(k, x); } return [...m.values()]; };

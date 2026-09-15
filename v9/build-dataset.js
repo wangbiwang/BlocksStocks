@@ -77,6 +77,7 @@ const barDate=bars=>new Map(bars.map(b=>[String(b[0]).replace(/-/g,''),{open:+b[
           s_pd1Chg:+pd1Chg.toFixed(3),s_chg0933:+chg0933.toFixed(3),s_chg0935:+chg0935.toFixed(3),s_delta:+(chg0935-chg0933).toFixed(3),
           s_heat:o[pd1]?.热度排名==null?9999:+o[pd1]?.热度排名,
           s_pd1Net:o[pd1]?.大单净额||0,s_pd1Flow:o[pd1]?.资金流向||0,
+          s_flowPd1:o[pd1]?.资金流向||0,s_flow0935:o[`${D} 09:35`]?.资金流向||0,s_pd2Chg:+(o[pd2]?.涨跌幅||0).toFixed(3),
           s_mainBoard:main?1:0,
           s_rank0935:rank0935.get(o.code),s_rankPd1:rankPd1.get(o.code),
           s_isLimitPd1:pd1Chg>=(main?9.5:19.5)?1:0,
