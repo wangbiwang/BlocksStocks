@@ -379,6 +379,11 @@ app.post('/api/preset', (req, res) => {
 });
 // 数据目录
 app.use('/data', express.static(path.join(__dirname, '../data')));
+// 预筛缓存按需加载：没跑过「当日预筛」的日期不会有文件，
+// 直接回空对象，前端当“没有预筛数据”处理，免得控制台刷 404
+app.use('/data/preset', (req, res) => {
+  res.type('application/json').send('{}');
+});
 // 老 V8 策略（/v8 后缀）
 app.use('/v8', express.static(path.join(__dirname, '../v8')));
 // 默认根路径 = V9 新策略
