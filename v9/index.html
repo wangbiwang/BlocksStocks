@@ -6,7 +6,7 @@
         <title>BlocksStocks V9 · 主线龙头</title>
         <!-- 引入样式文件 -->
         <link rel="stylesheet" href="./lib/elementplus.css" />
-        <link rel="stylesheet" type="text/css" href="./css/index.css?v=V9.20260913-11" />
+        <link rel="stylesheet" type="text/css" href="./css/index.css?v=V9.20260921-1" />
     </head>
     <body>
         <div id="app">
@@ -16,6 +16,8 @@
                     <div class="page-tabs">
                         <a href="./index.html" class="page-tab active">策略分析</a>
                         <a href="./preselect.html" class="page-tab">当日预筛</a>
+                        <a href="./plan.html" class="page-tab">盘前计划</a>
+                        <a href="./plan-verify.html" class="page-tab">计划验证</a>
                     </div>
                     <span class="time-display">{{ Intervals.time }}</span>
 
@@ -121,7 +123,7 @@
                         <el-icon v-if="GlobalState.isDarkTheme"><opportunity /></el-icon>
                         <el-icon v-else><moon /></el-icon>
                     </el-button>
-                    <span class="version-tag">V9.20260913-11</span>
+                    <span class="version-tag">V9.20260921-1</span>
                 </div>
 
                 <!-- 上部分：行业 table + 概念 table -->
@@ -866,11 +868,11 @@
         <script src="./lib/hexin-v.js"></script>
         <!-- v5 自定义模块 -->
         <script src="./js/utils.js"></script>
-        <script src="./js/kline.js?v=V9.20260913-11"></script>
-        <script src="./js/strategy.js?v=V9.20260913-11"></script>
-        <script src="./js/strategy-preselect.js?v=V9.20260913-11"></script>
-        <script src="./js/proxy-client.js?v=V9.20260913-11"></script>
-        <script src="./js/strategy-v9.js?v=V9.20260913-11"></script>
-        <script src="./js/index.js?v=V9.20260913-11"></script>
+        <script src="./js/kline.js?v=V9.20260921-1"></script>
+        <script src="./js/strategy.js?v=V9.20260921-1"></script>
+        <script src="./js/strategy-preselect.js?v=V9.20260921-1"></script>
+        <script src="./js/proxy-client.js?v=V9.20260921-1"></script>
+        <script src="./js/strategy-v9.js?v=V9.20260921-1"></script>
+        <script src="./js/index.js?v=V9.20260921-1"></script>
     </body>
 </html>

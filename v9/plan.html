@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+        <title>BlocksStocks V9 · 盘前计划</title>
+        <link rel="stylesheet" href="./lib/elementplus.css" />
+        <link rel="stylesheet" type="text/css" href="./css/index.css?v=V9.20260921-1" />
+        <style>
+            .plan-status { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 12px; }
+            .plan-status.ok { background: #b42318; color: #fff; }
+            .plan-status.weak { background: #8a6d00; color: #fff; }
+            .plan-status.invalid { background: #14532d; color: #fff; }
+            .plan-status.nodata { background: #4b5563; color: #fff; }
+            .plan-log { max-height: 200px; overflow: auto; font-family: Consolas, monospace; font-size: 12px; line-height: 1.7; white-space: pre-wrap; }
+            .plan-summary { display: flex; gap: 18px; flex-wrap: wrap; padding: 10px 0; font-size: 13px; }
+            .plan-summary b { font-size: 16px; }
+            .plan-tip { color: #909399; font-size: 12px; }
+        </style>
+    </head>
+    <body>
+        <div id="app">
+            <div class="v3-container">
+                <div class="global-control-bar">
+                    <div class="page-tabs">
+                        <a href="./index.html" class="page-tab">策略分析</a>
+                        <a href="./preselect.html" class="page-tab">当日预筛</a>
+                        <a href="./plan.html" class="page-tab active">盘前计划</a>
+                        <a href="./plan-verify.html" class="page-tab">计划验证</a>
+                    </div>
+                    <span class="time-display">{{ Intervals.time }}</span>
+                    <div class="date-nav">
+                        <el-date-picker
+                            class="date-picker"
+                            v-model="Dates.requestDate"
+                            type="date"
+                            format="YYYY/MM/DD"
+                            placeholder="选择计划夜"
+                            :disabled-date="Dates.disabledDate"
+                            :disabled="S.isRequesting"
+                        ></el-date-picker>
+                        <el-button type="primary" size="small" @click="Submit" :disabled="S.isRequesting" :loading="S.isRequesting">生成盘前计划</el-button>
+                        <el-button size="small" @click="Save" :disabled="!S.plan">保存到 data/plan</el-button>
+                        <el-button size="small" @click="Export" :disabled="!S.plan">导出 JSON</el-button>
+                    </div>
+                </div>
+
+                <div style="padding: 8px 12px">
+                    <div class="plan-tip">
+                        计划夜 = 所选日期（已收盘）；计划指向其次一交易日。全部判据只使用 ≤ 计划夜 的数据，分时字段（09:35 / 09:33）在计划层一律禁用。
+                    </div>
+                    <div v-if="S.error" style="color: #f56c6c; padding: 6px 0">{{ S.error }}</div>
+                    <div v-if="S.stage" style="padding: 6px 0">进行中：{{ S.stage }}</div>
+                    <div v-if="S.savedFile" style="color: #67c23a; padding: 6px 0">已保存：data/plan/{{ S.savedFile }}</div>
+
+                    <div class="plan-summary" v-if="S.plan">
+                        <div>计划夜：<b>{{ S.plan.sourceDate }}</b></div>
+                        <div>计划指向：<b>{{ S.plan.planDate }}</b></div>
+                        <div>板块候选：<b>{{ S.plan.meta.blocksCandidates }}</b></div>
+                        <div>已探查：<b>{{ S.plan.meta.blocksProbed }}</b></div>
+                        <div>计划板块：<b>{{ S.plan.blocks.length }}</b></div>
+                        <div>计划标的：<b>{{ S.plan.picks.length }}</b></div>
+                        <div>无前视校验：<b>{{ S.plan.noLookahead ? '通过' : '失败' }}</b></div>
+                    </div>
+
+                    <div v-for="g in planGroups" :key="g.block.code" class="panel-header" style="margin-top: 10px">
+                        <div class="panel-title-wrapper">
+                            <span>
+                                {{ g.block.name }}（{{ g.block.type }}）昨日 {{ g.block.chg }}% · 涨停家数 {{ g.block.zt }}
+                                <span v-if="g.block.viaSuperHot" class="plan-tip">· 经 isSuperHotBase 分支入选</span>
+                            </span>
+                        </div>
+                        <el-table :data="g.picks" size="small" border style="width: 100%">
+                            <el-table-column label="代码" prop="code" width="110"></el-table-column>
+                            <el-table-column label="名称" prop="name" width="110"></el-table-column>
+                            <el-table-column label="计划类型" prop="planType" width="90"></el-table-column>
+                            <el-table-column label="板块内排名" prop="rankInBlock" width="100"></el-table-column>
+                            <el-table-column label="昨日涨幅%" width="100">
+                                <template #default="s">{{ precentformater(s.row.pd1Chg) }}</template>
+                            </el-table-column>
+                            <el-table-column label="归一涨幅%" width="100">
+                                <template #default="s">{{ precentformater(s.row.pd1ChgNorm) }}</template>
+                            </el-table-column>
+                            <el-table-column label="全市场分位" width="100">
+                                <template #default="s">{{ s.row.rankPct == null ? '-' : (s.row.rankPct * 100).toFixed(2) + '%' }}</template>
+                            </el-table-column>
+                            <el-table-column label="大单净额" width="110">
+                                <template #default="s">
+                                    <span v-html="formatNumber(s.row.dde)"></span>
+                                </template>
+                            </el-table-column>
+                            <el-table-column label="热度" prop="heat" width="70"></el-table-column>
+                            <el-table-column label="流通市值" width="100">
+                                <template #default="s">{{ s.row.mv == null ? '-' : formatNumber(s.row.mv, 'shizhi') }}</template>
+                            </el-table-column>
+                            <el-table-column label="放弃条件" prop="invalidIf" min-width="260"></el-table-column>
+                        </el-table>
+                    </div>
+
+                    <div style="margin-top: 12px">
+                        <div class="plan-tip">执行日志</div>
+                        <div class="plan-log" v-html="S.progress.join('\n')"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="./lib/vue@3.4.14.js"></script>
+        <script src="./lib/elementplus@v2.7.7.js"></script>
+        <script src="./lib/elementplus-icons-vue.js"></script>
+        <script src="./lib/elementplus@v2.7.7-zhCn.js"></script>
+        <script src="./lib/axios@1.6.7.js"></script>
+        <script src="./lib/localForage.js"></script>
+        <script src="./lib/day.js"></script>
+        <script src="./lib/hexin-v.js"></script>
+        <script src="./js/utils.js"></script>
+        <script src="./js/strategy.js?v=V8.20260821-1"></script>
+        <script src="./js/strategy-preselect.js?v=V8.20260821-4"></script>
+        <script src="./js/proxy-client.js"></script>
+        <script src="./js/plan.js?v=V9.20261008-1"></script>
+    </body>
+</html>

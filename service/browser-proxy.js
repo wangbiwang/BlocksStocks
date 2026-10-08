@@ -164,10 +164,12 @@ async function queryAPI(question, type = 'zhishu', perpage = 100, pageNum = 1) {
   try {
     const result = await page.evaluate(async (params) => {
       // 第一步：发起查询
+      // 2026-09 起问财把选股接口迁到 /unifiedwap/... 且请求体改成 form-urlencoded；
+      // 旧的 /customized/chart/get-robot-data 会返回 JSON 格式的 404，容易被误当成“成功但无数据”
       const firstResp = await new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
-        xhr.open('POST', '/customized/chart/get-robot-data', true);
-        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.open('POST', '/unifiedwap/unified-wap/v2/result/get-robot-data', true);
+        xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
         xhr.timeout = 20000;
         xhr.onload = () => {
           try { resolve(JSON.parse(xhr.responseText)); }
@@ -178,17 +180,23 @@ async function queryAPI(question, type = 'zhishu', perpage = 100, pageNum = 1) {
         };
         xhr.onerror = () => reject(new Error('network error'));
         xhr.ontimeout = () => reject(new Error('timeout'));
-        xhr.send(JSON.stringify({
-          source: 'Ths_iwencai_Xuangu', version: '2.0',
-          question: params.question, perpage: params.perpage, page: params.pageNum,
+        xhr.send(new URLSearchParams({
+          question: params.question,
+          source: 'Ths_iwencai_Xuangu',
+          version: '2.0',
           secondary_intent: params.type,
-          add_info: '{"urp":{"scene":1,"company":1,"business":1},"contentType":"json","searchInfo":true}',
+          rsh: '',
+          page: String(params.pageNum),
+          perpage: String(params.perpage),
           log_info: '{"input_type":"typewrite"}',
-        }));
+          add_info: '{"urp":{"scene":1,"company":1,"business":1},"contentType":"json","searchInfo":true}',
+        }).toString());
       });
 
       if (firstResp.status_code !== 0) {
-        return { status: 200, data: [], _raw: firstResp, error: firstResp.status_msg };
+        // 网关/风控的错误响应没有 status_msg，把能拿到的原因带出去，别再静默返回空
+        const reason = firstResp.status_msg || firstResp.error || firstResp.message || 'iwencai响应异常';
+        return { status: 200, data: [], _raw: firstResp, error: reason };
       }
 
       // 遍历所有组件，找第一个有数据的 xuangu_tableV1
@@ -377,6 +385,33 @@ app.post('/api/preset', (req, res) => {
     res.json({ ok: true, file: `${targetDate}.json`, blocks: blocks.length, stocks: (stocks || []).length });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
+// 盘前计划：落盘 data/plan/{planDate}.json
+// 计划对象由浏览器端（v9/js/plan.js 的 PlanCore.assemblePlan）组装并已做过无前视断言，
+// 服务端只负责原子写入，不重新计算，避免两侧判据分叉。
+const PLAN_DIR = path.join(__dirname, '../data/plan');
+app.post('/api/plan', (req, res) => {
+  const body = req.body || {};
+  const planDate = body.planDate;
+  if (!planDate || !Array.isArray(body.picks)) return res.status(400).json({ error: 'bad payload: planDate/picks 缺失' });
+  if (body.noLookahead !== true) return res.status(400).json({ error: 'noLookahead 校验未通过，拒绝写入' });
+  try {
+    if (!fs.existsSync(PLAN_DIR)) fs.mkdirSync(PLAN_DIR, { recursive: true });
+    const file = path.join(PLAN_DIR, `${planDate}.json`);
+    const tmp = file + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify({ ...body, savedAt: new Date().toISOString() }, null, 2), 'utf8');
+    fs.renameSync(tmp, file);
+    res.json({ ok: true, file: `${planDate}.json`, picks: body.picks.length, blocks: (body.blocks || []).length });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+app.get('/api/plan/:date', (req, res) => {
+  const d = String(req.params.date || '');
+  if (!/^\d{8}$/.test(d)) return res.status(400).json({ error: 'bad date' });
+  const file = path.join(PLAN_DIR, `${d}.json`);
+  if (!fs.existsSync(file)) return res.status(404).json({ error: 'plan not found', date: d });
+  try { res.json(JSON.parse(fs.readFileSync(file, 'utf8'))); }
+  catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 // 数据目录
 app.use('/data', express.static(path.join(__dirname, '../data')));
 // 预筛缓存按需加载：没跑过「当日预筛」的日期不会有文件，

@@ -236,9 +236,18 @@ function evaluateBlockStrongV9(item, dates) {
     const notMajorWeaken = weakenCount < 2
     const flowOk = notBothNegative && notMajorWeaken
 
+    // 阶段标记（只做展示，不参与 isStrong 判定）
+    //   高潮：板块内涨停 ≥ 9 家（满屏涨停，历史样本里次日转亏）
+    //   冷清：涨停 ≤ 2 家且昨日板块涨幅 < 2%（热度已退，如元件 20260911）
+    //   发酵：其余（板块效应正常扩散）
+    const limitUpCount = item.limitUpCount || 0
+    const stage = limitUpCount >= 9 ? '高潮' : (limitUpCount <= 2 && pd1Chg < 2 ? '冷清' : '发酵')
+
     return {
         isStrong: trendUp && mainLine && recentStrong && hasLeader && fund1 && flowOk,
         conditions: { trendUp, mainLine, recentStrong, hasLeader, fund1, notBothNegative, weakenCount, notMajorWeaken, flowOk },
+        stage,
+        limitUpCount,
     }
 }
 

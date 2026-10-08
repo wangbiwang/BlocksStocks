@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V9 策略外部对标与优化方案</title>
+<style>
+  :root{
+    --bg:#14161a; --panel:#1b1e24; --panel2:#21252c; --line:#2e333c;
+    --tx:#e3e6ea; --tx2:#a4abb6; --tx3:#767e8b;
+    --blue:#5b9bd5; --green:#67c23a; --red:#e05c5c; --amber:#e6a23c; --purple:#a97fd0;
+    --blue-bg:#1a2733; --green-bg:#1c2a1b; --red-bg:#2e1e1e; --amber-bg:#2c2519; --purple-bg:#251f31;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:40px 24px 80px;
+    background:var(--bg); color:var(--tx);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:15px; line-height:1.75;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+  h1{font-size:27px;font-weight:600;margin:0 0 8px;letter-spacing:.3px}
+  .sub{color:var(--tx2);font-size:14px;margin:0 0 6px}
+  .meta{color:var(--tx3);font-size:13px;margin:0 0 40px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+  h2{
+    font-size:20px;font-weight:600;margin:52px 0 6px;
+    padding-left:13px;border-left:3px solid var(--blue);
+  }
+  h3{font-size:16px;font-weight:600;margin:32px 0 10px;color:var(--tx)}
+  h4{font-size:14px;font-weight:600;margin:22px 0 8px;color:var(--tx2)}
+  p{margin:10px 0}
+  ul,ol{margin:10px 0;padding-left:22px}
+  li{margin:5px 0}
+  code{
+    font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+    font-size:13px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;color:#c8d0da;
+  }
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:var(--panel2);font-weight:600;color:var(--tx);white-space:nowrap}
+  td{color:var(--tx2)}
+  td b,td strong{color:var(--tx);font-weight:600}
+  tbody tr:nth-child(even){background:rgba(255,255,255,.014)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 22px;margin:18px 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:15px 17px}
+  .kpi .lb{font-size:12.5px;color:var(--tx3);margin-bottom:6px}
+  .kpi .vl{font-size:21px;font-weight:600;color:var(--tx);letter-spacing:.2px}
+  .kpi .nt{font-size:12.5px;color:var(--tx3);margin-top:5px;line-height:1.6}
+  .tag{
+    display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;
+    border-radius:4px;margin-right:6px;vertical-align:1px;white-space:nowrap;
+  }
+  .t-p0{background:#3a1c1c;color:#f0a0a0;border:1px solid #5c2a2a}
+  .t-p1{background:#332a17;color:#e8bd6c;border:1px solid #5a4726}
+  .t-p2{background:#1e2b33;color:#8fc0e0;border:1px solid #2c4553}
+  .t-ok{background:#1c2a1b;color:#8ec97a;border:1px solid #2d4429}
+  .t-rm{background:#3a1c1c;color:#f0a0a0;border:1px solid #5c2a2a}
+  .t-mv{background:#332a17;color:#e8bd6c;border:1px solid #5a4726}
+  .t-keep{background:#1e2b33;color:#8fc0e0;border:1px solid #2c4553}
+  .t-gray{background:#23262c;color:#8d95a1;border:1px solid #333842}
+  .warn{
+    background:var(--red-bg);border:1px solid #5c2a2a;border-left:3px solid var(--red);
+    border-radius:6px;padding:14px 18px;margin:18px 0;
+  }
+  .note{
+    background:var(--blue-bg);border:1px solid #26414f;border-left:3px solid var(--blue);
+    border-radius:6px;padding:14px 18px;margin:18px 0;
+  }
+  .good{
+    background:var(--green-bg);border:1px solid #2d4429;border-left:3px solid var(--green);
+    border-radius:6px;padding:14px 18px;margin:18px 0;
+  }
+  .warn p:first-child,.note p:first-child,.good p:first-child{margin-top:0}
+  .warn p:last-child,.note p:last-child,.good p:last-child{margin-bottom:0}
+  .src{font-size:12.5px;color:var(--tx3);line-height:1.7}
+  .src a{color:#6f9fc9;text-decoration:none;border-bottom:1px dotted #3d5566}
+  .bar{height:7px;border-radius:4px;background:var(--panel2);overflow:hidden;margin-top:7px}
+  .bar i{display:block;height:100%;border-radius:4px}
+  .lvl{display:inline-block;width:52px;font-size:12px;color:var(--tx3)}
+  hr{border:0;border-top:1px solid var(--line);margin:44px 0}
+  .toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 22px}
+  .toc ol{margin:0;padding-left:20px}
+  .toc a{color:var(--tx2);text-decoration:none}
+  .toc a:hover{color:var(--blue)}
+  .small{font-size:13px;color:var(--tx3)}
+  .nowrap{white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>V9 策略外部对标与优化方案</h1>
+<p class="sub">当前两条策略的完整拆解 · 六路外部调研裁决 · 可落地的优化清单</p>
+<p class="meta">生成日期 2026-09-15 &nbsp;|&nbsp; 代码基线 <code>v9/js/strategy.js</code> + <code>v9/js/strategy-v9.js</code> &nbsp;|&nbsp; 说明：工作区内不存在 <code>v10/</code> 目录，本文以仓库实际在跑的 V9 为基线，并把历史记忆里已验证的 V10 实验结论作为补充证据引入</p>
+
+<div class="toc">
+<strong>目录</strong>
+<ol>
+  <li><a href="#s1">当前策略清单</a></li>
+  <li><a href="#s2">外部对标：六路调研的核心结论</a></li>
+  <li><a href="#s3">优化方案：P0 / P1 / P2</a></li>
+  <li><a href="#s4">执行顺序与验收标准</a></li>
+  <li><a href="#s5">证据强度与诚实声明</a></li>
+</ol>
+</div>
+
+<h2 id="s1">一、当前策略清单</h2>
+
+<p>策略是<strong>两层 AND 漏斗</strong>：先在板块层筛出「主线板块」，再在主线板块的成分股里筛「昨日强 + 今日持续」的个股。任一层不通过则该股不入选。</p>
+
+<h3>1.1 板块层 —— <code>evaluateBlockStrongV9(item, dates)</code></h3>
+<p class="src">位置：<code>v9/js/strategy.js</code> 第 208–243 行。输入是问财返回的<strong>板块指数</strong>对象。</p>
+
+<table>
+<thead><tr><th style="width:32px">#</th><th style="width:110px">条件名</th><th style="width:290px">判定逻辑</th><th>设计意图</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><code>trendUp</code></td><td><code>M01 &gt; M21</code> 且 <code>M05 &gt; prevM05</code></td><td>板块指数站上 21 日线且 5 日线向上 → 过滤超跌反弹的「假主线」</td></tr>
+<tr><td>2</td><td><code>mainLine</code></td><td>板块 <code>09:35涨跌幅排名 ≤ 5</code></td><td><strong>今日领涨</strong>：板块今早涨幅在全市场板块中排前 5 → 抓「当下最热」</td></tr>
+<tr><td>3</td><td><code>recentStrong</code></td><td>板块昨日涨幅 <code>&gt; 0</code></td><td>近期强势，排除一日游</td></tr>
+<tr><td>4</td><td><code>hasLeader</code></td><td>板块昨日 <code>涨停家数 ≥ 1</code></td><td>赚钱效应：板块内要有涨停龙头</td></tr>
+<tr><td>5</td><td><code>fund1</code></td><td>板块昨日 <code>大单净额 &gt; 0</code></td><td>资金确认，排除「资金净流出却在涨」</td></tr>
+<tr><td>6</td><td><code>flowOk</code></td><td>09:35 资金流向与大单净额<strong>不同时为负</strong>，且相对 09:33 的（资金流向 / 大单净额 / 涨跌幅）三项中走弱项 <code>&lt; 2</code></td><td>09:35 资金不恶化</td></tr>
+</tbody>
+</table>
+
+<h3>1.2 个股层 —— <code>evaluateStockV9(item, dates, ctx)</code></h3>
+<p class="src">位置：<code>v9/js/strategy-v9.js</code> 第 52–140 行，阈值集中在 <code>V9_CONFIG</code>（第 28–42 行）。输入是问财返回的<strong>个股</strong>对象，返回 <code>{isHit, isBuy, isBoard, score, checks, tags}</code>。</p>
+
+<table>
+<thead><tr><th style="width:120px">条件</th><th style="width:250px">阈值</th><th>含义与备注</th></tr></thead>
+<tbody>
+<tr><td><code>blockStrong</code></td><td>true</td><td>所在板块通过板块层判定（ctx 传入优先）</td></tr>
+<tr><td><code>marketOk</code></td><td>默认 true</td><td>大盘环境门控（上证 &gt; MA20），页面默认<strong>未启用</strong></td></tr>
+<tr><td><code>pd1Chg</code></td><td>归一主板基准后 <code>≥ 7%</code></td><td>昨日强。创业板/科创板原值 <code>÷2</code> 折算到 10% 基准</td></tr>
+<tr><td><code>chg0935</code></td><td><code>≥ 4%</code>，<strong>无上限</strong></td><td>今日持续走强，涨停也接受</td></tr>
+<tr><td><code>rank0935</code></td><td><code>≤ 5</code></td><td>板块内今日 09:35 涨幅排名前 5</td></tr>
+<tr><td><code>deltaOk</code></td><td><code>09:35 − 09:33 ≥ −3</code></td><td>防高开跳水</td></tr>
+<tr><td><code>heatOk</code></td><td>昨日涨停<strong>可忽略</strong>；否则昨日热度榜 <code>1 ~ 500</code></td><td>人气护栏</td></tr>
+<tr><td><code>blockRank0935</code></td><td><code>≤ 5</code></td><td>板块今早 09:35 涨幅全市场排名前 5（与板块层条件 2 重复）</td></tr>
+<tr><td><code>nStrongBlocksOk</code></td><td><code>≤ 999</code>（默认放宽）</td><td>情绪过热刹车，目前等于关闭</td></tr>
+<tr><td><code>flowMustPositive</code></td><td><strong>false</strong>（默认关闭）</td><td>资金流<strong>不做硬门槛</strong>，只在评分里 <code>+4</code></td></tr>
+<tr><td><code>freshOk</code></td><td>昨日涨停时，前一日<strong>不能</strong>也涨停</td><td>只在「昨日首次强」出手，回避连板中段接盘</td></tr>
+</tbody>
+</table>
+
+<p><strong>评分公式</strong>（只影响排序，不影响是否命中，<code>v9/js/strategy-v9.js</code> 第 108–118 行）：</p>
+<pre style="background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:14px 16px;overflow-x:auto;font-size:13px;color:#c8d0da;margin:12px 0"><code style="background:none;border:0;padding:0">score  = (5 − rank0935) × 10          // 今日板块内排名越靠前越强
+       + max(0, 2 − rankPd1) × 2        // 昨日排名前 2 加分
+       + min(max(chg0935,0), 10) × 0.8  // 今日涨幅
+       + (pd1LimitUp ? 6 : 0)           // 昨日涨停（连板潜质）
+       + (isLimitUp  ? 8 : 0)           // 今日封板/涨停
+       + (delta ≥ 0 ? 6 : delta ≥ −3 ? 4 : 0)   // 持续走强 / 小幅分歧
+       + (30 ≤ heatVal ≤ 180 ? 6 : 3)   // 热度适中
+       + (双净流入 ? 4 : 0)             // 资金只加分不拦</code></pre>
+
+<h3>1.3 数据链路与回测表现</h3>
+<div class="grid">
+  <div class="kpi"><div class="lb">数据源</div><div class="vl">问财 iwencai</div><div class="nt">Playwright 真实 Chromium + <code>hexin-v</code> token + 代理池 + 登录 cookie，走 <code>service/browser-proxy.js</code>。任一环挂掉整条链断。</div></div>
+  <div class="kpi"><div class="lb">数据集</div><div class="vl">4739 条</div><div class="nt">其中 4097 条有 <code>o1</code> 标签。仅覆盖 2024 与 2026 两段，<strong>完全没有 2025</strong>。</div></div>
+  <div class="kpi"><div class="lb">命中信号</div><div class="vl">30 个</div><div class="nt">仅落在 <strong>14 个交易日</strong>（2024 有 9 天、2026 有 5 天）。独立样本 ≈ 14，不是 30。</div></div>
+  <div class="kpi"><div class="lb">表面胜率</div><div class="vl">80%</div><div class="nt">均收益 +6.78%。主要来自 2024 样本内；2026 样本外 8 信号仅 <strong>50% / +1.20%</strong>。</div></div>
+</div>
+
+<h4>已知缺陷清单（来自 2026-09-11 独立审计 + 代码注释）</h4>
+<table>
+<thead><tr><th style="width:30px">#</th><th>缺陷</th><th style="width:270px">证据</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><strong>「昨日强」单独没有 alpha</strong></td><td>仅该条件命中 n=190，胜率 49%，<strong>低于</strong>全样本基准 53%。它只是确认条件，不是选股条件。</td></tr>
+<tr><td>2</td><td><strong>策略实质是连板接力，不是它自称的「昨日强+今日延续」</strong></td><td>30 个信号里 29 个是「昨日涨停」，昨日未涨停的只有 1 个。</td></tr>
+<tr><td>3</td><td><strong>53% 的信号买不进</strong></td><td>30 个信号中 16 个在 09:35 已封板（<code>chg0935 ≥ 9.5%</code>），回测按 09:35 价成交 = 挂涨停价成交。可成交子集仅 14 个，其中 12 个在 2024。</td></tr>
+<tr><td>4</td><td><strong>板块层第 2 条符号翻转</strong></td><td>「板块 09:35 涨幅全市场前 5」2024 年胜率 75%，2026 年降到 36%（-0.11%）。全样本 60% 是两年混合的假象。</td></tr>
+<tr><td>5</td><td><strong>单条件几乎无 alpha</strong></td><td>7 个条件单独命中时胜率多在 46%~53%（基准 50.4%），唯一略强的是 <code>blockStrong</code>（59.8%）。组合后跳到 88% —— 典型小样本过拟合特征。</td></tr>
+<tr><td>6</td><td><strong>持有周期与用法错配</strong></td><td>主干+延续档收益：次日 +6.8% / 2日 +9.2% / 3日 +13.2% / <strong>5日 +15.6%</strong>，最佳持有期 3~5 日；而实际用法是「次日看结果」。</td></tr>
+<tr><td>7</td><td><strong>标签口径偏乐观</strong></td><td><code>o1 = nd1.close / entry − 1</code>，实为「今日 09:35 买入 → 次日收盘」的约 1.5 日持有，README 称「次日」不准确。</td></tr>
+</tbody>
+</table>
+
+<div class="warn">
+<p><strong>结论：</strong>当前策略的核心问题不是「参数没调好」，而是<strong>板块层第 2 条用错了指标类型</strong>——「瞬时涨幅排名」在 A 股自带反转属性（下节有外部证据），加上 53% 的信号物理上买不进，导致回测数字与实盘可执行性脱节。</p>
+</div>
+
+<h2 id="s2">二、外部对标：六路调研的核心结论</h2>
+
+<p>六路独立调研（板块动量 / 龙头识别 / 开盘 5 分钟 / 卖点与情绪周期 / 资金流与龙虎榜 / 开源工具与过拟合检验）覆盖了聚宽、米筐、优矿、BigQuant、果仁网、淘股吧、韭研公社、雪球、东方财富、同花顺 SuperMind、通达信指标网、券商金工研报、GitHub 仓库与学术论文。</p>
+
+<div class="good">
+<p><strong>最强烈的共识：</strong>六个方向的方法论<strong>指向同一个结论</strong>——把「瞬时热度」换成「<strong>多周期持续性 + 量能确认 + 广度</strong>」。没有任何一路调研支持继续使用「单一时点涨幅排名前 5」。</p>
+</div>
+
+<h3>2.1 板块主线判定</h3>
+<table>
+<thead><tr><th style="width:170px">方法</th><th>要点</th><th style="width:120px">证据强度</th></tr></thead>
+<tbody>
+<tr><td><b>多周期涨幅榜交集</b></td><td>取 3/5/10/20 日涨幅榜前 20 求交集，「≥3 个周期上榜且其中 2 个排名前 10」才算主线候选；单周期上榜归为「一日游」直接排除。仅用板块日线累计涨幅。</td><td><span class="tag t-ok">强</span></td></tr>
+<tr><td><b>RPS 相对强度</b></td><td>板块 N 日（常用 120/60/20）涨幅在全市场归一化排名 0~100，RPS &gt; 90（或连续 3 日抬升）+ 站上均线 + 放量为「主线标准」。源自欧奈尔体系，聚宽/果仁网有现成实现。</td><td><span class="tag t-ok">强</span></td></tr>
+<tr><td><b>成交额占比分位数</b></td><td>板块成交额占全市场比重处于近 250 日 60% 分位以上且 5 日占比抬升。券商构建的「趋势偏离指标」= 板块成交占比近 1 年均值 − 近 2 年均值，主线启动/发酵/加速期在零轴上方，收尾期跌破零轴。</td><td><span class="tag t-ok">强</span></td></tr>
+<tr><td><b>拥挤度 / 扩散指数</b></td><td>相对交易集中度 RITC &gt; 80% 判为高拥挤需剔除；中低拥挤区用扩散指数（行业内上涨广度）选行业，年化超额 11.51%。</td><td><span class="tag t-ok">强</span></td></tr>
+<tr><td><b>广度替代「涨停≥1 家」</b></td><td>板块内涨停 ≥5 家 或 涨幅 &gt;5% 家数 ≥10、上涨家数占比 &gt;50%，区分「批量主线」与「独苗脉冲」。</td><td><span class="tag t-mv">中</span></td></tr>
+</tbody>
+</table>
+
+<div class="note">
+<p><strong>为什么「瞬时涨幅排名」在 A 股必然失效？</strong>这不是参数问题，是指标性质问题。清华大学五道口《月频动量效应消失之谜》指出：A 股因 T+1 制度，日内与隔夜存在<strong>强反转</strong>，总体动量消失；兴证研究也发现个股动量在 A 股普遍呈反转（IC &lt; −3.4%）。<strong>「单日/瞬时涨幅排名」本质上是最强的反转因子</strong>——这正是板块层第 2 条在 2026 年符号翻转的理论解释。</p>
+</div>
+
+<h3>2.2 龙头股识别与连板晋级</h3>
+<table>
+<thead><tr><th style="width:170px">发现</th><th>数据</th><th style="width:120px">证据强度</th></tr></thead>
+<tbody>
+<tr><td><b>连板晋级率</b></td><td>2026 年 1–5 月全市场回测：<strong>一进二仅 15.7%~16.2%</strong>，二进三 34.65%~37%（晋级率翻倍）。10cm 涨停次日连板率 16.9%，20cm 仅 5.7%。</td><td><span class="tag t-ok">强</span></td></tr>
+<tr><td><b>涨停后收益衰减</b></td><td>21650 次涨停样本：次日上涨概率 52.6%、第 3 日 47.1%、第 5 日 43.4%（均值 0.88%）。学术口径（2012–2015）：涨停次日隔夜 +2.44%（t=20），第 2 日 +0.45% 显著，第 3~4 日不显著，<strong>第 5 日起反转</strong>。</td><td><span class="tag t-ok">强</span></td></tr>
+<tr><td><b>缩量首板优于放量</b></td><td>华安证券金工 32615 个首板样本：T−1 缩量（成交量低于涨停日）次日收益显著更高，放量反而 −0.71%。另一口径：缩量首板晋级率 20.3% vs 放量 15.1%。</td><td><span class="tag t-ok">强</span></td></tr>
+<tr><td><b>「次日追买」是负期望</b></td><td>首板次日平均高开 1.45%，「次日追买」历史年化约 <strong>−24.5%</strong>。</td><td><span class="tag t-ok">强</span></td></tr>
+<tr><td><b>炸板/开板是负面信号</b></td><td>涨停打开后前 5 日平均负收益 −1.33%，连板打开后更差。</td><td><span class="tag t-ok">强</span></td></tr>
+<tr><td><b>板块先锋（稀缺性）</b></td><td>通达信指标：板块内首个涨停 + 板块涨幅 &gt;2% + 板块涨停占比 &gt;3% + 20 日内首次涨停 → 次日溢价 <strong>3.5%</strong>，对比全市场涨停无过滤仅 0.8%。</td><td><span class="tag t-mv">中</span></td></tr>
+<tr><td><b>换手率市值分档</b></td><td>≤30–50 亿最佳换手 10%~18%（&gt;25%~30% 危险）；40–80 亿 8%~15%；百亿级 5%~10%。</td><td><span class="tag t-mv">中</span></td></tr>
+</tbody>
+</table>
+
+<h3>2.3 集合竞价与开盘 5 分钟</h3>
+<div class="note">
+<p><strong>调研里唯一的确定性结论：</strong>所有来源都确认<strong>竞价与开盘早期是主升段发生地</strong>。机构超过 1/4 的成交量集中在开盘后 5 分钟（Nottingham 博士论文等），即<strong>前 5 分钟是大资金定价时段、量价信息密度最高的窗口</strong>——这反过来<strong>支持</strong>了本策略「在 09:35 判断」的核心假设，问题出在判断条件本身，而不是窗口选错了。</p>
+</div>
+<table>
+<thead><tr><th style="width:190px">指标</th><th>要点</th><th style="width:120px">本机可得性</th></tr></thead>
+<tbody>
+<tr><td><b>首 5 分钟成交额占昨日全天比</b></td><td>15%~20% 为常态；首 5 分钟 &gt;15% 昨日成交额且收阳 → 全天收涨概率约 68%~74%。多来源一致同意「开盘 13% 涨幅而无量的是诱多，有量的是主升」。</td><td><span class="tag t-ok">5 分钟 bar 可得</span></td></tr>
+<tr><td><b>开盘价是多空分界</b></td><td>多个独立来源共同强调：<strong>09:35 价格 &gt; 开盘价 且 &gt; 分时均价线</strong>才算确认承接，跌破开盘价即出局。</td><td><span class="tag t-ok">可得</span></td></tr>
+<tr><td><b>高开分档统计</b></td><td>叩富网 680 万条样本：高开 &gt;5% 当日续涨概率 &lt;25%、回落收阴 &gt;46%；高开 2%~3% 收涨概率约 73%。<strong>高开越大，日内均值回归越强。</strong></td><td><span class="tag t-ok">日线可得</span></td></tr>
+<tr><td><b>竞价强度（竞价成交额/昨日额、量比）</b></td><td>声称竞价涨幅 2%~5% + 竞价成交额占昨日 ≥3% + 竞价量比 ≥5 效果最好。</td><td><span class="tag t-rm">历史不落盘，回测不可得</span></td></tr>
+<tr><td><b>9:20 后不可撤单窗口</b></td><td>9:15–9:20 挂单可撤属噪音，9:20–9:25 才反映真实意图。</td><td><span class="tag t-rm">需 L1 明细，不可得</span></td></tr>
+</tbody>
+</table>
+
+<h3>2.4 卖点与情绪周期</h3>
+<p>本项目的三条核心结论拿到外部交叉验证后，结果相当一致：</p>
+<table>
+<thead><tr><th style="width:200px">项目结论</th><th>外部证据</th><th style="width:130px">裁决</th></tr></thead>
+<tbody>
+<tr><td><b>次日就走（hold_1d）最优</b></td><td><strong>三方独立支持</strong>：① 游资纪律（养家「隔日超短，不拖到第三天」；赵老哥「第二天不快速连板，100% 卖出」）；② 学术涨停收益衰减曲线（第 2 日仍显著、第 5 日起反转）；③ 社区大样本回测（第 5 日胜率仅 43.4%）。</td><td><span class="tag t-ok">强支持</span></td></tr>
+<tr><td><b>「涨停不卖、走弱才卖」更差</b></td><td>规则本身<strong>被游资共识支持</strong>（属于标准纪律），但<strong>没有任何公开的量化回测</strong>做过对比。项目的 4 次独立否定属于原创发现。</td><td><span class="tag t-mv">规则被支持，结论待外部验证</span></td></tr>
+<tr><td><b>硬止损 −7% 帮倒忙</b></td><td><strong>间接支持</strong>：A 股短线存在显著 1 日/5 日反转（潘莉/徐建国 2011、NBER w29453），所以 −7% 常常卖在反转点。<strong>但没有找到「设置止损本身降低收益」的 A 股直接实证</strong>，目前只有项目自己的回测支持。</td><td><span class="tag t-mv">间接支持</span></td></tr>
+<tr><td><b>持有 3~5 日均值更高但胜率掉到 44%~47%</b></td><td><strong>部分支持</strong>：外部数据显示收益峰值在第 2 天，且第 3~5 日胜率/中位数持续恶化，与项目数字吻合。收益分布<strong>强右偏</strong>，均值由少数连板大肉拉动。</td><td><span class="tag t-mv">一致</span></td></tr>
+</tbody>
+</table>
+
+<h4>情绪周期的社区量化阈值（全部为经验值，无严格样本外验证）</h4>
+<table>
+<thead><tr><th style="width:190px">指标</th><th>阈值口径</th><th style="width:130px">本机可得性</th></tr></thead>
+<tbody>
+<tr><td>连板晋级率</td><td>≥60% 强势、&lt;40% 退潮（冰点日 2 进 3 可 0/7，主升日 3 进 4 可 100%）</td><td>东财涨停池 <code>getTopicZTPool</code> 可算</td></tr>
+<tr><td>炸板率</td><td>&lt;25% 强势区、&gt;40% 退潮区禁打板</td><td>涨停池字段 <code>zbc</code> 可算</td></tr>
+<tr><td>昨日涨停股今日平均溢价</td><td>为负 = 打板资金普遍亏损、接力枯竭 —— 被多来源列为「超短核心指标」</td><td>可自算（同花顺有现成指数 883900）</td></tr>
+<tr><td>跌停 &gt; 涨停</td><td>判定为崩塌，跌停 &gt;10 家强制空仓</td><td>可算</td></tr>
+</tbody>
+</table>
+
+<h3>2.5 资金流、龙虎榜与情绪指标</h3>
+<div class="good">
+<p><strong>本项目「资金流为负但涨停是常态」的发现，被外部机制性解释完全印证：</strong>涨停板上所有成交都是<strong>被动卖出方向</strong>，按「主动买 − 主动卖」记账天然记为净流出；跌停反之记为净流入。加上游资对倒与拆单出货，<strong>涨停日主力净流出是统计口径的必然，不是主力撤退信号</strong>。</p>
+</div>
+<table>
+<thead><tr><th style="width:190px">发现</th><th>数据</th><th style="width:130px">用法建议</th></tr></thead>
+<tbody>
+<tr><td><b>大单资金流因子</b></td><td>开源金工：原始 NIR Rank IC ≈ 0.03~0.056；<strong>剔除与同期涨跌幅的相关性后 IR 从 2.63 提升到 4.76</strong>。中信建投 2025 提示拆单算法普及后 IC 自 2021 年持续下滑。</td><td>用<strong>相对变化</strong>而非绝对正负</td></tr>
+<tr><td><b>龙虎榜</b></td><td>证券时报数据宝 3 年统计：上榜个股后 5/10/20 日平均 <strong>−0.57% / −0.67% / −0.57%</strong>；仅游资席位 −1.38%/−1.58%/−1.69%；<strong>仅机构席位 +0.41%/+0.46%/+0.71%</strong>（唯一正向）。</td><td>只区分「有无机构席位净买入」</td></tr>
+<tr><td><b>人气榜</b></td><td>东财官方定义：访问热度 &gt; 自选 &gt; 股吧互动 &gt; 资金，2 分钟更新。性质是<strong>滞后情绪指标</strong>；民间统计榜一次日上涨概率 42%~46%、T+2 均值为负。</td><td>当前 <code>heat ≤ 500</code> 门槛形同虚设</td></tr>
+<tr><td><b>北向资金</b></td><td>2024-05-13 停实时、2024-08-19 起改季度披露 —— <strong>短线完全不可用</strong>。</td><td>剔除</td></tr>
+</tbody>
+</table>
+
+<h3>2.6 开源工具与过拟合检验</h3>
+<p>这一路调研的价值最高，因为它直接回答「怎么证明这套策略不是过拟合」——而这恰恰是当前策略最大的软肋（<strong>单条件胜率 46%~53%，组合后 88%</strong>）。</p>
+<table>
+<thead><tr><th style="width:150px">工具</th><th>用途</th><th style="width:210px">接入方式</th></tr></thead>
+<tbody>
+<tr><td><b>arch</b>（Kevin Sheppard）</td><td><code>arch.bootstrap.SPA</code> / <code>StationaryBootstrap</code> / <code>optimal_block_length</code>，<strong>且自带 SPA 检验、White's Reality Check、Romano-Wolf StepM、MCS</strong>。「28 个信号里哪个组合真的显著」正是 SPA 的标准场景。</td><td><code>pip install arch</code>，最高优先级</td></tr>
+<tr><td><b>purgedcv</b></td><td>sklearn 兼容：purge/embargo、WalkForwardSplit、<strong>CPCV + 路径重建、PSR/DSR/PBO 一次给全</strong>（mlfinlab 已转付费，此为免费替代）。</td><td><code>pip install purgedcv</code></td></tr>
+<tr><td><b>Qlib</b>（微软）</td><td>Alpha158 因子集<strong>全部由日线 OHLCV 表达式算出</strong>（KMID/KLEN K线形态、MA/ROC/RSI/BIAS 趋势反转、STD/RSQR 波动、量价比）。Panel 结构可直接对齐。</td><td>只读代码翻译成 pandas（官方支持 Python 3.8–3.12，3.13 未必兼容）</td></tr>
+<tr><td><b>vectorbt</b></td><td>向量化参数扫描 + 热力图，画<strong>参数平原图</strong>（参数稳健性，区分平原 vs 尖峰）的现成工具。</td><td><code>pip install vectorbt</code></td></tr>
+<tr><td><b>RQAlpha</b></td><td>米筐开源 A 股回测，<strong>内置 T+1、涨跌停撮合、停牌处理</strong>——可直接对照修正本项目的成交模型。</td><td>只读代码借鉴</td></tr>
+<tr><td><b>skfolio</b></td><td>内置 CombinatorialPurgedCV 与 walk-forward，偏组合优化场景。</td><td><code>pip install skfolio</code>（可选）</td></tr>
+</tbody>
+</table>
+
+<h4>A 股回测陷阱清单（逐条对照本项目数据层）</h4>
+<table>
+<thead><tr><th style="width:210px">陷阱</th><th>本项目状态</th></tr></thead>
+<tbody>
+<tr><td>涨跌停不可成交</td><td><strong>未处理</strong> —— 53% 信号按 09:35 价成交，等于挂涨停价成交</td></tr>
+<tr><td>T+1</td><td>卖出规则未显式校验买入日</td></tr>
+<tr><td>复权基准混合</td><td>已踩过（问财 DDE ≠ 东财主力净流入；不同源前复权因子差异最高 ±7%）</td></tr>
+<tr><td>幸存者偏差</td><td><strong>未处理</strong> —— 需确认数据源是否含已退市标的</td></tr>
+<tr><td><b>概念板块成分是「现在时」</b></td><td><strong>未处理</strong> —— 用今天的东财概念成分回填 2024 年即未来函数。申万行业相对安全，概念需谨慎或改用当日动态聚类。</td></tr>
+<tr><td>分钟 bar 与日线对不齐</td><td>已踩过（跨源复权错配）</td></tr>
+</tbody>
+</table>
+
+<h2 id="s3">三、优化方案：P0 / P1 / P2</h2>
+
+<p>排序原则：<strong>先证明自己不是过拟合（P0）→ 再修指标性质错误（P0）→ 然后补条件与调用法（P1）→ 最后加外围（P2）</strong>。P0 的共同特征是「不改也能活，但不改就永远不知道真实水平」。</p>
+
+<h3><span class="tag t-p0">P0</span>必须先做：先证伪，再优化</h3>
+
+<h4>P0-1 &nbsp;用 SPA / block bootstrap / CPCV 做显著性检验</h4>
+<table>
+<tbody>
+<tr><th style="width:110px">改动点</th><td>把 30 个信号的日收益序列丢进 <code>arch.bootstrap.SPA</code>，检验「最优组合」相对基准的优势在多重检验校正后是否仍显著；用 <code>StationaryBootstrap</code>（块长 ≈ 持仓周期 2~5 天，跑 <code>optimal_block_length</code> 定）对日收益重采样 5000 次给出胜率/夏普置信区间；用 <code>purgedcv</code> 把样本切成 CPCV 路径，得到夏普<strong>分布</strong>而非单一值，同时算 <strong>PBO（概率过拟合）</strong>。</td></tr>
+<tr><th>依据</th><td>项目自述：单条件胜率 46%~53%、组合后 88% 是「典型小样本过拟合特征」；30 个信号只落在 14 个交易日，独立样本 ≈ 14。</td></tr>
+<tr><th>数据需求</th><td>无新增。已有 <code>dataset.json</code> 的 <code>o1</code> 标签与日期。</td></tr>
+<tr><th>预期</th><td>大概率过不了 SPA —— <strong>但这是好事，早知道比晚知道便宜</strong>。若 PBO &gt; 50%，说明当前参数是拟合噪声，后续所有调参都应推翻重来。</td></tr>
+<tr><th>风险</th><td>无。纯检验，不影响策略运行。</td></tr>
+</tbody>
+</table>
+
+<h4>P0-2 &nbsp;板块层第 2 条：把「09:35 瞬时排名前 5」换成多周期持续性</h4>
+<table>
+<tbody>
+<tr><th style="width:110px">改动点</th><td>把 <code>mainLine = rank0935 &lt;= 5</code> 替换为<strong>三选一或叠加</strong>：<br>
+① <strong>多周期交集</strong>：板块 3 日与 5 日累计涨幅<strong>均</strong>进全市场板块前 10（或前 15%）；<br>
+② <strong>RPS</strong>：板块 60 日（或 120 日）RPS &gt; 80，或 RPS 连续 3 日抬升；<br>
+③ <strong>成交额占比分位</strong>：板块成交额占全市场比重处于近 250 日 60% 分位以上，且 5 日占比抬升。</td></tr>
+<tr><th>依据</th><td><span class="tag t-ok">强</span>四个独立方向（雪球多周期交集、聚宽/果仁 RPS、券商成交占比研报、西南证券拥挤度）方法论一致；清华五道口研究解释了「瞬时排名 ≈ 最强反转因子」的理论机制。历史记忆里 V10 的 persist（持续性强度）口径实测也验证过：889 笔信号 57.8%/+4.71%/pf 2.91，而 instant（瞬时热度，≈旧 V9）只有 50.0%/+2.91%/pf 1.95，2026 年 persist 反而<strong>是最好的一年</strong>（67.3%）。</td></tr>
+<tr><th>数据需求</th><td>无新增。<strong>板块日线累计涨幅 + 成交额在现有数据里就有</strong>——这是本方案最省钱的一条。</td></tr>
+<tr><th>预期</th><td>直接解决 2026 年 36% 的符号翻转问题；同时把板块层从「依赖分钟数据」解耦为「纯日线可算」，回测不再受分钟数据覆盖度限制。</td></tr>
+<tr><th>风险</th><td><strong>低</strong>。仅窗口数与阈值两个参数，且分位数化后把固定阈值压到 1 个参数。</td></tr>
+</tbody>
+</table>
+
+<h4>P0-3 &nbsp;拆「可成交 / 已封板」两条曲线</h4>
+<table>
+<tbody>
+<tr><th style="width:110px">改动点</th><td>命中后立即按 <code>isLimitUp = chg0935 ≥ limit</code> 分流：<strong>已封板</strong>的只做「观察名单」（记录后续走势用于研究，不计入绩效），<strong>未封板</strong>的才计入可成交绩效。两条曲线分别报胜率、均收益、盈亏比、最大回撤。</td></tr>
+<tr><th>依据</th><td>当前 53% 的信号买不进；外部数据同样确认「首板次日平均高开 1.45%，次日追买历史年化 −24.5%」、涨停打开后前 5 日 −1.33%。</td></tr>
+<tr><th>预期</th><td>可成交子集只有 14 个样本、12 个在 2024 —— 这会立刻暴露「样本量根本不够」的事实，从而推动 P1-4（放宽阈值换样本）。</td></tr>
+<tr><th>风险</th><td>无。</td></tr>
+</tbody>
+</table>
+
+<h4>P0-4 &nbsp;默认卖出规则改为「次日开盘卖」</h4>
+<table>
+<tbody>
+<tr><th style="width:110px">改动点</th><td>把 hold_1d 设为默认并写进文档；「涨停不卖」降级为可选对照。</td></tr>
+<tr><th>依据</th><td>项目自身 4 次独立回测否定「涨停不卖」（50.7% vs 58.0%，回撤 −86.8% vs −75.0%）；外部<strong>三方独立支持</strong> hold_1d：游资纪律（养家「隔日超短，不拖到第三天」）、学术衰减曲线（第 5 日起反转）、社区大样本（第 5 日胜率仅 43.4%）。</td></tr>
+<tr><th>风险</th><td><strong>低</strong>。不需要任何额外数据，方向由三个独立来源一致确认。</td></tr>
+</tbody>
+</table>
+
+<h3><span class="tag t-p1">P1</span>指标替换与条件增补</h3>
+
+<h4>P1-5 &nbsp;资金流改为「只做负向过滤 + 板块层聚合」</h4>
+<table>
+<tbody>
+<tr><th style="width:110px">改动点</th><td>个股层<strong>维持不做正向门槛</strong>（现状正确），但增加负向过滤：<code>炸板次数 ≥ 2</code> 且全天巨幅净流出的「假板」剔除。资金流的正向判断<strong>只在板块层做</strong>（聚合后拆单误差被平均掉）。</td></tr>
+<tr><th>依据</th><td>涨停日被动卖出记账机制导致净流出是必然；开源金工证明资金流<strong>剥离价格变动后</strong> IR 从 2.63 → 4.76；模块调研结论：「个股层不做正向硬门槛，只做负向过滤；资金流主要放板块层聚合用」。</td></tr>
+<tr><th>数据需求</th><td>东财涨停池 <code>push2ex.eastmoney.com/getTopicZTPool</code> 的 <code>zbc</code>（炸板次数）字段 —— 免费可得。</td></tr>
+</tbody>
+</table>
+
+<h4>P1-6 &nbsp;加「板块先锋 / 稀缺性」条件</h4>
+<table>
+<tbody>
+<tr><th style="width:110px">改动点</th><td>条件：<code>板块内涨停占比 &gt; 3%</code> + <code>20 日内首次涨停</code> + <code>板块涨幅 &gt; 2%</code>。作为<strong>评分项</strong>先引入，验证有效后再升为门槛。</td></tr>
+<tr><th>依据</th><td>通达信公开指标：板块先锋（板块内首个涨停 + 板块涨幅 &gt;2% + 涨停占比 &gt;3% + 20 日内首次涨停）次日溢价 <strong>3.5%</strong>，对比全市场涨停无过滤仅 0.8%。<span class="tag t-mv">中</span></td></tr>
+<tr><th>数据需求</th><td>板块成分股日线（已有）+ 涨停家数（已有）。<strong>无需新数据。</strong></td></tr>
+<tr><th>风险</th><td>低。单一来源，但已被量化验证过，且先做评分项而非门槛。</td></tr>
+</tbody>
+</table>
+
+<h4>P1-7 &nbsp;量能确认：首 5 分钟成交额占昨日全天比</h4>
+<table>
+<tbody>
+<tr><th style="width:110px">改动点</th><td>新增条件或评分项：<code>09:35 成交额 / 昨日全天成交额 ≥ 阈值</code>。<strong>阈值不要照抄 15%</strong>，改为在本项目自己的样本上取 80 分位（分位数化可以规避 2024/2026 成交水位差异）。</td></tr>
+<tr><th>依据</th><td>多来源一致：首 5 分钟 15%~20% 为常态，&gt;15% 且收阳 → 全天收涨概率约 68%~74%。「开盘 13% 涨幅而无量的是诱多，有量的是主升」。<span class="tag t-mv">中</span></td></tr>
+<tr><th>数据需求</th><td>5 分钟 bar（已有 BaoStock 来源）+ 日线成交额（已有）。</td></tr>
+<tr><th>风险</th><td>中。15% 这个数没有严格回测支撑，<strong>必须分位数化</strong>。</td></tr>
+</tbody>
+</table>
+
+<h4>P1-8 &nbsp;把 <code>deltaOk</code> 从「只防跳水」改为「站稳开盘价」</h4>
+<table>
+<tbody>
+<tr><th style="width:110px">改动点</th><td>现有 <code>delta = chg0935 − chg0933 ≥ −3</code> 保留，但<strong>追加</strong>：<code>09:35 价格 &gt; 当日开盘价</code> 且 <code>&gt; 分时均价线</code>（若可算）。跌破开盘价即视为承接失败。</td></tr>
+<tr><th>依据</th><td>多个独立来源共同强调「开盘价是多空分界」；学术上 A 股开盘后同时存在横截面反转（Chu et al. 2019）与时序动量（Zhang et al. 2019），因此真正有区分度的是<strong>涨速 × 量能的交互</strong>，而非涨速单值。<span class="tag t-mv">中高</span></td></tr>
+<tr><th>风险</th><td>低。相对指标，不依赖拟合阈值。</td></tr>
+</tbody>
+</table>
+
+<h4>P1-9 &nbsp;放宽「昨日强」阈值到 3%~5%，换样本量</h4>
+<table>
+<tbody>
+<tr><th style="width:110px">改动点</th><td><code>pd1ChgMin: 7 → 3</code>（或 5），配合 P0-1 的稳健性检验一起做，作为<strong>参数敏感性扫描</strong>而非直接定稿。</td></tr>
+<tr><th>依据</th><td>项目自己的阈值敏感度实测：昨强 ≥0% → 848 只 / +2.26%；≥3% → 284 只 / +2.91%；≥5% → 125 只 / +3.58%；≥7% → 72 只 / +4.27%；≥9.5% → 55 只 / +4.39%。<strong>放宽到 3%~5% 可换 2~4 倍样本，收益只降约 1/3</strong>；提高到 9.5% 几乎无边际提升。</td></tr>
+<tr><th>预期</th><td>样本量从 30 → 数百，是所有统计检验的前提。当前 14 个独立样本连置信区间都算不出来。</td></tr>
+<tr><th>风险</th><td>中。<strong>必须先有 P0-1 的检验框架</strong>，否则只是换一组过拟合参数。</td></tr>
+</tbody>
+</table>
+
+<h4>P1-10 &nbsp;按连板高度显式分层</h4>
+<table>
+<tbody>
+<tr><th style="width:110px">改动点</th><td>承认策略本质是连板接力，把 <code>freshOk</code>（昨日涨停则前日不能也涨停）改为<strong>按板高度分层统计</strong>：首板 / 二板 / 三板以上分别回测、分别报绩效，并给不同评分权重。同时清掉 20cm 与 10cm 的混合 —— 调研显示两者晋级率差异极大（16.9% vs 5.7%）。</td></tr>
+<tr><th>依据</th><td>一进二仅 15.7%~16.2%，二进三 34.65%~37%（<strong>翻倍</strong>）；20cm 次日均值 +1.93%/胜率 57.1% 但最大跌幅 −30.8%（尾部风险）。</td></tr>
+<tr><th>风险</th><td>低。分层不增加参数，只是把混合样本切开。</td></tr>
+</tbody>
+</table>
+
+<h3><span class="tag t-p2">P2</span>外围增强</h3>
+<table>
+<thead><tr><th style="width:190px">项目</th><th>要点</th><th style="width:130px">数据需求</th></tr></thead>
+<tbody>
+<tr><td><b>P2-11 情绪周期开关</b></td><td>用涨停池自算<strong>昨日涨停股今日平均溢价</strong>（超短核心指标）、炸板率、连板晋级率，三者打分。低分区间减仓/空仓。<strong>阈值必须分位数化，不要照抄 40%/60% 这些经验值。</strong></td><td>东财涨停池（免费）</td></tr>
+<tr><td><b>P2-12 龙虎榜机构席位</b></td><td>只引入<strong>一个二值变量</strong>「当日是否有机构席位净买入」。统计口径：机构席位 +0.41%~+0.71%，游资席位 −1.38%~−1.69%，整体上榜 −0.57%。</td><td>需新增免费龙虎榜接口</td></tr>
+<tr><td><b>P2-13 修概念板块的前视偏差</b></td><td>东财概念成分是「现在时」，回填 2020 年即未来函数。方案：概念层改用<strong>当日动态聚类</strong>，或只在申万行业层做长历史回测、概念层只做近年。这是数据可信度的硬问题，越早修越好。</td><td>无新增，需重构板块定义</td></tr>
+<tr><td><b>P2-14 持有周期的右尾归因</b></td><td>先做归因实验：剔除最好 5% 交易后，3~5 日规则的均值是否仍为正。若转负，说明均值是幻觉、不可用；若仍正，则只能<strong>小仓位 + 大样本</strong>靠期望值评估。985 笔样本对子集分析偏少，需配合 P0-1。</td><td>无</td></tr>
+<tr><td><b>P2-15 回测成交模型对照 RQAlpha</b></td><td>参照 RQAlpha 的 T+1 / 涨跌停撮合 / 停牌实现，修正本项目的成交假设。</td><td>只读代码</td></tr>
+</tbody>
+</table>
+
+<h2 id="s4">四、执行顺序与验收标准</h2>
+
+<div class="card">
+<p style="margin-top:0"><strong>第 1 步（半天，纯检验，不改策略）</strong></p>
+<ol>
+  <li><code>pip install arch purgedcv</code></li>
+  <li>把 30 个信号的日收益序列跑 <code>arch.bootstrap.SPA</code> + <code>StationaryBootstrap</code>（块长用 <code>optimal_block_length</code> 定）</li>
+  <li>用 <code>purgedcv</code> 跑 CPCV，输出 PBO</li>
+</ol>
+<p><strong>验收：</strong>产出一份「当前策略显著性检验报告」，明确回答「80% 胜率在多重检验校正后是否仍显著」。这一步的结论决定后面所有工作是否有意义。</p>
+</div>
+
+<div class="card">
+<p style="margin-top:0"><strong>第 2 步（1~2 天，改板块层）</strong></p>
+<ol>
+  <li>把 <code>evaluateBlockStrongV9</code> 的 <code>mainLine</code> 换成多周期交集 / RPS / 成交额占比分位（建议先做①多周期交集，改造成本最低）</li>
+  <li>同步修 <code>v9/js/strategy.js</code> 的 <code>getQuestions</code>（若检索字段变化）与 <code>v9/build-dataset.js</code></li>
+  <li>重跑 <code>node v9/backtest.js</code>，输出「改前 / 改后」对照</li>
+</ol>
+<p><strong>验收：</strong>2026 年板块层胜率不再低于 2024 年；板块层变为<strong>纯日线可算</strong>，不再依赖分钟数据覆盖度。</p>
+</div>
+
+<div class="card">
+<p style="margin-top:0"><strong>第 3 步（1 天，拆双曲线 + 放宽阈值）</strong></p>
+<ol>
+  <li>回测输出拆成「可成交 / 已封板」两条曲线</li>
+  <li><code>pd1ChgMin</code> 做 3 / 5 / 7 三档扫描，配合 P0-1 的检验框架判断哪档稳健</li>
+</ol>
+<p><strong>验收：</strong>可成交曲线的样本量达到<strong>至少 100 笔、覆盖 30 个以上交易日</strong>——低于这个量级任何结论都不能信。</p>
+</div>
+
+<div class="card">
+<p style="margin-top:0"><strong>第 4 步（P1 各项，逐条单变量验证）</strong></p>
+<p>P1-5 到 P1-10 一次只加一条，每条都做「加 / 不加」对照，且只在 2020–2024 上做筛选。</p>
+<p><strong>验收纪律：</strong>每个新条件都必须先证明它<strong>单独</strong>有 alpha（胜率 &gt; 全样本基准 + 3pp），否则不允许进组合 —— 当前策略最大的教训就是「单条件 46%~53%、组合 88%」。</p>
+</div>
+
+<div class="card">
+<p style="margin-top:0"><strong>第 5 步（P2，外围增强）</strong></p>
+<p>P2-13（概念板块前视偏差）优先级实际高于其他 P2 项，因为它影响所有历史回测的可信度。</p>
+</div>
+
+<div class="warn">
+<p><strong>唯一不可替代的纪律：</strong>把 2026 年及以后的数据<strong>冻结</strong>。参数扫描只在 2020–2024 做，2025 做 walk-forward 选择，2026 留作最终终审且<strong>只允许碰一次</strong>。这是防止二次过拟合的唯一办法 —— 否则修完一轮，又会在新窗口上重新拟合一遍。</p>
+</div>
+
+<h2 id="s5">五、证据强度与诚实声明</h2>
+
+<h3>哪些结论有硬证据</h3>
+<table>
+<thead><tr><th style="width:230px">结论</th><th>证据来源</th><th style="width:110px">强度</th></tr></thead>
+<tbody>
+<tr><td>瞬时涨幅排名在 A 股 ≈ 反转因子</td><td>清华五道口论文 + 兴证研究（IC &lt; −3.4%）+ 项目自身 2026 符号翻转</td><td><span class="tag t-ok">强</span></td></tr>
+<tr><td>多周期持续性 &gt; 瞬时热度</td><td>四个独立方向方法论一致；项目 V10 persist vs instant 实测（57.8% vs 50.0%，2026 年 persist 67.3% 最好）</td><td><span class="tag t-ok">强</span></td></tr>
+<tr><td>次日就走最优</td><td>游资纪律 + 学术衰减曲线 + 社区大样本回测<strong>三方独立一致</strong></td><td><span class="tag t-ok">强</span></td></tr>
+<tr><td>涨停日资金净流出是记账必然</td><td>多个来源独立给出同一机制解释；开源金工证明剥离价格后 IC 提升</td><td><span class="tag t-ok">强</span></td></tr>
+<tr><td>53% 信号买不进</td><td>项目自身统计，逻辑自明（挂涨停价成交的假设不成立）</td><td><span class="tag t-ok">强</span></td></tr>
+<tr><td>一进二晋级率仅 15.7%~16.2%</td><td>2026 年 1–5 月全市场回测（21650 次涨停）</td><td><span class="tag t-ok">强</span></td></tr>
+</tbody>
+</table>
+
+<h3>哪些只是经验值，必须自己验证</h3>
+<table>
+<thead><tr><th style="width:230px">内容</th><th>为什么不能照抄</th><th style="width:110px">风险</th></tr></thead>
+<tbody>
+<tr><td>炸板率 &gt;40% 退潮、晋级率 ≥60% 强势</td><td>全部是社区经验阈值，<strong>没找到任何严格的样本外回测</strong></td><td><span class="tag t-rm">高</span></td></tr>
+<tr><td>首 5 分钟成交额占比 15%</td><td>多来源一致但均为自媒体口径，无严格回测。<strong>必须分位数化。</strong></td><td><span class="tag t-mv">中</span></td></tr>
+<tr><td>高开 2%~7% 为最佳区间</td><td>570 万股等大样本支持「高开越大日内均值回归越强」的<strong>方向</strong>，但具体区间属经验值</td><td><span class="tag t-mv">中</span></td></tr>
+<tr><td>换手率按市值分档（10%~18% 等）</td><td>社区口径一致，华安量化部分支持方向，分档边界易过拟合</td><td><span class="tag t-mv">中</span></td></tr>
+<tr><td>板块先锋次日溢价 3.5%</td><td>单一来源（通达信指标网），但已被量化验证过</td><td><span class="tag t-mv">中</span></td></tr>
+<tr><td>「分歧转一致」</td><td>搜到的全部是叙事 + 拍脑袋阈值，<strong>未见过严格回测</strong>。诚实地说：证据强度低，不建议据此刻画规则。</td><td><span class="tag t-rm">高</span></td></tr>
+</tbody>
+</table>
+
+<h3>公开资料里的三块空白（只能靠自己的数据补）</h3>
+<ol>
+  <li><strong>打板场景下「时间止损 vs 价格止损」的对比</strong> —— 没有任何公开研究做过。</li>
+  <li><strong>「涨停不卖」的独立量化回测</strong> —— 游资共识支持这条规则，但没有人公开发布过它与 hold_1d 的对照回测。项目的 4 次否定属原创发现，需要更严格的检验来支撑。</li>
+  <li><strong>情绪阈值指标的样本外验证</strong> —— 全部是经验值。</li>
+</ol>
+
+<div class="note">
+<p><strong>最后一句实话。</strong>六路调研里没有一条能直接给出「打包好的赚钱策略」——公开平台上流传的大多数「战法」都是叙事，没有严格回测。它们的真正价值是<strong>提供假设方向和证伪清单</strong>。真正能提高这个项目的，是 P0-1 那半天时间：先花力气证明自己现在这套是不是过拟合。如果过不了 SPA 检验，那么接下来所有调参都该推翻重来，而不是在错误的基座上加条件。</p>
+</div>
+
+<p class="small" style="margin-top:44px;padding-top:20px;border-top:1px solid var(--line)">
+本文档由六路并行调研汇总而成，覆盖聚宽、米筐、优矿、BigQuant、果仁网、淘股吧、韭研公社、雪球、东方财富、同花顺 SuperMind、通达信指标网、券商金工研报、GitHub 开源仓库与学术论文。所有引用的项目与仓库均来自实际检索结果；标注「未能确认」的条目已排除。经验值类阈值已单独列表区分，请勿直接照抄进代码。
+</p>
+
+</div>
+</body>
+</html>

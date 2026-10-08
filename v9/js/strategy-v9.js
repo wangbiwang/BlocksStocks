@@ -120,6 +120,7 @@
     // 标签（信息性，不参与门槛）
     const tags = [];
     if (blockStrong) tags.push('主线板块');
+    if (ctx && ctx.blockStage) tags.push('板块' + ctx.blockStage);
     tags.push(mainBoard ? '主板' : '创业板/科创');
     if (rank0935 <= 2 && rankPd1 <= 2) tags.push('双榜龙头');
     else if (rank0935 <= V9_CONFIG.rank0935Max) tags.push('板块领涨');

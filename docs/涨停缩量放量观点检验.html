@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>「只看涨停 / 缩量 / 放量」观点检验</title>
+<style>
+  :root{
+    --bg:#14161a; --panel:#1b1e24; --panel2:#21252c; --line:#2e333c;
+    --tx:#e3e6ea; --tx2:#a4abb6; --tx3:#767e8b;
+    --blue:#5b9bd5; --green:#67c23a; --red:#e05c5c; --amber:#e6a23c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:40px 24px 80px;background:var(--bg);color:var(--tx);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.75}
+  .wrap{max-width:1080px;margin:0 auto}
+  h1{font-size:26px;font-weight:600;margin:0 0 8px}
+  .sub{color:var(--tx2);font-size:14px;margin:0 0 6px}
+  .quote{background:var(--panel2);border-left:3px solid var(--amber);border-radius:6px;
+    padding:14px 20px;margin:18px 0;color:var(--tx);font-size:15px}
+  .meta{color:var(--tx3);font-size:13px;margin:0 0 34px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+  h2{font-size:19px;font-weight:600;margin:46px 0 8px;padding-left:13px;border-left:3px solid var(--blue)}
+  h3{font-size:15.5px;font-weight:600;margin:28px 0 10px}
+  p{margin:10px 0}
+  code{font-family:Consolas,Menlo,monospace;font-size:13px;background:var(--panel2);
+    border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:#c8d0da}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--panel2);font-weight:600;color:var(--tx);white-space:nowrap}
+  td{color:var(--tx2)}
+  td b,td strong{color:var(--tx);font-weight:600}
+  tbody tr:nth-child(even){background:rgba(255,255,255,.014)}
+  .pos{color:#8ec97a;font-weight:600}
+  .neg{color:#f0a0a0;font-weight:600}
+  .mid{color:#e8bd6c}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:15px 17px}
+  .kpi .lb{font-size:12.5px;color:var(--tx3);margin-bottom:6px}
+  .kpi .vl{font-size:19px;font-weight:600}
+  .kpi .nt{font-size:12.5px;color:var(--tx3);margin-top:5px;line-height:1.6}
+  .warn{background:#2e1e1e;border:1px solid #5c2a2a;border-left:3px solid var(--red);border-radius:6px;padding:14px 18px;margin:18px 0}
+  .good{background:#1c2a1b;border:1px solid #2d4429;border-left:3px solid var(--green);border-radius:6px;padding:14px 18px;margin:18px 0}
+  .note{background:#1a2733;border:1px solid #26414f;border-left:3px solid var(--blue);border-radius:6px;padding:14px 18px;margin:18px 0}
+  .warn p:first-child,.good p:first-child,.note p:first-child{margin-top:0}
+  .warn p:last-child,.good p:last-child,.note p:last-child{margin-bottom:0}
+  .tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:4px;margin-right:6px;white-space:nowrap}
+  .t-bad{background:#3a1c1c;color:#f0a0a0;border:1px solid #5c2a2a}
+  .t-ok{background:#1c2a1b;color:#8ec97a;border:1px solid #2d4429}
+  .t-mid{background:#332a17;color:#e8bd6c;border:1px solid #5a4726}
+  .small{font-size:13px;color:var(--tx3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>「只看涨停 / 缩量 / 放量」观点检验</h1>
+<p class="sub">用 2960 只个股 × 820 个交易日的真实行情做的证伪测试</p>
+
+<div class="quote">待检验的观点：<b>「只关注涨停、缩量、放量三个指标就行了，缩量找买点，放量找卖点。」</b></div>
+
+<p class="meta">2026-09-20 &nbsp;|&nbsp; 样本：2960 只 × 820 个交易日（2023-05-09 ~ 2026-09-18）· 1,794,227 个（个股,交易日）观测 · 涨停且次日可买 23,824 条 &nbsp;|&nbsp; 脚本 <code>v11/research/volume-limitup.js</code></p>
+
+<h2>一、结论速览</h2>
+
+<div class="grid">
+  <div class="kpi"><div class="lb">P1 涨停本身有信息量吗</div><div class="vl neg">没有，是负贡献</div><div class="nt">可成交的涨停票，T+1/T+3/T+5 平均收益<b>全部为负</b>；全样本基准是 +0.25~+0.34%。</div></div>
+  <div class="kpi"><div class="lb">P2 缩量找买点</div><div class="vl neg">明确的反面证据</div><div class="nt">可成交的涨停票里，<b>缩量是三个周期下一致最差的档位</b>；配对检验显著劣于随机。</div></div>
+  <div class="kpi"><div class="lb">P3 放量找卖点</div><div class="vl neg">不支持</div><div class="nt">放量后反而更强（配对检验 +0.256，t=3.24）；可成交涨停票里<b>巨量档是最优的</b>。</div></div>
+  <div class="kpi"><div class="lb">P4 只看这三个够吗</div><div class="vl">不够</div><div class="nt">缩量对买点没有可验证的增量价值（趋势回踩场景下 t 仅 0.83~1.56）。</div></div>
+</div>
+
+<div class="warn">
+<p><strong>但这个观点并非空穴来风——它对"你能看到的"成立，对"你能买到的"完全反转。</strong></p>
+<p>同样是「极度缩量的涨停」，<b>次日开盘即涨停（买不进）</b>那组 T+3 平均 <b class="pos">+3.32%</b>（t=5.07）；<b>次日开盘可买</b>那组 T+3 平均 <b class="neg">−2.43%</b>（t=−4.72）。<b>两者相差约 5 个百分点，而这个落差几乎完全是可成交性造成的。</b></p>
+</div>
+
+<h2>二、检验口径</h2>
+
+<table>
+<thead><tr><th style="width:22%">环节</th><th>设定</th></tr></thead>
+<tbody>
+<tr><td>信号</td><td>第 t 日收盘及以前的数据（严格无前视）</td></tr>
+<tr><td>买入</td><td><b>第 t+1 日开盘价</b>。若 t+1 开盘即等于涨停价（<code>open ≥ 前收 × 1.1/1.2 × 0.999</code>），标记为「买不进」并单独统计</td></tr>
+<tr><td>卖出</td><td>第 t+1 / t+3 / t+5 日收盘价</td></tr>
+<tr><td>量比</td><td><code>vr5 = 成交量[t] / mean(成交量[t-5..t-1])</code>。已按个股自身均值归一，无需再做横截面处理</td></tr>
+<tr><td>涨停</td><td>涨幅 ≥ 9.7%（主板）/ 19.7%（创业板科创板）且 <code>收盘 = 最高</code>（封板）</td></tr>
+<tr><td>统计</td><td>先取每档的<b>逐日均值</b>，再对日均值序列做 t 检验（按交易日聚类，避免同日多笔被当成独立样本）</td></tr>
+</tbody>
+</table>
+
+<h2>三、主结果：分域 × 分档（持有到 T+3 收盘）</h2>
+
+<table>
+<thead><tr><th style="width:26%">样本域</th><th>极度缩量<br>&lt;0.5</th><th>缩量<br>0.5~0.8</th><th>正常<br>0.8~1.5</th><th>放量<br>1.5~2.5</th><th>巨量<br>≥2.5</th></tr></thead>
+<tbody>
+<tr>
+  <td><b>全样本</b><br><span class="small">基准线</span></td>
+  <td class="mid">+0.31% (t2.3)</td><td class="mid">+0.25% (t2.0)</td><td class="mid">+0.32% (t2.7)</td><td class="mid">+0.27% (t2.0)</td><td class="mid">+0.34% (t2.7)</td>
+</tr>
+<tr>
+  <td><b>涨停日</b><br><span class="small">含买不进的</span></td>
+  <td class="mid">+0.42% (t0.9)</td><td class="neg">−0.70% (t−1.9)</td><td class="neg">−0.25%</td><td class="neg">−0.39% (t−1.9)</td><td>−0.02%</td>
+</tr>
+<tr>
+  <td><b>涨停且次日可买</b><br><span class="small">真正可执行的</span></td>
+  <td class="neg">−2.43% (t−4.7)</td><td class="neg">−1.04% (t−2.9)</td><td class="neg">−0.46% (t−2.0)</td><td class="neg">−0.61% (t−3.0)</td><td class="neg">−0.17%</td>
+</tr>
+<tr>
+  <td><b>涨停但买不进</b><br><span class="small">一字板/开盘即涨停</span></td>
+  <td class="pos">+3.32% (t5.1)</td><td class="pos">+1.90% (t2.1)</td><td class="pos">+2.45% (t3.6)</td><td class="pos">+3.01% (t3.7)</td><td class="pos">+2.25% (t2.7)</td>
+</tr>
+<tr>
+  <td><b>上升趋势中</b><br><span class="small">近5日 &gt;+5% 且站上MA5</span></td>
+  <td class="mid">+0.47% (t1.6)</td><td class="mid">+0.32% (t2.4)</td><td class="mid">+0.13% (t1.0)</td><td class="mid">+0.19% (t1.2)</td><td class="mid">+0.30% (t2.3)</td>
+</tr>
+</tbody>
+</table>
+
+<div class="note">
+<p><strong>怎么读这张表。</strong>三件事同时成立：</p>
+<p>① <b>涨停作为买点信号是负贡献</b>：可成交子集五个档位 T+3 全为负，而全样本基准各档都是 +0.25~+0.34%。追涨停的平均期望是亏的。</p>
+<p>② <b>「缩量找买点」在可执行层面被推翻</b>：可成交的涨停票里，极度缩量是<b>最差</b>的档（−2.43%），巨量反而<b>最好</b>（−0.17%）。方向与该观点完全相反。</p>
+<p>③ <b>「缩量涨停更强」在看得到的层面成立</b>：一字板那组五个档位全为正，极度缩量档 +3.32% 最高。但它们<b>买不进</b>。</p>
+</div>
+
+<h2>四、为什么这个说法会流传</h2>
+
+<p>这是本次检验最有价值的一点。「缩量涨停次日继续涨停」在盘面上是真实可见、且反复出现的现象——但它集中在<b>开盘即封的一字板</b>上，而一字板恰恰是散户几乎挂不上单的。</p>
+
+<table>
+<thead><tr><th>同一个「极度缩量涨停」</th><th>T+1</th><th>T+3</th><th>T+5</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>次日开盘<b>可买</b></td><td class="neg">−0.99% (t−3.6)</td><td class="neg">−2.43% (t−4.7)</td><td class="neg">−3.61% (t−5.4)</td><td>三个周期一致为负，且是各档中最差</td></tr>
+<tr><td>次日开盘<b>买不进</b></td><td class="neg">−1.54% (t−9.7)</td><td class="pos">+3.32% (t5.1)</td><td class="pos">+2.73% (t2.9)</td><td>T+1 为负说明「排上单了当日也常炸板」；T+3/T+5 转正靠少数继续走强的</td></tr>
+</tbody>
+</table>
+
+<p>所以观察者看到的是「缩量涨停 → 次日又涨停」，而他能下单的那部分股票呈现出完全相反的统计特征。<b>观察样本与实际可交易样本不是一个集合</b>——这是短线经验流传最常见的失真方式，也是本项目前面已经踩过的同一个坑（V9 有 53% 的信号在 09:35 已封板买不进）。</p>
+
+<h2>五、配对检验：缩量/放量到底有没有增量信息</h2>
+
+<p>为了排除「档位之间的差异只是样本构成不同」，对每个交易日做同池、同数量的随机抽取作为基准，再对逐日差值做聚类 t 检验。</p>
+
+<table>
+<thead><tr><th style="width:36%">规则</th><th>配对差值</th><th>t</th><th>判定</th></tr></thead>
+<tbody>
+<tr><td>涨停 + 缩量(vr5&lt;0.8)　vs　涨停池内随机</td><td class="neg">−0.756%</td><td>−2.72</td><td><span class="tag t-bad">显著劣于随机</span>缩量是负向信息</td></tr>
+<tr><td>上升趋势中 + 缩量(vr5&lt;0.8)　vs　同池随机</td><td class="mid">+0.130%</td><td>1.56</td><td><span class="tag t-mid">与随机无异</span></td></tr>
+<tr><td>上升趋势中 + 极度缩量(vr5&lt;0.5)　vs　同池随机</td><td class="mid">+0.226%</td><td>0.83</td><td><span class="tag t-mid">与随机无异</span></td></tr>
+<tr><td>(涨停+趋势中) + 放量(vr5≥1.5)　vs　同池随机</td><td class="pos">+0.256%</td><td>3.24</td><td><span class="tag t-ok">显著优于随机</span>与「放量找卖点」相反</td></tr>
+</tbody>
+</table>
+
+<div class="warn">
+<p><strong>「缩量找买点」：换成最有利于它的场景（趋势回踩）仍然拿不出证据。</strong>差值虽为正，但 t 只有 0.83~1.56，达不到显著。而在它本来的语境（涨停）中，缩量是<b>显著为负</b>的信息。</p>
+<p><strong>「放量找卖点」：方向相反。</strong>放量之后股票反而更强（+0.256%，t=3.24）。按这个规则卖出，是在系统性砍掉赢家。</p>
+</div>
+
+<h2>六、稳健性</h2>
+
+<h3>6.1 换持有周期（可成交的涨停票）</h3>
+<table>
+<thead><tr><th>量比档</th><th>T+1 收盘</th><th>T+3 收盘</th><th>T+5 收盘</th><th>三个周期是否一致</th></tr></thead>
+<tbody>
+<tr><td>极度缩量 &lt;0.5</td><td class="neg">−0.99%</td><td class="neg">−2.43%</td><td class="neg">−3.61%</td><td><b>一致最差</b></td></tr>
+<tr><td>缩量 0.5~0.8</td><td class="neg">−0.65%</td><td class="neg">−1.04%</td><td class="neg">−1.40%</td><td>一致为负</td></tr>
+<tr><td>正常 0.8~1.5</td><td>−0.14%</td><td class="neg">−0.46%</td><td class="neg">−1.09%</td><td>一致为负</td></tr>
+<tr><td>放量 1.5~2.5</td><td>−0.12%</td><td class="neg">−0.61%</td><td class="neg">−1.10%</td><td>一致为负</td></tr>
+<tr><td>巨量 ≥2.5</td><td class="pos">+0.36%</td><td>−0.17%</td><td>−0.79%</td><td><b>一致最好</b></td></tr>
+</tbody>
+</table>
+<p class="small">结论在三个持有周期下方向一致——不是「周期选错了」的问题。</p>
+
+<h3>6.2 按年（可成交的涨停票，T+3）</h3>
+<table>
+<thead><tr><th>量比档</th><th>2024</th><th>2025</th><th>2026</th></tr></thead>
+<tbody>
+<tr><td>极度缩量</td><td class="neg">−2.46% (38%胜)</td><td class="neg">−3.01% (37%)</td><td class="neg">−0.88% (46%)</td></tr>
+<tr><td>缩量 0.5~0.8</td><td class="neg">−1.99% (36%)</td><td class="neg">−0.90% (41%)</td><td>+0.23% (47%)</td></tr>
+<tr><td>正常</td><td class="neg">−1.59% (38%)</td><td class="neg">−0.45% (42%)</td><td>−0.02% (47%)</td></tr>
+<tr><td>放量</td><td class="neg">−2.46% (36%)</td><td>−0.04% (43%)</td><td>−0.18% (46%)</td></tr>
+<tr><td>巨量</td><td class="neg">−0.92% (40%)</td><td>−0.05% (43%)</td><td>−0.14% (44%)</td></tr>
+</tbody>
+</table>
+<p class="small">三年里 15 个格子里只有 1 个为正（2026 年缩量档 +0.23%）。追涨停在 2024 年尤其差（全部 −1.5% 以下）。<b>不是某一年失效，是持续无效。</b></p>
+
+<h3>6.3 多重检验</h3>
+<p class="small">共检验 25 组（5 个样本域 × 5 个量比档），|t|&gt;2.5 的有 6 组，随机预期约 0.3 组。但这些显著项高度相关（同一域内各档同向），不能按独立检验折算成"25 个发现"。</p>
+
+<h2>七、这个观点里哪些是对的</h2>
+
+<div class="good">
+<p><strong>值得保留的部分：</strong></p>
+<p>① <b>「量」确实是有效的信息维度</b>——但它不是独立信号，而是<b>可成交性的指示器</b>。缩量涨停≈一字板买不进，放量涨停≈有过换手、买得进。搞清这一点，量比就从「买卖信号」降级为「执行难度评估」。</p>
+<p>② <b>「只关注三个指标」的直觉方向是对的</b>：指标越多越容易过拟合，本项目自己的教训就是「单条件胜率 46%~53%、组合后 88%」。但"少"必须建立在每个指标都被独立验证过有增量的基础上。</p>
+<p>③ <b>「涨停」作为观察信号有价值</b>——它标记了资金关注度。问题在于它被当成了<b>买点</b>，而数据显示它是负期望的入场时机。</p>
+</div>
+
+<h2>八、局限（请连同结论一起看）</h2>
+
+<table>
+<thead><tr><th style="width:26%">局限</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>股票池有偏</td><td>2960 只来自问财缓存里「被查询过」的股票（对应当时的强势板块），偏向热门标的。因此<b>只做同域内的档位比较，不做绝对收益的推断</b>。</td></tr>
+<tr><td>「买不进」是近似</td><td>我把「次日开盘价 = 涨停价」记为买不进。实盘中若封板被打开仍可能成交，本测试未建模成交概率，因此那一档的数字应视为「假设能在开盘涨停价成交」的上界。</td></tr>
+<tr><td>未计成本</td><td>表格是毛收益，未扣佣金与滑点。计入双边约 0.15% 的成本后，可成交子集的负值会更大。</td></tr>
+<tr><td>未区分打板手法</td><td>实盘打板有「排单顺序、封单量、炸板回封」等细节，本测试只有日线 OHLCV + 成交量，无法刻画盘口。</td></tr>
+<tr><td>时间区间</td><td>2023-05 至 2026-09。A 股制度与参与者结构会变化，结论需向前滚动验证。</td></tr>
+</tbody>
+</table>
+
+<p class="small" style="margin-top:40px;padding-top:20px;border-top:1px solid var(--line)">
+数据与脚本：<code>v11/research/volume-limitup.js</code>、<code>v11/reports/volume-limitup.json</code>、行情基座 <code>v11/data/kline-cache.json</code>（2960 只 × 820 交易日，含成交量，2026-09-20 补齐）。统计方法见 <code>v11/lib/stats.js</code>。
+</p>
+
+</div>
+</body>
+</html>

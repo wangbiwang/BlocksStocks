@@ -1,0 +1,356 @@
+{
+  "generatedAt": "2026-09-15T16:44:32.872Z",
+  "horizon": 3,
+  "nDays": 595,
+  "sensitivity": {
+    "persist3Pct": [
+      {
+        "value": "null",
+        "nDays": 429,
+        "mean": 0.3838,
+        "t": 24.36,
+        "selMedian": 1
+      },
+      {
+        "value": 0.2,
+        "nDays": 401,
+        "mean": 0.3768,
+        "t": 22.56,
+        "selMedian": 1
+      },
+      {
+        "value": 0.1,
+        "nDays": 384,
+        "mean": 0.3746,
+        "t": 21.43,
+        "selMedian": 1
+      },
+      {
+        "value": 0.05,
+        "nDays": 351,
+        "mean": 0.3684,
+        "t": 19.74,
+        "selMedian": 1
+      },
+      {
+        "value": 0.03,
+        "nDays": 310,
+        "mean": 0.3504,
+        "t": 17.35,
+        "selMedian": 1
+      }
+    ],
+    "persist5Pct": [
+      {
+        "value": "null",
+        "nDays": 415,
+        "mean": 0.3805,
+        "t": 23.6,
+        "selMedian": 1
+      },
+      {
+        "value": 0.2,
+        "nDays": 404,
+        "mean": 0.3794,
+        "t": 23,
+        "selMedian": 1
+      },
+      {
+        "value": 0.1,
+        "nDays": 384,
+        "mean": 0.3746,
+        "t": 21.43,
+        "selMedian": 1
+      },
+      {
+        "value": 0.05,
+        "nDays": 343,
+        "mean": 0.3547,
+        "t": 18.9,
+        "selMedian": 1
+      },
+      {
+        "value": 0.03,
+        "nDays": 301,
+        "mean": 0.3393,
+        "t": 16.36,
+        "selMedian": 1
+      }
+    ],
+    "rps60Min": [
+      {
+        "value": "null",
+        "nDays": 482,
+        "mean": 0.4009,
+        "t": 28.91,
+        "selMedian": 2
+      },
+      {
+        "value": 60,
+        "nDays": 422,
+        "mean": 0.3749,
+        "t": 23.79,
+        "selMedian": 1
+      },
+      {
+        "value": 70,
+        "nDays": 409,
+        "mean": 0.3749,
+        "t": 22.77,
+        "selMedian": 1
+      },
+      {
+        "value": 80,
+        "nDays": 384,
+        "mean": 0.3746,
+        "t": 21.43,
+        "selMedian": 1
+      },
+      {
+        "value": 90,
+        "nDays": 325,
+        "mean": 0.3662,
+        "t": 18.49,
+        "selMedian": 1
+      }
+    ],
+    "minLimitUp": [
+      {
+        "value": 0,
+        "nDays": 384,
+        "mean": 0.3746,
+        "t": 21.43,
+        "selMedian": 1
+      },
+      {
+        "value": 1,
+        "nDays": 384,
+        "mean": 0.3746,
+        "t": 21.43,
+        "selMedian": 1
+      },
+      {
+        "value": 2,
+        "nDays": 334,
+        "mean": 0.3705,
+        "t": 19.18,
+        "selMedian": 1
+      },
+      {
+        "value": 3,
+        "nDays": 273,
+        "mean": 0.3722,
+        "t": 17.3,
+        "selMedian": 0
+      },
+      {
+        "value": 5,
+        "nDays": 172,
+        "mean": 0.3501,
+        "t": 13.14,
+        "selMedian": 0
+      }
+    ],
+    "volShareUp": [
+      {
+        "value": false,
+        "nDays": 424,
+        "mean": 0.3727,
+        "t": 23.07,
+        "selMedian": 1
+      },
+      {
+        "value": true,
+        "nDays": 384,
+        "mean": 0.3746,
+        "t": 21.43,
+        "selMedian": 1
+      }
+    ],
+    "requireAboveMa21": [
+      {
+        "value": false,
+        "nDays": 389,
+        "mean": 0.3736,
+        "t": 21.62,
+        "selMedian": 1
+      },
+      {
+        "value": true,
+        "nDays": 384,
+        "mean": 0.3746,
+        "t": 21.43,
+        "selMedian": 1
+      }
+    ],
+    "requirePrevUp": [
+      {
+        "value": false,
+        "nDays": 430,
+        "mean": 0.3667,
+        "t": 23.19,
+        "selMedian": 1
+      },
+      {
+        "value": true,
+        "nDays": 384,
+        "mean": 0.3746,
+        "t": 21.43,
+        "selMedian": 1
+      }
+    ]
+  },
+  "pbo": {
+    "value": 0,
+    "nCombos": 252,
+    "nConfigs": 96
+  },
+  "top": [
+    {
+      "cfg": {
+        "p3": null,
+        "p5": null,
+        "rp": null,
+        "vs": false
+      },
+      "nDays": 564,
+      "mean": 0.4633,
+      "t": 59.78,
+      "selMedian": null
+    },
+    {
+      "cfg": {
+        "p3": 0.2,
+        "p5": null,
+        "rp": null,
+        "vs": false
+      },
+      "nDays": 561,
+      "mean": 0.4609,
+      "t": 48.95,
+      "selMedian": null
+    },
+    {
+      "cfg": {
+        "p3": 0.1,
+        "p5": null,
+        "rp": null,
+        "vs": false
+      },
+      "nDays": 553,
+      "mean": 0.4553,
+      "t": 43.84,
+      "selMedian": null
+    },
+    {
+      "cfg": {
+        "p3": null,
+        "p5": 0.2,
+        "rp": null,
+        "vs": false
+      },
+      "nDays": 560,
+      "mean": 0.4542,
+      "t": 46.4,
+      "selMedian": null
+    },
+    {
+      "cfg": {
+        "p3": 0.2,
+        "p5": 0.2,
+        "rp": null,
+        "vs": false
+      },
+      "nDays": 555,
+      "mean": 0.4517,
+      "t": 43.57,
+      "selMedian": null
+    },
+    {
+      "cfg": {
+        "p3": 0.1,
+        "p5": 0.2,
+        "rp": null,
+        "vs": false
+      },
+      "nDays": 550,
+      "mean": 0.4451,
+      "t": 40.04,
+      "selMedian": null
+    },
+    {
+      "cfg": {
+        "p3": null,
+        "p5": 0.1,
+        "rp": null,
+        "vs": false
+      },
+      "nDays": 553,
+      "mean": 0.445,
+      "t": 41.22,
+      "selMedian": null
+    },
+    {
+      "cfg": {
+        "p3": 0.2,
+        "p5": 0.1,
+        "rp": null,
+        "vs": false
+      },
+      "nDays": 548,
+      "mean": 0.4437,
+      "t": 39.45,
+      "selMedian": null
+    }
+  ],
+  "bottom": [
+    {
+      "cfg": {
+        "p3": 0.2,
+        "p5": 0.05,
+        "rp": 70,
+        "vs": true
+      },
+      "nDays": 385,
+      "mean": 0.3585,
+      "t": 20.68,
+      "selMedian": null
+    },
+    {
+      "cfg": {
+        "p3": 0.05,
+        "p5": 0.05,
+        "rp": 80,
+        "vs": true
+      },
+      "nDays": 314,
+      "mean": 0.3573,
+      "t": 17.91,
+      "selMedian": null
+    },
+    {
+      "cfg": {
+        "p3": 0.1,
+        "p5": 0.05,
+        "rp": 80,
+        "vs": true
+      },
+      "nDays": 343,
+      "mean": 0.3547,
+      "t": 18.9,
+      "selMedian": null
+    },
+    {
+      "cfg": {
+        "p3": 0.2,
+        "p5": 0.05,
+        "rp": 80,
+        "vs": true
+      },
+      "nDays": 356,
+      "mean": 0.3535,
+      "t": 19.45,
+      "selMedian": null
+    }
+  ]
+}

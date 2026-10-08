@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V11 构建与验证报告</title>
+<style>
+  :root{
+    --bg:#14161a; --panel:#1b1e24; --panel2:#21252c; --line:#2e333c;
+    --tx:#e3e6ea; --tx2:#a4abb6; --tx3:#767e8b;
+    --blue:#5b9bd5; --green:#67c23a; --red:#e05c5c; --amber:#e6a23c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:40px 24px 80px;background:var(--bg);color:var(--tx);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.75}
+  .wrap{max-width:1080px;margin:0 auto}
+  h1{font-size:27px;font-weight:600;margin:0 0 8px}
+  .sub{color:var(--tx2);font-size:14px;margin:0 0 6px}
+  .meta{color:var(--tx3);font-size:13px;margin:0 0 36px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+  h2{font-size:20px;font-weight:600;margin:48px 0 8px;padding-left:13px;border-left:3px solid var(--blue)}
+  h3{font-size:16px;font-weight:600;margin:30px 0 10px}
+  p{margin:10px 0}
+  code{font-family:Consolas,Menlo,monospace;font-size:13px;background:var(--panel2);
+    border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:#c8d0da}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--panel2);font-weight:600;color:var(--tx);white-space:nowrap}
+  td{color:var(--tx2)}
+  td b,td strong{color:var(--tx);font-weight:600}
+  tbody tr:nth-child(even){background:rgba(255,255,255,.014)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin:18px 0}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:15px 17px}
+  .kpi .lb{font-size:12.5px;color:var(--tx3);margin-bottom:6px}
+  .kpi .vl{font-size:20px;font-weight:600;color:var(--tx)}
+  .kpi .nt{font-size:12.5px;color:var(--tx3);margin-top:5px;line-height:1.6}
+  .warn{background:#2e1e1e;border:1px solid #5c2a2a;border-left:3px solid var(--red);border-radius:6px;padding:14px 18px;margin:18px 0}
+  .good{background:#1c2a1b;border:1px solid #2d4429;border-left:3px solid var(--green);border-radius:6px;padding:14px 18px;margin:18px 0}
+  .note{background:#1a2733;border:1px solid #26414f;border-left:3px solid var(--blue);border-radius:6px;padding:14px 18px;margin:18px 0}
+  .warn p:first-child,.good p:first-child,.note p:first-child{margin-top:0}
+  .warn p:last-child,.good p:last-child,.note p:last-child{margin-bottom:0}
+  .tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:4px;margin-right:6px;white-space:nowrap}
+  .t-ok{background:#1c2a1b;color:#8ec97a;border:1px solid #2d4429}
+  .t-bad{background:#3a1c1c;color:#f0a0a0;border:1px solid #5c2a2a}
+  .t-mid{background:#332a17;color:#e8bd6c;border:1px solid #5a4726}
+  .pos{color:#8ec97a;font-weight:600}
+  .neg{color:#f0a0a0;font-weight:600}
+  .src{font-size:12.5px;color:var(--tx3)}
+  .small{font-size:13px;color:var(--tx3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>V11 构建与验证报告</h1>
+<p class="sub">把「强势板块 → 龙头个股」策略搬到可诚实回测的数据基座上，然后验证改动是否真的有效</p>
+<p class="meta">2026-09-15 &nbsp;|&nbsp; 代码目录 <code>v11/</code> &nbsp;|&nbsp; 自检 52/52 通过 &nbsp;|&nbsp; 板块层 480 板块 × 658 交易日 · 个股层 2960 只 × 117 交易日</p>
+
+<div class="warn">
+<p><strong>先说结论，其中两条对本次改动和原来的 V9 都不利。</strong></p>
+<p>① V11 的<strong>工程改造全部成立</strong>：可回测数据基座（样本 ×20）、真实成交价、可成交/封板拆分、统计检验工具链、修掉 3 个会静默毁掉结果的 bug。</p>
+<p>② V11 的<strong>策略改造没有跑赢 V9</strong>：配对检验下 V11 板块层规则前瞻 3 日 +0.041（t=3.33），而 V9 的瞬时排名是 +0.077（t=3.16）。我按外部调研加进去的「60 日 RPS + 成交额占比」不但无贡献，还让结果变成显著劣于随机。</p>
+<p>③ 但进一步归因（见<a href="#s8">第八节</a>）显示，<strong>V9 那个 +0.077 同样站不住</strong>：换成全池基准后归零，按年拆开后全部来自 2026，2024 年为负，36 组检验下未做多重校正。<b>所以真正的结论是：板块层在 1~20 日尺度上没有可复现的选股能力</b>，而不是「V9 的方法比 V11 好」。</p>
+</div>
+
+<h2>一、V11 是什么</h2>
+
+<div class="grid">
+  <div class="kpi"><div class="lb">板块层样本</div><div class="vl">658 交易日</div><div class="nt">V9 只有 32 个交易日。样本扩大约 <b>20 倍</b>。</div></div>
+  <div class="kpi"><div class="lb">板块池</div><div class="vl">480 个</div><div class="nt">390 概念 + 90 行业，来自问财缓存重建的日线面板。</div></div>
+  <div class="kpi"><div class="lb">个股 K 线</div><div class="vl">2960 只</div><div class="nt">真实 OHLCV（含 open），支持「次日开盘卖」与封板判定。</div></div>
+  <div class="kpi"><div class="lb">迭代轮次</div><div class="vl">3 个真 bug</div><div class="nt">全部已修，并写成永久性自检断言。</div></div>
+</div>
+
+<h3>数据基座：从 32 天到 658 天</h3>
+<table>
+<thead><tr><th style="width:24%">资产</th><th style="width:14%">来源</th><th style="width:26%">规模</th><th>作用</th></tr></thead>
+<tbody>
+<tr><td><code>block-panel.json</code></td><td>v8/cache 重建</td><td>480 板块 × 658 交易日（63 MB）</td><td>板块日线：涨跌幅、成交量、涨停家数、资金流、均线、MACD、<b>当日 09:35 官方排名（名次/基数）</b></td></tr>
+<tr><td><code>stock-panel.json</code></td><td>v8/cache 重建</td><td>3017 只 × 165 交易日（43 MB）</td><td>个股快照：09:33 / 09:35 分时涨幅与资金、昨日涨幅、热度、官方全市场排名</td></tr>
+<tr><td><code>block-members.json</code></td><td>缓存目录结构</td><td>117 交易日 × 111 板块</td><td><b>当日</b>板块成员。刻意不用「所属概念」字段——那是跨期并集，会构成未来函数</td></tr>
+<tr><td><code>kline-cache.json</code></td><td>腾讯日线</td><td>2960 只 × 820 交易日（50 MB）</td><td>真实 OHLCV，用于真实成交价与卖出规则</td></tr>
+</tbody>
+</table>
+
+<h2>二、修掉的 3 个 bug（都会静默毁掉结果）</h2>
+
+<table>
+<thead><tr><th style="width:22%">Bug</th><th style="width:34%">症状</th><th>修复与断言</th></tr></thead>
+<tbody>
+<tr><td><span class="tag t-bad">严重</span>K 线日期索引错位</td><td>出现「前收 28.54 而 09:35 涨 16.58%」这种越界记录；1 日持有跑出 +37%、+121% 的均值</td><td>抓取脚本先分配索引、最后才 <code>sort()</code> 日期数组，却忘了把映射应用到 bar。改为两遍法（先定日期索引再写 bar）。<br><b>断言：7601 条 09:35 记录，0 条超出涨跌停幅度</b></td></tr>
+<tr><td><span class="tag t-bad">严重</span>卖出规则回退到数据末尾</td><td>一笔交易被记成持有 <b>456~609 天</b>、收益 <b>+411%</b>，污染全部非时间型规则</td><td>窗口内未触发时错误地回退成「持有到最后一根 bar」。改为一律以 <code>i0 + maxHold</code> 为硬上限平仓。<br><b>断言：所有交易持有天数 ≤ maxHold</b></td></tr>
+<tr><td><span class="tag t-mid">中等</span>板块「站上 21 日线」用错字段</td><td>原读 <code>指数@收盘价:不复权</code>，该字段覆盖率仅 <b>6198/315840 = 2%</b>，导致该条件通过率只有 1.3%</td><td>改用 <code>1日均线</code> 当现价（实测 <code>close/ma1</code> 比值中位 1.0000、p5~p95 = 0.970~1.019）。通过率恢复到 <b>32.1%</b></td></tr>
+</tbody>
+</table>
+
+<h2>三、V9 的一个口径陷阱（顺带发现）</h2>
+
+<div class="note">
+<p>V9 的板块层条件是「板块 09:35 涨幅<b>全市场排名 ≤ 5</b>」。但问财返回的排名基数是 <b>1339</b>（全市场板块数），所以这是「前 0.37%」。</p>
+<p>实测：在 658 个交易日里，这个条件<b>平均每天只选出 0.1 个板块</b>，658 天中只有 25 天有板块入选。</p>
+<p>V9 当年能跑出 30 个信号，是因为 <code>build-dataset.js</code> 里的 <code>'09:35涨跌幅排名'</code> 实际取的是<b>页内名次</b>，而不是全市场名次。两者含义完全不同。</p>
+</div>
+
+<h2>四、裁定：规则 vs 同集合同数量随机基准（配对检验）</h2>
+
+<p>绝对分位水平受两个偏差污染：板块池来自「被查询过」的板块（偏向近期强势）；要求 3/5 日窗口完整又会筛出被反复查询的热门板块。因此改用<b>配对检验</b>：每一天在同一个可评估集合内随机抽 k 个（k = 该规则当日实际选中数，重复 40 次取均值）作为基准，再对逐日差值做聚类 t 检验。这样日期效应与集合偏差同时被消掉。</p>
+
+<table>
+<thead><tr><th>模式</th><th>每日选 k</th><th>前瞻1日</th><th>前瞻3日</th><th>前瞻5日</th><th>前瞻10日</th><th>前瞻20日</th></tr></thead>
+<tbody>
+<tr><td><b>v9</b> 瞬时热度（前2%分位）</td><td>1</td><td>+0.017</td><td class="pos">+0.077 (t3.16)</td><td>+0.052</td><td>+0.018</td><td>−0.062</td></tr>
+<tr><td><b>v11</b> 3/5日持续性（定稿）</td><td>6</td><td>+0.022</td><td class="pos">+0.041 (t3.33)</td><td>+0.030</td><td>−0.018</td><td class="neg">−0.064 (t−4.96)</td></tr>
+<tr><td>noVol 持续性+RPS</td><td>2</td><td>−0.012</td><td>−0.028</td><td>−0.039</td><td class="neg">−0.076 (t−4.72)</td><td class="neg">−0.099 (t−6.34)</td></tr>
+<tr><td>v11_overfit 持续性+RPS+量能</td><td>1</td><td>−0.012</td><td>−0.028</td><td class="neg">−0.045 (t−2.58)</td><td class="neg">−0.081 (t−4.73)</td><td class="neg">−0.108 (t−6.62)</td></tr>
+<tr><td>v9literal 字面 rank≤5</td><td>1</td><td>+0.045</td><td>+0.242 (t2.95)</td><td>+0.079</td><td colspan="2" class="small">样本不足（n≤14）</td></tr>
+</tbody>
+</table>
+<p class="small">数值 = 规则分位 − 同集合同数量随机基准分位。正值表示选得比随机好。括号内为按日聚类的 t 值，|t| &gt; 2.5 视为显著。</p>
+
+<div class="warn">
+<p><strong>三条不利于 V11 的发现：</strong></p>
+<p>① <b>V11 的多周期持续性没有跑赢 V9 的瞬时排名</b>——h=3 时 +0.041 vs +0.077，V9 的效果量约两倍。<br>
+② <b>外部调研推荐的 60 日 RPS 与成交额占比在本地数据上反向</b>：加上它们后 h=5/10/20 全部显著劣于随机。<br>
+③ <b>越集中越差</b>：只选 1~2 个板块的配置（noVol / v11_overfit）显著为负；选 5~6 个的配置（v11）为正。</p>
+</div>
+
+<div class="good">
+<p><strong>三条支持 V11 的发现：</strong></p>
+<p>① <b>板块层确实存在短周期预测力</b>，但只在 3~5 日尺度，约 +0.03~0.08 个分位，且 10~20 日转为负值 → <b>持有周期应压到 3 日以内</b>。<br>
+② <b>广度优于集中</b>：在同一套条件下，选 5~6 个板块显著优于选 1~2 个。<br>
+③ <b>可成交性拆分是必要的</b>：09:35 已封板的样本必须剔除，否则回测按涨停价成交。</p>
+</div>
+
+<h2>五、个股层结果（样本受限，置信度较低）</h2>
+
+<p>成员数据只有 117 个交易日，且缓存里的板块成员每天只有约 3 个板块，因此个股层的样本远小于板块层。<b>下面数字仅供参考，不足以定论。</b></p>
+
+<table>
+<thead><tr><th>修正后市场池（<code>blockMode=all</code>）</th><th>方向</th><th>n</th><th>胜率</th><th>均收益</th><th>中位</th><th>盈亏比</th><th>最大回撤</th></tr></thead>
+<tbody>
+<tr><td>涨停不卖·走弱次日开盘卖</td><td>—</td><td>142</td><td><b>51.4%</b></td><td><b>+2.56%</b></td><td>+0.10%</td><td>2.10</td><td>−54.9%</td></tr>
+<tr><td>持3日收盘卖</td><td>—</td><td>142</td><td>47.2%</td><td>+1.63%</td><td>−0.42%</td><td>1.45</td><td>−87.0%</td></tr>
+<tr><td>浮盈15%即止盈</td><td>—</td><td>142</td><td>53.5%</td><td>+1.63%</td><td>+3.16%</td><td>1.27</td><td>−91.3%</td></tr>
+<tr><td>次日收盘卖</td><td>—</td><td>142</td><td>51.4%</td><td>+1.29%</td><td>+0.21%</td><td>1.60</td><td>−46.0%</td></tr>
+<tr><td><b>次日开盘卖（V11 原定默认）</b></td><td>—</td><td>142</td><td>46.5%</td><td><b>+0.02%</b></td><td>−0.61%</td><td>1.01</td><td>−75.4%</td></tr>
+</tbody>
+</table>
+
+<div class="warn">
+<p><strong>这条也推翻了 V10 记忆里的结论。</strong>历史记忆记录「次日开盘卖（hold_1d）经三方独立验证最优」，但在 V11 的真实成交价口径下，<b>次日开盘卖是这批规则里表现最差的</b>（+0.02%），而「涨停不卖」最好（+2.56%）。</p>
+<p>可能的原因：买入价定在 09:35（开盘后 5 分钟），而次日开盘之间隔了约 1 个交易日——<b>动量在首日余下时段仍在延续</b>，提前到次日开盘卖出等于放弃了这段延续。需要更多样本才能确认。</p>
+</div>
+
+<h2>六、V11 定稿配置</h2>
+
+<table>
+<thead><tr><th style="width:30%">条件</th><th style="width:26%">取值</th><th>依据</th></tr></thead>
+<tbody>
+<tr><td>板块 3 日累计涨幅分位</td><td>≤ 0.10</td><td rowspan="2">配对检验：h=3 +0.041（t=3.33）显著优于随机</td></tr>
+<tr><td>板块 5 日累计涨幅分位</td><td>≤ 0.10</td></tr>
+<tr><td>板块站上 21 日线 + 5 日线向上</td><td>require</td><td>趋势确认，防超跌反弹假主线</td></tr>
+<tr><td>板块昨日涨停家数</td><td>≥ 1</td><td>广度确认</td></tr>
+<tr><td>板块昨日上涨</td><td>require</td><td>近期强势</td></tr>
+<tr><td>60 日 RPS</td><td><b>× 已移除</b></td><td>加入后 h10/h20 显著劣于随机</td></tr>
+<tr><td>成交额占比抬升</td><td><b>× 已移除</b></td><td>同上</td></tr>
+<tr><td>板块层资金流硬门槛</td><td><b>× 已移除</b></td><td>涨停日净流出是账本机制必然（板上成交全为被动卖）</td></tr>
+<tr><td>个股 09:35 涨幅</td><td>≥ 2%，且<b>未封板</b></td><td>可成交性拆分</td></tr>
+<tr><td>个股站上当日开盘价</td><td>require</td><td>实现为 <code>chg0935 &gt; 开盘跳空幅度</code>，不需额外数据</td></tr>
+<tr><td>个股板块内排名 / 官方排名分位</td><td>≤ 5 / ≤ 10%</td><td>领涨确认</td></tr>
+<tr><td>持有周期</td><td><b>≤ 3 日</b></td><td>板块层效应在 3~5 日为正、10~20 日转负</td></tr>
+</tbody>
+</table>
+
+<h2>七、诚实的口径声明</h2>
+
+<table>
+<thead><tr><th style="width:30%">局限</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>板块池有偏</td><td>480 个板块来自缓存里「被查询过」的板块，本身偏向近期强势。因此主指标用横截面分位而非绝对收益。</td></tr>
+<tr><td>可评估集合基准 ≠ 0.5</td><td>要求窗口完整会筛出被反复查询的热门板块，其随机基准只有 0.40~0.45。<b>所有比较必须用集合内随机基准。</b></td></tr>
+<tr><td>个股层样本小</td><td>117 个交易日 / 142 笔可成交交易。板块层结论（658 天）比个股层可信得多。</td></tr>
+<tr><td><code>maxDD</code> 是近似</td><td>顺序复利计算，同日多笔并发时严重失真，仅用于横向比较。</td></tr>
+<tr><td>板块成员是「查询返回的成员」</td><td>即当日属于该板块且通过 <code>行业概念主板创业非ST</code> 过滤的股票，不是全量成分。</td></tr>
+<tr><td>未包含大盘择时</td><td>V9 的 <code>marketOk</code>（上证 &gt; MA20）门控未纳入验证，仍可另行测试。</td></tr>
+</tbody>
+</table>
+
+<h2 id="s8">八、归因分析：那个 +0.077 到底靠什么？</h2>
+
+<p>上一节的配对检验里，V9 的瞬时排名规则在 h=3 拿到 +0.077（t=3.16），比 V11 的 +0.041 更好。这个结果必须追问下去——因为如果它是真的，我的改造方向就是错的；如果它是假的，我需要知道它假在哪。做了三件事。</p>
+
+<h3>8.1 先修正一个对照缺陷：必须用双基准</h3>
+
+<p>把规则入选与固定池求交时，宽口径配置被剔除了大量样本（「only 广度」剔掉 38626 个）。单基准会误判，因为两种问法问的是不同问题：</p>
+<ul>
+<li><b>池内基准</b>：只在「该规则能选到的范围」内随机抽同样数量 → 问「在它的可行域内，它挑得比随机好吗？」</li>
+<li><b>全池基准</b>：在当日「全部有前瞻分位的板块」内随机抽同样数量 → 问「它整体跑赢随机了吗？」</li>
+</ul>
+<p>若池内正而全池负，说明该规则的长处被它自己的可行域限制拖累了，而不是它真的选得准。</p>
+
+<h3>8.2 结果：全池基准下没有一个配置为正</h3>
+
+<table>
+<thead><tr><th>配置</th><th>每日选k</th><th colspan="2">前瞻3日（池内 | 全池）</th><th colspan="2">前瞻5日（池内 | 全池）</th></tr></thead>
+<tbody>
+<tr><td>v9_full（全部7条件）</td><td>1</td><td>+0.023 (t0.87)</td><td class="neg">−0.021</td><td>−0.005</td><td class="neg">−0.056 (t−2.12)</td></tr>
+<tr><td><b>drop 瞬时排名</b></td><td>3</td><td class="pos">+0.041 (t3.28)</td><td>−0.001</td><td>+0.021</td><td class="neg">−0.032 (t−2.62)</td></tr>
+<tr><td>only 瞬时排名</td><td>2</td><td class="neg">−0.016</td><td class="neg">−0.054 (t−3.84)</td><td class="neg">−0.027</td><td class="neg">−0.081 (t−6.05)</td></tr>
+<tr><td>only 资金-大单为正</td><td>17</td><td>−0.012</td><td class="neg">−0.056 (t−10.4)</td><td class="neg">−0.026</td><td class="neg">−0.081 (t−15.2)</td></tr>
+<tr><td>only 趋势</td><td>25</td><td>−0.009</td><td class="neg">−0.052 (t−7.74)</td><td>−0.016</td><td class="neg">−0.071 (t−10.6)</td></tr>
+<tr><td>only 广度（涨停家数）</td><td>44</td><td class="neg">−0.012 (t−4.50)</td><td class="neg">−0.054 (t−17.8)</td><td class="neg">−0.016</td><td class="neg">−0.070 (t−23.2)</td></tr>
+</tbody>
+</table>
+
+<div class="warn">
+<p><strong>三条结论：</strong></p>
+<p>① <b>没有任何单个条件是正的</b>。所有「only X」配置在 h=3/h=5 都是负的，包括「only 瞬时排名」。</p>
+<p>② <b>全池基准下没有一个配置为正</b>。最好的 <code>drop 瞬时排名</code> 是 −0.0005，即精确的零。</p>
+<p>③ 池内为正、全池为零/负，说明<b>那些"正效果量"只衡量了"在以同样数据完整度筛出的板块里比随机略好"，不代表跑赢市场</b>。而"数据完整"这个约束本身是亏的——只有被反复查询的热门板块才有完整窗口，热门板块随后走弱。</p>
+</div>
+
+<h3>8.3 排名阈值扫描：越窄越好，但都在噪声里</h3>
+
+<table>
+<thead><tr><th>瞬时排名阈值</th><th>每日选k</th><th>前瞻3日 池内</th><th>前瞻3日 全池</th><th>有效天数</th></tr></thead>
+<tbody>
+<tr><td>≤0.37%（= V9 字面的 rank≤5）</td><td>1</td><td>+0.165 (t1.98)</td><td>+0.128 (t1.57)</td><td>18</td></tr>
+<tr><td>≤1%</td><td>1</td><td>+0.082 (t1.83)</td><td>+0.062 (t1.41)</td><td>92</td></tr>
+<tr><td>≤2%（V11 对照用的 v9 模式）</td><td>1</td><td>+0.021 (t0.77)</td><td>−0.016</td><td>186</td></tr>
+<tr><td>≤5%</td><td>2</td><td>+0.021 (t1.13)</td><td>−0.024</td><td>291</td></tr>
+<tr><td>≤10%</td><td>2</td><td>+0.011</td><td>−0.032 (t−2.14)</td><td>359</td></tr>
+<tr><td>≤20%</td><td>3</td><td>+0.017</td><td>−0.023</td><td>388</td></tr>
+<tr><td>≤40%</td><td>3</td><td>+0.012</td><td>−0.026</td><td>407</td></tr>
+</tbody>
+</table>
+
+<p>点估计随阈值放宽单调衰减——<b>越窄越好</b>，这与「抓最热」的直觉一致。但：</p>
+<ul>
+<li>最窄的两档（≤0.37% / ≤1%）虽然两个基准下都为正，但 <b>有效天数只有 18 / 92 天</b>，t 值 1.6~2.0，在 36 组检验里<b>不显著</b>；</li>
+<li>阈值一到 2% 以上，全池基准立刻转负。</li>
+</ul>
+
+<h3>8.4 按年拆分：正效果量全部来自 2026</h3>
+
+<table>
+<thead><tr><th>配置（前瞻3日）</th><th>2024</th><th>2025</th><th>2026</th></tr></thead>
+<tbody>
+<tr><td>v9_full</td><td class="neg">−0.031 (t−0.5, n41)</td><td>+0.004 (n70)</td><td class="pos">+0.081 (t1.9, n75)</td></tr>
+<tr><td>persistOnly（= V11 定稿）</td><td class="neg">−0.030 (t−1.4, n158)</td><td class="neg">−0.018 (n227)</td><td class="pos">+0.038 (t1.6, n146)</td></tr>
+</tbody>
+</table>
+
+<div class="warn">
+<p><strong>两个配置在 2024 年都是负的，正效果量全部来自 2026 年。</strong>这不是符号翻转（不像 V9 原本的 75%→36% 那样剧烈），但足以说明这个效应<b>依赖市场状态、不是稳定 alpha</b>。V9 当年在 2024 上表现好、2026 上崩掉，V11 反过来——两者都只有一到两年的支撑。</p>
+</div>
+
+<h3>8.5 多重检验、样本内外</h3>
+
+<table>
+<tbody>
+<tr><th style="width:30%">检验</th><td>共检验 <b>36 组</b>（配置 × 前瞻窗口），|t|&gt;2.5 的有 <b>4 组（11.1%）</b>；纯随机下预期约 1.2% 假阳性，即 <b>期望 0.4 组</b>。|t|&gt;3 的 4 组。</td></tr>
+<tr><th>样本内外半分</th><td>切分日 2025-06-24。样本内最优的 <code>drop 瞬时排名</code>（+0.038）在样本外为 <b>+0.043</b>，看起来稳定——但样本外区间主要就是 2026，与 8.4 的发现是同一件事。</td></tr>
+<tr><th>一个可疑处</th><td>17 个配置里有 <b>14 个</b>样本外均值为正（中位 +0.043）。若真实效应为零，应约一半为正。这提示<b>对照基准在 2026 段可能偏低</b>，不宜把 +0.04 当成真实收益。</td></tr>
+</tbody>
+</table>
+
+<div class="note">
+<p><strong>归因总结：那个 +0.077 站不住。</strong></p>
+<p>它的构成是：全部来自 2026 年（2024 年该项为负）→ 有效天数只有 75 天 → 换成全池基准后归零 → 36 组检验里 t=3.16 不过是 4 个 |t|&gt;2.5 之一，未做校正。<b>所以不能"承认 V9 的瞬时排名有效"。</b></p>
+<p>但同样重要的是：<b>V11 的多周期持续性也没有更好</b>。把所有候选放在一起看，板块层在 1~20 日尺度上<b>没有可复现的选股能力</b>；能观察到的唯一稳定规律是「热度本身是负向的」——被反复查询、近期大涨的板块，随后倾向于走弱。</p>
+</div>
+
+<h2>九、据此得出的下一步方向</h2>
+
+<table>
+<thead><tr><th style="width:26%">结论</th><th>行动</th></tr></thead>
+<tbody>
+<tr><td><b>板块层不该继续当 alpha 源</b></td><td>把它降级为<b>风险过滤器</b>：只用来排除极端过热的板块（例如近 3 日累计涨幅前 1% 且成交额占比处于历史极高分位），不再宣称"选出主线"。验收标准改为「过滤后组合回撤下降」而非「收益提升」。</td></tr>
+<tr><td><b>alpha 搜索要移到个股层</b></td><td>板块层的可用样本只有 592 天 × 480 板块，而个股层被成员数据卡在 117 天。要推进个股层，必须先<b>扩大成员覆盖</b>——这是目前唯一有价值的基建工作。</td></tr>
+<tr><td><b>2024 / 2026 分歧未解释</b></td><td>在把任何结论写进策略前，先回答：这个分歧是市场状态差异，还是缓存覆盖度差异造成的统计假象？做法：把两年的池规模、窗口完整率、板块重合度对齐后再比。</td></tr>
+<tr><td><b>不要把 2026 当验证集</b></td><td>本次所有正效果量都来自 2026。若继续在这个窗口上调参，等于重复 V9 当年的错误（当年是 2024 样本内）。</td></tr>
+</tbody>
+</table>
+
+<h2>十、复现命令</h2>
+<p class="small" style="line-height:2">
+<code>node v11/data/build-block-panel.js</code> → <code>node v11/data/build-stock-panel.js</code> → <code>node v11/data/build-members.js</code> → <code>node v11/data/fetch-kline.js</code><br>
+<code>node v11/test/selftest.js</code>（52 项断言）<br>
+<code>node v11/backtest/run.js</code>（主对照）· <code>node v11/backtest/sweep.js</code>（敏感性 + CSCV/PBO）<br>
+<code>node v11/test/validate.js</code>（配对裁定）· <code>node v11/test/attribution.js</code>（消融 + 阈值扫描 + 双基准）· <code>node v11/test/_control.js</code>（随机对照）
+</p>
+
+<p class="src" style="margin-top:40px;padding-top:20px;border-top:1px solid var(--line)">
+所有数字来自 <code>v11/reports/</code> 下的 backtest-v11.json、sweep.json、validate.json。外部策略调研覆盖聚宽、米筐、优矿、BigQuant、果仁网、淘股吧、韭研公社、雪球、东方财富、同花顺 SuperMind、通达信指标网、券商金工研报、GitHub 开源仓库与学术论文（详见 <code>docs/V9策略外部对标与优化方案.html</code>）。
+</p>
+
+</div>
+</body>
+</html>

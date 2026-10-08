@@ -723,6 +723,10 @@ const App = {
                 blockRank0935: row['09:35涨跌幅排名'] || 9999,
                 nStrongBlocks: (strongIndustriesCount.value || 0) + (strongConceptsCount.value || 0),
                 marketOk: true,
+                // 板块阶段（高潮/发酵/冷清），只用于标签展示
+                blockStage: typeof evaluateBlockStrongV9 === 'function'
+                    ? (evaluateBlockStrongV9(row, Dates.shareDate).stage || '')
+                    : '',
             }
         })
 
@@ -750,7 +754,21 @@ const App = {
                 if (MatchChart.stockFilterMode === 'strong') {
                     result = result.filter((stock) => stock.__v9.isHit)
                 }
-                result.sort((a, b) => (b.__v9.score - a.__v9.score))
+                // 排序：已封板（涨停）置顶 → 其余按昨日热度排名升序（越小越靠前）→ 同热度再按 V9 评分
+                const heatOf = (s) => {
+                    const h = s[Dates.shareDate.pd1] && s[Dates.shareDate.pd1]['热度排名']
+                    const n = Number(h)
+                    return h === undefined || h === null || h === '' || isNaN(n) || n <= 0 ? 9999 : n
+                }
+                result.sort((a, b) => {
+                    const aBoard = a.__v9 && a.__v9.isBoard ? 1 : 0
+                    const bBoard = b.__v9 && b.__v9.isBoard ? 1 : 0
+                    if (aBoard !== bBoard) return bBoard - aBoard
+                    const ah = heatOf(a)
+                    const bh = heatOf(b)
+                    if (ah !== bh) return ah - bh
+                    return (b.__v9 ? b.__v9.score : 0) - (a.__v9 ? a.__v9.score : 0)
+                })
             }
             return result.map((s) => ({ ...s }))
         })

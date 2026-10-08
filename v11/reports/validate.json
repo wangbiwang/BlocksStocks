@@ -1,0 +1,230 @@
+{
+  "generatedAt": "2026-09-15T16:47:59.893Z",
+  "R": 40,
+  "horizons": [
+    1,
+    3,
+    5,
+    10,
+    20
+  ],
+  "modes": {
+    "v9literal": {
+      "1": {
+        "nDays": 23,
+        "kMedian": 1,
+        "ruleMean": 0.5029,
+        "baseMean": 0.458,
+        "diff": 0.0449,
+        "t": 0.55,
+        "verdict": "与随机无异"
+      },
+      "3": {
+        "nDays": 19,
+        "kMedian": 1,
+        "ruleMean": 0.623,
+        "baseMean": 0.3809,
+        "diff": 0.242,
+        "t": 2.95,
+        "verdict": "显著优于随机"
+      },
+      "5": {
+        "nDays": 16,
+        "kMedian": 1,
+        "ruleMean": 0.4789,
+        "baseMean": 0.4003,
+        "diff": 0.0786,
+        "t": 0.88,
+        "verdict": "与随机无异"
+      }
+    },
+    "v9": {
+      "1": {
+        "nDays": 237,
+        "kMedian": 1,
+        "ruleMean": 0.4705,
+        "baseMean": 0.4538,
+        "diff": 0.0167,
+        "t": 0.73,
+        "verdict": "与随机无异"
+      },
+      "3": {
+        "nDays": 209,
+        "kMedian": 1,
+        "ruleMean": 0.4776,
+        "baseMean": 0.4011,
+        "diff": 0.0765,
+        "t": 3.16,
+        "verdict": "显著优于随机"
+      },
+      "5": {
+        "nDays": 188,
+        "kMedian": 1,
+        "ruleMean": 0.4565,
+        "baseMean": 0.404,
+        "diff": 0.0524,
+        "t": 2.07,
+        "verdict": "与随机无异"
+      },
+      "10": {
+        "nDays": 164,
+        "kMedian": 2,
+        "ruleMean": 0.452,
+        "baseMean": 0.4344,
+        "diff": 0.0176,
+        "t": 0.65,
+        "verdict": "与随机无异"
+      },
+      "20": {
+        "nDays": 152,
+        "kMedian": 2,
+        "ruleMean": 0.4291,
+        "baseMean": 0.4914,
+        "diff": -0.0623,
+        "t": -2.19,
+        "verdict": "与随机无异"
+      }
+    },
+    "persistOnly": {
+      "1": {
+        "nDays": 534,
+        "kMedian": 5,
+        "ruleMean": 0.4695,
+        "baseMean": 0.4476,
+        "diff": 0.0219,
+        "t": 1.75,
+        "verdict": "与随机无异"
+      },
+      "3": {
+        "nDays": 523,
+        "kMedian": 6,
+        "ruleMean": 0.44,
+        "baseMean": 0.401,
+        "diff": 0.039,
+        "t": 3.16,
+        "verdict": "显著优于随机"
+      },
+      "5": {
+        "nDays": 517,
+        "kMedian": 6,
+        "ruleMean": 0.4312,
+        "baseMean": 0.4001,
+        "diff": 0.0311,
+        "t": 2.53,
+        "verdict": "显著优于随机"
+      },
+      "10": {
+        "nDays": 501,
+        "kMedian": 6,
+        "ruleMean": 0.42,
+        "baseMean": 0.437,
+        "diff": -0.0169,
+        "t": -1.31,
+        "verdict": "与随机无异"
+      },
+      "20": {
+        "nDays": 490,
+        "kMedian": 6,
+        "ruleMean": 0.4254,
+        "baseMean": 0.4915,
+        "diff": -0.0661,
+        "t": -5.06,
+        "verdict": "显著劣于随机"
+      }
+    },
+    "noVol": {
+      "1": {
+        "nDays": 409,
+        "kMedian": 2,
+        "ruleMean": 0.4357,
+        "baseMean": 0.4472,
+        "diff": -0.0115,
+        "t": -0.67,
+        "verdict": "与随机无异"
+      },
+      "3": {
+        "nDays": 409,
+        "kMedian": 2,
+        "ruleMean": 0.3728,
+        "baseMean": 0.401,
+        "diff": -0.0281,
+        "t": -1.67,
+        "verdict": "与随机无异"
+      },
+      "5": {
+        "nDays": 409,
+        "kMedian": 2,
+        "ruleMean": 0.3607,
+        "baseMean": 0.4001,
+        "diff": -0.0394,
+        "t": -2.45,
+        "verdict": "与随机无异"
+      },
+      "10": {
+        "nDays": 409,
+        "kMedian": 2,
+        "ruleMean": 0.364,
+        "baseMean": 0.4396,
+        "diff": -0.0756,
+        "t": -4.72,
+        "verdict": "显著劣于随机"
+      },
+      "20": {
+        "nDays": 409,
+        "kMedian": 2,
+        "ruleMean": 0.3895,
+        "baseMean": 0.4881,
+        "diff": -0.0986,
+        "t": -6.34,
+        "verdict": "显著劣于随机"
+      }
+    },
+    "v11": {
+      "1": {
+        "nDays": 534,
+        "kMedian": 5,
+        "ruleMean": 0.4695,
+        "baseMean": 0.4477,
+        "diff": 0.0218,
+        "t": 1.75,
+        "verdict": "与随机无异"
+      },
+      "3": {
+        "nDays": 523,
+        "kMedian": 6,
+        "ruleMean": 0.44,
+        "baseMean": 0.3989,
+        "diff": 0.0411,
+        "t": 3.33,
+        "verdict": "显著优于随机"
+      },
+      "5": {
+        "nDays": 517,
+        "kMedian": 6,
+        "ruleMean": 0.4312,
+        "baseMean": 0.4014,
+        "diff": 0.0298,
+        "t": 2.41,
+        "verdict": "与随机无异"
+      },
+      "10": {
+        "nDays": 501,
+        "kMedian": 6,
+        "ruleMean": 0.42,
+        "baseMean": 0.438,
+        "diff": -0.0179,
+        "t": -1.37,
+        "verdict": "与随机无异"
+      },
+      "20": {
+        "nDays": 490,
+        "kMedian": 6,
+        "ruleMean": 0.4254,
+        "baseMean": 0.4898,
+        "diff": -0.0644,
+        "t": -4.96,
+        "verdict": "显著劣于随机"
+      }
+    }
+  }
+}
