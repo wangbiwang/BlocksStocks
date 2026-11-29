@@ -1,4 +1,4 @@
-﻿# 渚濊禆
+# 渚濊禆
 node_modules/
 service/node_modules/
 
@@ -39,3 +39,5 @@ _verify_cases2.js
 # V9 kline fetch cache
 v9/kline-cache.json
 
+# 行情抓包日志
+market/capture/

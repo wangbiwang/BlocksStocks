@@ -385,29 +385,32 @@ app.post('/api/preset', (req, res) => {
     res.json({ ok: true, file: `${targetDate}.json`, blocks: blocks.length, stocks: (stocks || []).length });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
-// 盘前计划：落盘 data/plan/{planDate}.json
+// 盘前计划：落盘 data/plan/{sourceDate}.json
+// ⚠ 文件名用「计划夜 sourceDate」，不用「计划指向 planDate」——
+//    收盘后立刻做计划时，次一交易日尚不可知（交易日历里没有），用 planDate 命名会导致当天无法保存。
+//    次日验证页按「所选日期的前一交易日」读取，正好命中这份文件。
 // 计划对象由浏览器端（v9/js/plan.js 的 PlanCore.assemblePlan）组装并已做过无前视断言，
 // 服务端只负责原子写入，不重新计算，避免两侧判据分叉。
 const PLAN_DIR = path.join(__dirname, '../data/plan');
 app.post('/api/plan', (req, res) => {
   const body = req.body || {};
-  const planDate = body.planDate;
-  if (!planDate || !Array.isArray(body.picks)) return res.status(400).json({ error: 'bad payload: planDate/picks 缺失' });
+  const key = body.sourceDate || body.planDate;
+  if (!key || !Array.isArray(body.picks)) return res.status(400).json({ error: 'bad payload: sourceDate/picks 缺失' });
   if (body.noLookahead !== true) return res.status(400).json({ error: 'noLookahead 校验未通过，拒绝写入' });
   try {
     if (!fs.existsSync(PLAN_DIR)) fs.mkdirSync(PLAN_DIR, { recursive: true });
-    const file = path.join(PLAN_DIR, `${planDate}.json`);
+    const file = path.join(PLAN_DIR, `${key}.json`);
     const tmp = file + '.tmp';
     fs.writeFileSync(tmp, JSON.stringify({ ...body, savedAt: new Date().toISOString() }, null, 2), 'utf8');
     fs.renameSync(tmp, file);
-    res.json({ ok: true, file: `${planDate}.json`, picks: body.picks.length, blocks: (body.blocks || []).length });
+    res.json({ ok: true, file: `${key}.json`, key, picks: body.picks.length, blocks: (body.blocks || []).length });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 app.get('/api/plan/:date', (req, res) => {
   const d = String(req.params.date || '');
   if (!/^\d{8}$/.test(d)) return res.status(400).json({ error: 'bad date' });
   const file = path.join(PLAN_DIR, `${d}.json`);
-  if (!fs.existsSync(file)) return res.status(404).json({ error: 'plan not found', date: d });
+  if (!fs.existsSync(file)) return res.status(404).json({ error: 'plan not found', key: d });
   try { res.json(JSON.parse(fs.readFileSync(file, 'utf8'))); }
   catch (e) { res.status(500).json({ error: e.message }); }
 });

@@ -16,10 +16,19 @@
             .plan-summary { display: flex; gap: 18px; flex-wrap: wrap; padding: 10px 0; font-size: 13px; }
             .plan-summary b { font-size: 16px; }
             .plan-tip { color: #909399; font-size: 12px; }
+            .plan-block { margin-top: 14px; }
+            .plan-block-title {
+                font-size: 14px;
+                font-weight: 600;
+                padding: 6px 0;
+                margin-bottom: 6px;
+                border-bottom: 1px solid rgba(144, 147, 153, 0.28);
+            }
         </style>
     </head>
     <body>
-        <div id="app">
+        <!-- 挂载点 id 必须与 v9/js/plan.js 的 document.getElementById('app-plan') / mount('#app-plan') 一致 -->
+        <div id="app-plan">
             <div class="v3-container">
                 <div class="global-control-bar">
                     <div class="page-tabs">
@@ -47,54 +56,146 @@
 
                 <div style="padding: 8px 12px">
                     <div class="plan-tip">
-                        计划夜 = 所选日期（已收盘）；计划指向其次一交易日。全部判据只使用 ≤ 计划夜 的数据，分时字段（09:35 / 09:33）在计划层一律禁用。
+                        计划夜 = 所选日期（已收盘），判据只用 ≤ 计划夜的数据。文件按计划夜保存：
+                        <code>data/plan/{计划夜}.json</code>；次日到「计划验证」页选当天即自动读取。
                     </div>
                     <div v-if="S.error" style="color: #f56c6c; padding: 6px 0">{{ S.error }}</div>
                     <div v-if="S.stage" style="padding: 6px 0">进行中：{{ S.stage }}</div>
                     <div v-if="S.savedFile" style="color: #67c23a; padding: 6px 0">已保存：data/plan/{{ S.savedFile }}</div>
 
                     <div class="plan-summary" v-if="S.plan">
-                        <div>计划夜：<b>{{ S.plan.sourceDate }}</b></div>
-                        <div>计划指向：<b>{{ S.plan.planDate }}</b></div>
-                        <div>板块候选：<b>{{ S.plan.meta.blocksCandidates }}</b></div>
-                        <div>已探查：<b>{{ S.plan.meta.blocksProbed }}</b></div>
-                        <div>计划板块：<b>{{ S.plan.blocks.length }}</b></div>
-                        <div>计划标的：<b>{{ S.plan.picks.length }}</b></div>
-                        <div>无前视校验：<b>{{ S.plan.noLookahead ? '通过' : '失败' }}</b></div>
+                        <div>计划夜 <b>{{ S.plan.sourceDate }}</b></div>
+                        <div>指向 <b>{{ S.plan.planDate || '未知（下一个交易日）' }}</b></div>
+                        <div>候选板块 <b>{{ S.plan.meta.blocksCandidates }}</b></div>
+                        <div>计划板块 <b>{{ S.plan.blocks.length }}</b></div>
+                        <div>计划标的 <b>{{ S.plan.picks.length }}</b><span class="plan-tip">
+                            （去重前 {{ S.plan.meta.picksBeforeDedup == null ? '-' : S.plan.meta.picksBeforeDedup }}）</span></div>
+                        <div>无前视校验 <b>{{ S.plan.noLookahead ? '通过' : '失败' }}</b></div>
+                    </div>
+                    <div class="plan-tip" v-if="S.unprobedBlocks.length" style="padding: 2px 0">
+                        未探查板块 {{ S.unprobedBlocks.length }} 个（probeBlocks = {{ cfg.probeBlocks }}）：{{ S.unprobedBlocks.join('、') }}
+                    </div>
+                    <div class="plan-tip" v-if="S.rejectedBlocks.length" style="padding: 2px 0">
+                        未进候选的板块 {{ S.rejectedBlocks.length }} 个（进了成员查询的前提是板块先成为候选）
+                        <el-button link type="primary" size="small" @click="S.showRejected = !S.showRejected">
+                            {{ S.showRejected ? '收起名单' : '展开名单' }}
+                        </el-button>
+                        <div v-if="S.showRejected" class="plan-log" style="max-height: 160px">{{ rejectedText }}</div>
+                    </div>
+                    <div class="plan-tip" v-if="S.plan && S.plan.picks.length">
+                        <span v-if="S.plan.warnings.length">提示：{{ S.plan.warnings.join('；') }}　</span>
+                        放弃条件（全部标的相同）：{{ S.plan.picks[0].invalidIf }}
                     </div>
 
-                    <div v-for="g in planGroups" :key="g.block.code" class="panel-header" style="margin-top: 10px">
-                        <div class="panel-title-wrapper">
-                            <span>
-                                {{ g.block.name }}（{{ g.block.type }}）昨日 {{ g.block.chg }}% · 涨停家数 {{ g.block.zt }}
-                                <span v-if="g.block.viaSuperHot" class="plan-tip">· 经 isSuperHotBase 分支入选</span>
-                            </span>
+                    <div v-for="g in planGroups" :key="g.block.name" class="plan-block">
+                        <div class="plan-block-title">
+                            {{ g.block.name }}
+                            <span class="plan-tip">{{ g.block.type }} · 昨日 {{ g.block.chg }}% · 涨停 {{ g.block.zt }} 家 ·
+                                计划 {{ g.picks.length }} 只<span v-if="g.block.viaSuperHot"> · 经 isSuperHotBase 入选</span></span>
                         </div>
                         <el-table :data="g.picks" size="small" border style="width: 100%">
-                            <el-table-column label="代码" prop="code" width="110"></el-table-column>
-                            <el-table-column label="名称" prop="name" width="110"></el-table-column>
-                            <el-table-column label="计划类型" prop="planType" width="90"></el-table-column>
-                            <el-table-column label="板块内排名" prop="rankInBlock" width="100"></el-table-column>
-                            <el-table-column label="昨日涨幅%" width="100">
-                                <template #default="s">{{ precentformater(s.row.pd1Chg) }}</template>
-                            </el-table-column>
-                            <el-table-column label="归一涨幅%" width="100">
-                                <template #default="s">{{ precentformater(s.row.pd1ChgNorm) }}</template>
-                            </el-table-column>
-                            <el-table-column label="全市场分位" width="100">
-                                <template #default="s">{{ s.row.rankPct == null ? '-' : (s.row.rankPct * 100).toFixed(2) + '%' }}</template>
-                            </el-table-column>
-                            <el-table-column label="大单净额" width="110">
+                            <el-table-column label="代码" prop="code" width="95"></el-table-column>
+                            <!-- 名称列与 v9/index.html 同接法：hover 弹出 K 线弹窗（js/kline.js 的 KlinePopover） -->
+                            <el-table-column label="名称" width="100">
                                 <template #default="s">
-                                    <span v-html="formatNumber(s.row.dde)"></span>
+                                    <a
+                                        :href="`https://stockpage.10jqka.com.cn/${s.row.code}/`"
+                                        target="_blank"
+                                        rel="noopener"
+                                        class="stock-link"
+                                        @click.stop
+                                        @mouseenter="showStockKline(s.row, $event)"
+                                        @mouseleave="hideStockKline"
+                                        >{{ s.row.name }}</a
+                                    >
                                 </template>
                             </el-table-column>
-                            <el-table-column label="热度" prop="heat" width="70"></el-table-column>
-                            <el-table-column label="流通市值" width="100">
+                            <el-table-column label="类型" prop="planType" width="72"></el-table-column>
+                            <el-table-column label="板块内排名" prop="rankInBlock" width="92" align="center"></el-table-column>
+                            <el-table-column label="昨日涨幅%" width="95">
+                                <!-- precentformater 返回带 <span> 的 HTML，必须用 v-html（与 v9/index.html 既有写法一致） -->
+                                <template #default="s"><span v-html="precentformater(s.row.pd1Chg)"></span></template>
+                            </el-table-column>
+                            <el-table-column label="归一%" width="85">
+                                <template #default="s"><span v-html="precentformater(s.row.pd1ChgNorm)"></span></template>
+                            </el-table-column>
+                            <el-table-column label="全市场分位" width="95" align="center">
+                                <template #default="s">{{ s.row.rankPct == null ? '-' : (s.row.rankPct * 100).toFixed(2) + '%' }}</template>
+                            </el-table-column>
+                            <el-table-column label="大单净额" width="100">
+                                <template #default="s"><span v-html="formatNumber(s.row.dde)"></span></template>
+                            </el-table-column>
+                            <el-table-column label="热度" prop="heat" width="62" align="center"></el-table-column>
+                            <el-table-column label="流通市值" width="92">
                                 <template #default="s">{{ s.row.mv == null ? '-' : formatNumber(s.row.mv, 'shizhi') }}</template>
                             </el-table-column>
-                            <el-table-column label="放弃条件" prop="invalidIf" min-width="260"></el-table-column>
+                            <el-table-column label="同属板块" min-width="140">
+                                <template #default="s">
+                                    <span class="plan-tip">{{ s.row.alsoIn && s.row.alsoIn.length ? s.row.alsoIn.join('、') : '-' }}</span>
+                                </template>
+                            </el-table-column>
                         </el-table>
+                    </div>
+
+                    <!-- 自查：输入代码（可只输后 4 位）或名称 → 直接回答「为什么没命中」 -->
+                    <div class="plan-block" v-if="S.plan">
+                        <div class="plan-block-title">个股自查</div>
+                        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+                            <el-input
+                                v-model="S.lookup"
+                                placeholder="输入代码（如 000560）或名称（如 我爱我家）"
+                                size="small"
+                                style="width: 280px"
+                                clearable
+                            ></el-input>
+                            <span v-if="lookupResult" class="plan-tip">{{ lookupResult.text }}</span>
+                        </div>
+                        <el-table
+                            v-if="lookupResult && lookupResult.rows.length"
+                            :data="lookupResult.rows"
+                            size="small"
+                            border
+                            style="width: 100%; margin-top: 6px"
+                        >
+                            <el-table-column label="板块" prop="block" width="140"></el-table-column>
+                            <el-table-column label="代码" prop="code" width="95"></el-table-column>
+                            <el-table-column label="名称" prop="name" width="100"></el-table-column>
+                            <el-table-column label="板块内排名" prop="rankInBlock" width="92" align="center"></el-table-column>
+                            <el-table-column label="昨日涨幅%" width="95">
+                                <template #default="s"><span v-html="precentformater(s.row.pd1Chg)"></span></template>
+                            </el-table-column>
+                            <el-table-column label="说明" min-width="280">
+                                <template #default="s">{{ dropRowText(s.row) }}</template>
+                            </el-table-column>
+                        </el-table>
+                    </div>
+
+                    <!-- 未命中明细：数据源为本次运行的成员索引（页面内存，不落盘），比 plan.dropped 更全 -->
+                    <div class="plan-block" v-if="S.plan && droppedRows.length">
+                        <div class="plan-block-title">
+                            未命中 {{ droppedRows.length }} 只
+                            <span class="plan-tip" style="font-weight: 400">
+                                <el-button link type="primary" size="small" @click="S.showDropped = !S.showDropped">
+                                    {{ S.showDropped ? '收起明细' : '展开明细' }}
+                                </el-button>
+                            </span>
+                        </div>
+                        <el-table v-if="S.showDropped" :data="droppedRows" size="small" border style="width: 100%">
+                            <el-table-column label="板块" prop="block" width="140"></el-table-column>
+                            <el-table-column label="代码" prop="code" width="95"></el-table-column>
+                            <el-table-column label="名称" prop="name" width="100"></el-table-column>
+                            <el-table-column label="板块内排名" prop="rankInBlock" width="92" align="center"></el-table-column>
+                            <el-table-column label="昨日涨幅%" width="95">
+                                <template #default="s"><span v-html="precentformater(s.row.pd1Chg)"></span></template>
+                            </el-table-column>
+                            <el-table-column label="未命中原因" min-width="280">
+                                <template #default="s">{{ dropRowText(s.row) }}</template>
+                            </el-table-column>
+                        </el-table>
+                        <div class="plan-tip" v-if="S.showDropped" style="padding-top: 4px">
+                            未命中原因分三类：被硬门槛剔除 / 同板块内名额不够（含跨板块去重）/ 所在板块未纳入计划。
+                            不在此表的票 = 没被问句返回（不在候选板块成员集），或所属板块未探查、查询失败。
+                        </div>
                     </div>
 
                     <div style="margin-top: 12px">
@@ -113,10 +214,12 @@
         <script src="./lib/localForage.js"></script>
         <script src="./lib/day.js"></script>
         <script src="./lib/hexin-v.js"></script>
+        <script src="./lib/echarts@5.5.0.js"></script>
         <script src="./js/utils.js"></script>
         <script src="./js/strategy.js?v=V8.20260821-1"></script>
         <script src="./js/strategy-preselect.js?v=V8.20260821-4"></script>
         <script src="./js/proxy-client.js"></script>
-        <script src="./js/plan.js?v=V9.20261008-1"></script>
+        <script src="./js/kline.js?v=V9.20260921-1"></script>
+        <script src="./js/plan.js?v=V9.20261011-1"></script>
     </body>
 </html>

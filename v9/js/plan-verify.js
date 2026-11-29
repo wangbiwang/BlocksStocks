@@ -224,7 +224,12 @@
               const parsed = JSON.parse(String(data).replace('kline_dayqfq=', ''));
               const sh = parsed && parsed.data && parsed.data.sh000001;
               if (sh && sh.day) {
-                FD.historicalDate = [...new Set([...(FD.historicalDate || []), ...sh.day.map((e) => dayjs(e[0]).format('YYYYMMDD'))])].sort();
+                const arr = sh.day.map((e) => dayjs(e[0]).format('YYYYMMDD'));
+                /* 与 v9/js/preselect.js:104-105 同口径：盘中（市场状态含 open）时把今天补进日历，
+                   否则盘中选不中今天做验证。收盘后腾讯日历本身已含当天。 */
+                const mt = (sh.qt && sh.qt.market && sh.qt.market[0]) ? sh.qt.market[0].split('|') : [];
+                if (mt[2] && mt[2].indexOf('open') >= 0) arr.push(dayjs().format('YYYYMMDD'));
+                FD.historicalDate = [...new Set([...(FD.historicalDate || []), ...arr])].sort();
                 await setLocalforage('Dates', FD);
               }
             }
@@ -240,7 +245,10 @@
         },
         setShareDate: () => {
           const list = Dates.historicalDate || [];
-          const td = dayjs(Dates.requestDate).format('YYYYMMDD');
+          /* ⚠ 统一走 PlanCore.toDate8 归一：el-date-picker 的 v-model 是 Date 对象，
+             直接拼进问句会因日期过长被问财拒绝（同 plan.js 的历史故障） */
+          const td = global.PlanCore.toDate8(Dates.requestDate) || global.PlanCore.toDate8(Dates.Today);
+          Dates.requestDate = td;
           const i = list.indexOf(td);
           const g = (k) => (i !== -1 && i + k >= 0 ? list[i + k] : null);
           Dates.shareDate = { td, pd1: g(-1), pd2: g(-2) };
@@ -284,16 +292,20 @@
         const td = Dates.shareDate.td;
         S.isRequesting = true; S.error = ''; S.result = null; S.plan = null; S.planFileMissing = false; S.logLines = [];
         try {
-          /* 1. 读计划：GET /api/plan/{td}（前一晚由「盘前计划」页写入 data/plan/{td}.json） */
-          const resp = await fetch(`/api/plan/${td}`);
+          /* 1. 读计划：计划夜 = 所选日期的前一交易日；计划文件按「计划夜」命名
+             （不能用计划指向的日期命名 —— 做计划时它是未来，不可知） */
+          const srcDate = Dates.shareDate.pd1;
+          if (!srcDate) { S.error = '无法确定前一交易日，请重新选择日期'; return; }
+          const resp = await fetch(`/api/plan/${srcDate}`);
           if (!resp.ok) {
             S.planFileMissing = true;
-            S.error = `未找到 ${td} 的计划文件。请先在「盘前计划」页选择计划夜 ${Dates.shareDate.pd1 || '前一交易日'} 生成并保存计划。`;
+            S.error = `未找到计划夜 ${srcDate} 的计划文件（data/plan/${srcDate}.json）。`
+              + `请先在「盘前计划」页选择日期 ${srcDate} 生成并保存计划。`;
             return;
           }
           const plan = await resp.json();
           S.plan = plan;
-          log(`已载入计划：计划夜 ${plan.sourceDate} → 计划指向 ${plan.planDate}，标的 ${plan.picks.length} 只`);
+          log(`已载入计划：计划夜 ${plan.sourceDate} → 计划指向 ${plan.planDate || '（做计划时未知，以实际交易日为准）'}，标的 ${plan.picks.length} 只`);
 
           /* 2. 拉当日 09:35 + 逐股 K 线 */
           const rows = await fetchToday(plan, td);
@@ -326,7 +338,23 @@
         Submit();
       });
 
-      return { Dates, S, Intervals, Submit, precentformater, formatNumber };
+      /* 个股走势弹窗（hover 股票名称），与 v9/index.html 同一接法；
+         锚点日期取「验证日」，正好是看当日走势的场景 */
+      const showStockKline = (row, event) => {
+        if (typeof KlinePopover === 'undefined' || !row || !row.code) return;
+        KlinePopover.show({
+          code: row.code,
+          name: row.name,
+          anchor: event && event.currentTarget,
+          date: Dates.shareDate.td,
+        });
+      };
+      const hideStockKline = () => {
+        if (typeof KlinePopover === 'undefined') return;
+        KlinePopover.scheduleHide(180);
+      };
+
+      return { Dates, S, Intervals, Submit, precentformater, formatNumber, showStockKline, hideStockKline };
     },
   };
 

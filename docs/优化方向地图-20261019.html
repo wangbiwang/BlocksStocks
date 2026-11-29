@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>策略优化方向地图 · 7 条候选与证据强度评级</title>
+<style>
+  :root{
+    --bg:#14161a; --panel:#1b1e24; --panel2:#21252c; --line:#2e333c;
+    --tx:#e3e6ea; --tx2:#a4abb6; --tx3:#767e8b;
+    --blue:#5b9bd5; --amber:#e6a23c; --red:#e05c5c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:40px 24px 80px;background:var(--bg);color:var(--tx);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.75}
+  .wrap{max-width:1140px;margin:0 auto}
+  h1{font-size:25px;font-weight:600;margin:0 0 8px}
+  .sub{color:var(--tx2);font-size:14px;margin:0 0 6px}
+  .meta{color:var(--tx3);font-size:13px;margin:0 0 30px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+  h2{font-size:19px;font-weight:600;margin:44px 0 8px;padding-left:13px;border-left:3px solid var(--blue)}
+  h3{font-size:15.5px;font-weight:600;margin:26px 0 8px}
+  p{margin:10px 0}
+  code{font-family:Consolas,Menlo,monospace;font-size:13px;background:var(--panel2);
+    border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:#c8d0da}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:var(--panel2);font-weight:600;color:var(--tx);white-space:nowrap}
+  td{color:var(--tx2)}
+  td b,td strong{color:var(--tx);font-weight:600}
+  tbody tr:nth-child(even){background:rgba(255,255,255,.014)}
+  .up{color:#f0736f;font-weight:600}
+  .dn{color:#7fc76b;font-weight:600}
+  .star{color:#e8bd6c;letter-spacing:1px}
+  .dim{color:var(--tx3)}
+  .quote{background:var(--panel2);border-left:3px solid var(--amber);border-radius:6px;
+    padding:14px 20px;margin:18px 0;color:var(--tx);font-size:15px}
+  .quote.red{border-left-color:var(--red)}
+  .quote.ok{border-left-color:#5f9e5f}
+  .bullet{margin:8px 0;padding-left:18px;position:relative;color:var(--tx2)}
+  .bullet:before{content:"·";position:absolute;left:4px;color:var(--tx3);font-weight:700}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:16px 20px;margin:14px 0}
+  .card .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .card .nm{font-size:16px;font-weight:600}
+  .card .tag{font-size:12px;padding:2px 9px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--tx2)}
+  .p0{border-left:3px solid #e05c5c}
+  .p1{border-left:3px solid #e6a23c}
+  .p2{border-left:3px solid #5b9bd5}
+  .pX{border-left:3px solid #3a3f48}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:18px 0}
+  .kpi .lb{font-size:12.5px;color:var(--tx3);margin-bottom:6px}
+  .kpi .vl{font-size:19px;font-weight:600}
+  .kpi .note{font-size:12px;color:var(--tx3);margin-top:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>策略优化方向地图</h1>
+  <p class="sub">7 条候选方向 · 按「证据强度 × 预期收益 × 实施成本」排序 · 附两条已跑过的实证探针</p>
+  <p class="meta">2026-10-19 · 样本：计划层 146 笔可成交交易 / 47 个交易日 / 2024–2026 · 探针脚本 <code>scratch/_dir_probe.js</code>、<code>_dir_probe2.js</code></p>
+
+  <div class="quote red">
+    <b>先给一句话结论。</b>在把数据修好之前，最值得做的是<b>少付溢价</b>（D1）和<b>多拿几天</b>（D2），
+    而不是<b>选得更准</b>（D4）。因为前两条有 100+ 笔样本支撑且方向三年一致，
+    最后一条已经在 14 组配置、两次归因、一次 PBO 里被反复证伪（DSR 全 &lt; 0.5）。
+    <br><br>
+    而两条探针正好演示了"想当然"有多危险：<b>「指数在 MA20 上方才做」这条直觉，实测是有害的</b>——
+    MA20 下方的 3 日收益反而 +4.00%；而看起来有效的 MA60 闸门，按年拆开后<b>在 2024 年完全没有差异</b>。
+  </div>
+
+  <h2>一、优先级总表</h2>
+  <table>
+    <thead><tr>
+      <th>#</th><th>方向</th><th>证据强度</th><th>预期效果</th><th>成本</th><th>建议</th>
+    </tr></thead>
+    <tbody>
+      <tr><td>D6</td><td><b>基建与测量</b>：数据回补、静默失败断言、基准与统计口径、单一配置源</td>
+        <td class="star">★★★★★</td><td>不直接产生收益，但决定其余 6 条是否可信</td><td>低</td><td><b>立刻做</b></td></tr>
+      <tr><td>D2</td><td><b>持有期 1 日 → 3 日</b></td>
+        <td class="star">★★★★☆</td><td>均值 +0.20% → +1.32%，DSR 0.377 → <b>0.525</b></td><td>低</td><td><b>先统一口径再改</b></td></tr>
+      <tr><td>D1</td><td><b>买入价约束</b>：开盘跳空 &gt; 0 就放弃（不追高开）</td>
+        <td class="star">★★★☆☆</td><td>1 日 +0.20% → +1.36%（n=44），3 日 +1.32% → +2.55%</td><td>低</td><td><b>预注册后测</b></td></tr>
+      <tr><td>D7</td><td><b>组合层</b>：同板块暴露上限、按 beta 反向定权</td>
+        <td class="star">★★★☆☆</td><td>降低 1.6 倍下行放大带来的回撤</td><td>低</td><td>值得做</td></tr>
+      <tr><td>D5</td><td><b>可成交性打分</b>：用封板时间/距涨停距离替代二元过滤</td>
+        <td class="star">★★★☆☆</td><td>现有"可成交/封板"两组相差约 5pp</td><td>中（需新数据）</td><td>值得做</td></tr>
+      <tr><td>D3</td><td><b>市场状态闸门</b>：指数均线上下方</td>
+        <td class="star">★★☆☆☆</td><td>MA60 上/下差 1.7pp，但<b>被年份混淆</b></td><td>低</td><td>需扩样再判</td></tr>
+      <tr><td>D4</td><td><b>继续调选股阈值</b>（heat/mv/rank/键序）</td>
+        <td class="star">☆☆☆☆☆</td><td>14 组配置 DSR 全 &lt; 0.5；无一组改善 ok 档</td><td>低</td><td class="dim"><b>不建议</b></td></tr>
+    </tbody>
+  </table>
+
+  <h2>二、探针 B：开盘跳空（D1 的证据，成立）</h2>
+  <p>计划日开盘价相对计划夜收盘的跳空幅度分桶（n=146，全部可成交且有收益）：</p>
+  <table>
+    <thead><tr><th>跳空区间</th><th>n</th><th>1 日均值</th><th>1 日胜率</th><th>3 日均值</th><th>3 日胜率</th></tr></thead>
+    <tbody>
+      <tr><td>≤ −2%（明显低开）</td><td>13</td><td class="up">+1.82%</td><td>54%</td><td class="dn">−0.57%</td><td>23%</td></tr>
+      <tr><td>−2% ~ 0（低开/平开）</td><td>31</td><td class="up">+1.17%</td><td>61%</td><td class="up">+3.85%</td><td>48%</td></tr>
+      <tr><td>0 ~ +2%</td><td>35</td><td class="dn">−0.44%</td><td>40%</td><td class="dn">−0.13%</td><td>31%</td></tr>
+      <tr><td>+2% ~ +5%</td><td>39</td><td class="dn">−0.32%</td><td>54%</td><td class="up">+1.25%</td><td>62%</td></tr>
+      <tr><td>&gt; +5%（明显高开）</td><td>28</td><td class="dn">−0.11%</td><td>54%</td><td class="up">+1.29%</td><td>57%</td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid">
+    <div class="kpi"><div class="lb">跳空 ≤ 0（低开/平开）n=44</div><div class="vl up">+1.36%</div><div class="note">1 日胜率 59% · 3 日 +2.55%</div></div>
+    <div class="kpi"><div class="lb">跳空 &gt; 0（高开）n=102</div><div class="vl dn">−0.30%</div><div class="note">1 日胜率 49% · 3 日 +0.79%</div></div>
+    <div class="kpi"><div class="lb">全样本对照</div><div class="vl">+0.20%</div><div class="note">1 日 · 3 日 +1.32%</div></div>
+  </div>
+
+  <p><b>机制解释：</b>信号（昨日涨停 + 板块候选）在计划夜就确定了，但你在<b>计划日 09:35 才付钱</b>。
+高开意味着你为<b>同一份信号付了更高的价格</b>——这不是"更强"，是"更贵"。
+这与仓库既有结论同源：<code>docs/涨停缩量放量观点检验.html</code> 里"观察样本 ≠ 可交易样本，5pp 落差几乎全由可成交性造成"。</p>
+
+  <p><b>但它有一个危险之处：</b>最优桶是 <code>−2%~0</code>（+3.85%），
+  而 <code>≤−2%</code> 那桶 3 日反而 −0.57%（n=13，样本太小）。所以"越低开越好"不成立，
+  真正稳健的说法是<b>"高开就放弃"</b>，而不是<b>"越跌越买"</b>。这个区别很重要 —— 前者是<b>不付溢价</b>，后者是<b>逆势抄底</b>，两者的风险结构完全不同。</p>
+
+  <h2>三、探针 A：市场状态闸门（D3 的证据，被证伪一半）</h2>
+
+  <h3>MA20：方向是反的</h3>
+  <table>
+    <thead><tr><th>中证1000 状态（用计划日前一日收盘判定）</th><th>n</th><th>1 日均值</th><th>3 日均值</th><th>1 日胜率</th></tr></thead>
+    <tbody>
+      <tr><td>MA20 上方</td><td>98</td><td>+0.31%</td><td>+0.00%</td><td>53%</td></tr>
+      <tr><td>MA20 下方</td><td>48</td><td>−0.04%</td><td class="up">+4.00%</td><td>50%</td></tr>
+    </tbody>
+  </table>
+  <p>按直觉，"只在指数站上 MA20 时做"应该更好。实测<b>正好相反</b>：MA20 下方那组的 3 日收益是 +4.00%。
+  拆开看就明白了 —— 这 +4.00% 只由 <b>4 个交易日</b>贡献：</p>
+  <table>
+    <thead><tr><th>计划日</th><th>n</th><th>3 日均</th><th>1 日均</th></tr></thead>
+    <tbody>
+      <tr><td>20240711</td><td>1</td><td class="up">+18.27%</td><td>+2.70%</td></tr>
+      <tr><td>20240816</td><td>2</td><td class="up">+15.08%</td><td>+3.12%</td></tr>
+      <tr><td>20260911</td><td>2</td><td class="up">+14.71%</td><td>+7.38%</td></tr>
+      <tr><td>20260803</td><td>6</td><td class="up">+11.76%</td><td class="dn">−4.97%</td></tr>
+    </tbody>
+  </table>
+  <p>下面是 16 个交易日里其余 12 个的平均，几乎全负。<b>这不是"均线下方有反弹"，这是 4 个样本的运气。</b></p>
+
+  <h3>MA60：看着有效，按年一拆就散了</h3>
+  <table>
+    <thead><tr><th>中证1000</th><th>n</th><th>1 日均值</th><th>1 日胜率</th><th>3 日均值</th></tr></thead>
+    <tbody>
+      <tr><td>MA60 上方</td><td>49</td><td class="up">+1.34%</td><td>71%</td><td class="up">+2.70%</td></tr>
+      <tr><td>MA60 下方</td><td>97</td><td class="dn">−0.38%</td><td>42%</td><td>+0.62%</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th>年份</th><th>上方 n / 1 日 / 3 日</th><th>下方 n / 1 日 / 3 日</th><th>结论</th></tr></thead>
+    <tbody>
+      <tr><td>2024</td><td>38 / +1.24% / +3.21%</td><td>20 / +1.23% / <b>+3.87%</b></td><td class="dn">上下方无差异</td></tr>
+      <tr><td>2025</td><td>8 / +2.00% / +3.46%</td><td>0 / — / —</td><td class="dim">全年在均线上方，无法比较</td></tr>
+      <tr><td>2026</td><td><b>3</b> / +0.83% / −5.79%</td><td>77 / −0.80% / −0.23%</td><td class="dn">上方只有 3 笔</td></tr>
+    </tbody>
+  </table>
+
+  <div class="quote">
+    <b>所以 MA60 闸门现在无法被证明。</b>整年看它有效（+1.34% vs −0.38%），
+    但拆开之后：2024 年上下方<b>一模一样</b>，2026 年上方<b>只有 3 笔</b>。
+    换句话说，它真正的含义只是"<b>2026 年差，而 2026 年恰好一直在 MA60 下方</b>"。
+    这是<b>给坏年份贴标签</b>，不是<b>发现机制</b> —— 两者在样本内的表现完全一样，但样本外的可靠性天差地别。
+  </div>
+
+  <h3>组合起来更糟</h3>
+  <p>把两个"看起来对"的闸门叠加（MA60 上方 + 跳空 ≤ 0），样本直接掉到 <b>19 笔</b>，
+  其中 16 笔来自 2024 年、2 笔 2025、1 笔 2026：</p>
+  <div class="grid">
+    <div class="kpi"><div class="lb">MA60 上方 &amp; 跳空 ≤ 0</div><div class="vl up">+2.72%</div><div class="note">n=19 · 1 日胜率 89% · 3 日 +5.70%</div></div>
+    <div class="kpi"><div class="lb">按年样本分布</div><div class="vl">16 / 2 / 1</div><div class="note">2024 / 2025 / 2026 —— 实质上是 2024 年的结果</div></div>
+  </div>
+  <p><b>89% 的胜率、n=19、几乎全在一年内 —— 这不是发现，这是过拟合的标准长相。</b>
+  叠加条件让样本急剧缩小，而缩小后的样本恰好落在一个上涨年份里，任何条件看起来都会"有效"。</p>
+
+  <h2>四、7 条方向的详细说明</h2>
+
+  <div class="card p0">
+    <div class="hd"><span class="nm">D6 · 基建与测量</span><span class="tag">★★★★★ · 立刻做</span></div>
+    <p><b>为什么排第一：</b>这一轮已经出现过三次"数据骗人"——四案例假通过（候选池残缺）、
+    10/12 因 dde 列缺失静默返回空计划、离线通路与实时通路候选集合不同。
+    在这些问题存在时，任何"优化"的测量结果都不可信。</p>
+    <p><b>具体动作：</b></p>
+    <div class="bullet"><b>静默失败断言</b>：某日板块面板 <code>dde</code> 覆盖率为 0 → 显式抛 <code>block-panel-missing:dde</code>，不要返回空计划。</div>
+    <div class="bullet"><b>面板 vs 缓存一致性检查</b>：已在 <code>v11/test/plan-cases.js</code> 加了最小版本，建议扩成独立脚本每日跑。</div>
+    <div class="bullet"><b>基准口径固定</b>：默认基准改中证1000/创业板（按标的市值自适应），同时报<b>中位数</b>与<b>去极值均值</b>。</div>
+    <div class="bullet"><b>单一配置源</b>：<code>v9/js/plan.js</code> 的内联 <code>PLAN_CFG</code> 与 <code>v11/plan/config.js</code> 合并为 <code>fetch</code> 取源。</div>
+    <div class="bullet"><b>双通路统一</b>：计划层 preselect vs 主引擎板块 v11，是持有期结论打架的根因。</div>
+  </div>
+
+  <div class="card p0">
+    <div class="hd"><span class="nm">D2 · 持有期 1 日 → 3 日</span><span class="tag">★★★★☆ · 先统一口径</span></div>
+    <p><b>证据：</b>146 笔，1 日 +0.198%（DSR 0.377）→ 3 日 +1.316%（<b>DSR 0.525</b>）→ 5 日 +1.481%（DSR 0.500）。
+    2024/2025/2026 <b>三年方向一致</b>，3 日是全场唯一 DSR 越过 0.5 的设置。</p>
+    <p><b>卡点：</b>主引擎 35 笔子样本上 <code>hold_3d_close</code> = −0.33%，方向相反。两条通路口径不同
+    （候选口径、09:35 门槛、是否计成本）。<b>没统一口径之前不能改 <code>rules.default</code>。</b></p>
+    <p><b>如何验证：</b>先在计划层与主引擎上对齐「同一批标的、同一入场价、同一成本」，
+    再比 1/3/5 日。若对齐后两通路仍分歧，说明结论依赖具体子样本，应放弃。</p>
+  </div>
+
+  <div class="card p1">
+    <div class="hd"><span class="nm">D1 · 买入价约束（不追高开）</span><span class="tag">★★★☆☆ · 预注册后测</span></div>
+    <p><b>证据：</b>跳空 ≤ 0 的 44 笔 1 日 +1.36%（胜 59%），跳空 &gt; 0 的 102 笔 −0.30%（胜 49%）；
+    3 日同样一致（+2.55% vs +0.79%）。样本两侧都不算小，方向在 1 日与 3 日<b>都成立</b>。</p>
+    <p><b>为什么不能现在就上：</b>这个阈值（0%）是我在看到数据<b>之后</b>选的，
+    同一样本上还试了 1/2/3/5 四个阈值。必须<b>预注册</b>：在 2024 样本上定为 0%，
+    然后<b>只看 2026 的结果</b>。如果 2026 上不再有效，就放弃。</p>
+    <p><b>与 D3 的区别：</b>D1 不需要预测市场，只需要在<b>下单那一刻</b>决定"这个价我不接"。
+    信息完全可得、决策只在单笔层面，比赌市场状态稳健得多。</p>
+  </div>
+
+  <div class="card p1">
+    <div class="hd"><span class="nm">D7 · 组合层：把"选股"当成"下注"</span><span class="tag">★★★☆☆ · 值得做</span></div>
+    <p><b>问题：</b>计划每夜最多 3 个板块 × 3 只 = 9 个标的，但<b>同板块的票高度相关</b>，
+    实际有效分散度远低于标的个数。且这批标的对创业板的 beta 约 <b>1.6 倍</b>（本轮复盘实测：
+    中位 −15.57% vs 创业板 −9.71%）。</p>
+    <p><b>方向：</b>①按板块设暴露上限（例如单板块不超过总仓位 1/3）；
+    ②按历史 beta（或流通市值）反向定权，而不是等权；
+    ③组合层面设下行熔断（例如组合回撤超过 X% 当周停止开新仓）。</p>
+    <p><b>为什么优先级不低：</b>它<b>不改选股判据</b>，所以不会引入新的过拟合风险；
+    而它直接作用于已经确认的 1.6 倍下行放大。这是"确定的问题 × 确定的解法"。</p>
+  </div>
+
+  <div class="card p1">
+    <div class="hd"><span class="nm">D5 · 可成交性打分（替代二元过滤）</span><span class="tag">★★★☆☆ · 需新数据</span></div>
+    <p><b>现状：</b>代码里 <code>tradeable = chg0935 &lt; 涨停线</code>，是二元的"能买/不能买"。
+    但实测"次日可买"与"买不进（一字板）"两组的 T+3 相差约 <b>5pp</b>
+    —— 可成交性是<b>连续变量</b>，不是布尔值。</p>
+    <p><b>方向：</b>用「09:35 距涨停距离」「昨日首次封板时间 fbt」「炸板次数 zbc」构造执行难度分，
+    把这个分数用于<b>排序或仓位</b>，而不是只做过滤。</p>
+    <p><b>数据来源：</b>东财 <code>push2ex.eastmoney.com/getTopicZTPool</code> 提供 <code>lbc</code>(连板)、
+    <code>fbt</code>(首封时间)、<code>zbc</code>(炸板)，已在 <code>MEMORY.md</code> 记录。
+    缺口：该接口只有当日快照，历史需逐日累积。</p>
+  </div>
+
+  <div class="card p2">
+    <div class="hd"><span class="nm">D3 · 市场状态闸门</span><span class="tag">★★☆☆☆ · 需扩样</span></div>
+    <p><b>探针结论：</b>MA20 <b>方向是反的</b>（下方 3 日 +4.00%，但只由 4 个交易日贡献）；
+    MA60 整年有效但<b>按年被混淆</b>（2024 无差异、2026 上方仅 3 笔）。
+    MA60 上方 + 跳空 ≤ 0 组合后 n=19、89% 胜率，是典型的过拟合长相。</p>
+    <p><b>要让它变成可判定的问题，至少需要：</b>把历史扩到 2020–2023（含一轮完整熊市 + 一轮牛市），
+    或引入<b>跨市场样本</b>（例如同策略跑中证1000 成分股）。只有一年"上方"样本时，
+    regime 与年份无法分离。</p>
+  </div>
+
+  <div class="card pX">
+    <div class="hd"><span class="nm">D4 · 继续调选股阈值</span><span class="tag">☆☆☆☆☆ · 不建议</span></div>
+    <p><b>已经做过的证伪：</b></p>
+    <div class="bullet">14 组配置全样本对照：<b>DSR 全部 &lt; 0.5</b>（最高 heatMax=200 的 0.344）。</div>
+    <div class="bullet">PBO = 0.044（配置排序稳定），但"稳定"不等于"显著" —— 它只说明这些配置彼此高度相关。</div>
+    <div class="bullet">没有任何一组配置能改善 <code>ok</code> 档（−0.09% → 最好也只是 −0.11%）。</div>
+    <div class="bullet">板块层前瞻超额在 1/3/5/10/20 日<b>全为负</b>，分位全 &lt; 0.5。</div>
+    <div class="bullet">改排序键序在现有样本上<b>结果逐项完全相同</b>（决胜键极少被触发），无法验证。</div>
+    <p><b>判断：</b>这条路不是"还没调好"，是<b>这个判据族里没有可提取的 alpha</b>。
+    继续调只会得到更漂亮的样本内曲线和更差的实际结果。</p>
+  </div>
+
+  <h2>五、如果只能做三件事</h2>
+  <table>
+    <thead><tr><th>顺序</th><th>动作</th><th>验收标准</th><th>预计工作量</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>D6：数据回补 + 静默失败断言 + 基准口径</td><td>7 个交易日全部可复盘；<code>dde</code> 缺失会报错而非静默</td><td>半天</td></tr>
+      <tr><td>2</td><td>D2：统一两条通路口径后重验持有期</td><td>同一批标的、同一入场价下，1/3/5 日的结论一致</td><td>半天</td></tr>
+      <tr><td>3</td><td>D1：预注册跳空阈值，只在 2026 上验证</td><td>2026 子样本上「跳空 ≤ 0」仍优于「&gt; 0」</td><td>1 小时</td></tr>
+    </tbody>
+  </table>
+
+  <h2>六、如何避免自己骗自己（这次的教训）</h2>
+  <div class="bullet"><b>先固定基准，再看收益。</b>同一批标的，对上证是 −2.2pp 超额、对创业板是 +1.2pp。
+    基准一换，结论就从"失败"变成"及格"。所以基准必须在看结果之前定死。</div>
+  <div class="bullet"><b>永远同时报中位数。</b>本轮 23 只：均值 −8.56%、中位 −15.57%。
+    均值被一只 +69% 撑起来，只报均值会得出完全相反的判断。</div>
+  <div class="bullet"><b>按年拆开。</b>MA60 闸门整年 +1.34% vs −0.38% 很好看，按年一拆就没了。
+    任何条件都必须三年同向，否则就是年份标签。</div>
+  <div class="bullet"><b>数一下有效样本日。</b>MA20 下方那 +4.00% 只由 4 个交易日贡献。
+    "n=48 笔"听起来不少，但独立样本是<b>交易日数</b>，不是笔数。</div>
+  <div class="bullet"><b>预注册。</b>在看到结果之前写下阈值和验证集。这次的跳空 0% 是事后选的，
+    所以它现在只是假设，不是结论。</div>
+
+</div>
+</body>
+</html>

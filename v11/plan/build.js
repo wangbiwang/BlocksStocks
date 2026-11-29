@@ -107,10 +107,36 @@ function buildPlan(sourceDate, cfg, e) {
     buckets.push({ block: b, picks, dropped });
   }
 
+  /* 跨板块去重：同一只票只保留「板块内排名最优」的那一次
+     （与 v11/backtest/engine.js:90-107 的候选去重同口径）。
+     一只票常同时属于行业与概念两个候选板块，不去重会重复计入计划标的数。 */
+  const bestByCode = new Map();
+  for (const bucket of buckets) {
+    for (const p of bucket.picks) {
+      const cur = bestByCode.get(p.code);
+      if (!cur) { bestByCode.set(p.code, { bName: bucket.block.name, pick: p, others: [] }); continue; }
+      if (p.rankInBlock < cur.pick.rankInBlock) {
+        cur.others.push(cur.bName);
+        cur.bName = bucket.block.name;
+        cur.pick = p;
+      } else {
+        cur.others.push(bucket.block.name);
+      }
+    }
+  }
+  const dedupMap = new Map();
+  for (const bucket of buckets) dedupMap.set(bucket.block.name, { block: bucket.block, picks: [], dropped: bucket.dropped });
+  for (const rec of bestByCode.values()) {
+    rec.pick.alsoIn = rec.others;
+    dedupMap.get(rec.bName).picks.push(rec.pick);
+  }
+  for (const v of dedupMap.values()) v.picks.sort(R.comparePicks);
+  const uniq = [...dedupMap.values()].filter((x) => x.picks.length);
+
   /* 板块排序按「板块内最好的一只标的」，再按 maxPicksPerBlock / maxBlocks 截断 */
-  buckets.sort((a, b) => R.compareBlocksByBestPick(a, b));
-  const keptBlocks = buckets.slice(0, cfg.maxBlocks);
-  const cutBlocks = buckets.slice(cfg.maxBlocks);
+  uniq.sort((a, b) => R.compareBlocksByBestPick(a, b));
+  const keptBlocks = uniq.slice(0, cfg.maxBlocks);
+  const cutBlocks = uniq.slice(cfg.maxBlocks);
 
   const blocks = [], picks = [], dropped = [];
   for (const bucket of keptBlocks) {
@@ -167,6 +193,8 @@ function buildPlan(sourceDate, cfg, e) {
       blocksCandidates: candBlocks.length,
       blocksPlanned: blocks.length,
       picksTotal: picks.length,
+      /* 去重前计数：同一只票可能同时落在行业与概念两个候选板块里 */
+      picksBeforeDedup: uniq.reduce((a, b) => a + b.picks.length, 0),
       stocksScanned,
       stocksMissing,
       droppedReasons,
@@ -182,17 +210,23 @@ function buildPlan(sourceDate, cfg, e) {
 
 /* ---------------------------------------------------------------- 落盘 */
 
+/**
+ * 落盘：文件名用「计划夜 sourceDate」，**不用**「计划指向 planDate」。
+ * 原因：收盘后立刻做计划时，次一交易日还不在交易日历里（planDate = null），
+ * 用 planDate 命名会导致当天根本存不下计划。与线上 /api/plan 的口径保持一致。
+ */
 function writePlan(plan, dir) {
   const d = dir || PLAN_DIR;
   if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true });
-  const file = path.join(d, `${plan.planDate}.json`);
+  const file = path.join(d, `${plan.sourceDate}.json`);
   const tmp = file + '.tmp';
   fs.writeFileSync(tmp, JSON.stringify(plan, null, 2), 'utf8');
   fs.renameSync(tmp, file);
   return file;
 }
-function readPlan(planDate, dir) {
-  const file = path.join(dir || PLAN_DIR, `${planDate}.json`);
+/** @param {string} sourceDate 计划夜（不是计划指向的日期） */
+function readPlan(sourceDate, dir) {
+  const file = path.join(dir || PLAN_DIR, `${sourceDate}.json`);
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return null; }
 }
 

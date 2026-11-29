@@ -18,7 +18,7 @@ v8/cache（问财原始快照，659 个日期目录 / 4909 个文件）
    ├─ build-block-panel.js  →  480 个板块 × 658 个交易日 的日线面板
    ├─ build-stock-panel.js  →  3017 只个股 × 165 个交易日 的快照面板
    ├─ build-members.js      →  按「缓存目录 + 日期」还原当日板块成员（避免未来函数）
-   └─ fetch-kline.js        →  2960 只个股的真实 OHLCV（含 open，用于次日开盘卖）
+   └─ fetch-kline.js        →  3556 只个股的真实 OHLCV（含 open 与量，通达信 TCP 主源 + 腾讯回退）
 ```
 
 ## 目录结构
@@ -30,11 +30,11 @@ v11/
 │   ├── build-block-panel.js     板块日线面板（通用「槽位+字段」解析）
 │   ├── build-stock-panel.js     个股快照面板
 │   ├── build-members.js         当日板块成员（按日期分桶，无前视）
-│   ├── fetch-kline.js           腾讯日线（两遍法：先定日期索引，再写 bar）
+│   ├── fetch-kline.js           通达信日线（TCP7709，自行前复权；失败回退腾讯；两遍法：先定日期索引，再写 bar）
 │   ├── block-panel.json         63 MB
 │   ├── stock-panel.json         43 MB
 │   ├── block-members.json       0.3 MB
-│   └── kline-cache.json         50 MB
+│   └── kline-cache.json         ~100 MB（820 根/股）
 ├── lib/
 │   ├── metrics.js               胜率/均收/中位/盈亏比/回撤 + 分组统计
 │   └── stats.js                 移动块自助法 + 按日聚类 t + CSCV/PBO + PSR/DSR
@@ -47,13 +47,16 @@ v11/
 │   ├── run.js                   主对照实验
 │   └── sweep.js                 参数敏感性 + CSCV/PBO
 ├── research/
-│   └── volume-limitup.js        证伪「只看涨停/缩量/放量」的观点（见 docs/涨停缩量放量观点检验.html）
+│   ├── volume-limitup.js        证伪「只看涨停/缩量/放量」的观点（见 docs/涨停缩量放量观点检验.html）
+│   ├── limitup-gap.js           涨停次日买入的 820 日事件研究（见 docs/策略思考-20261124.html）
+│   └── yesterday-move-scan.js   昨日涨跌幅 8 档扫描（同上；MAIN_ONLY=1 为主板口径）
 ├── test/
 │   ├── selftest.js              52 项断言（不依赖网络）
 │   ├── validate.js              配对裁定（规则 vs 同集合同数量随机）
 │   ├── attribution.js           逐条件消融 + 阈值扫描 + 双基准
 │   └── _control.js              随机对照实验（验证分位指标无偏）
 └── reports/                     backtest-v11.json / sweep.json / validate.json / attribution.json / volume-limitup.json
+                                 / limitup-gap.json / yesterday-move-scan.json / yesterday-move-scan-main.json
 ```
 
 ## 运行
@@ -63,7 +66,7 @@ v11/
 node v11/data/build-block-panel.js
 node v11/data/build-stock-panel.js
 node v11/data/build-members.js
-node v11/data/fetch-kline.js        # 约 2 分钟
+node v11/data/fetch-kline.js        # 约 40 秒（12 路并发；KLINE_SOURCE=tencent 可回退旧源）
 
 # 自检（52 项断言，每次改代码后先跑）
 node v11/test/selftest.js
@@ -77,6 +80,17 @@ node v11/backtest/sweep.js
 # 随机对照（验证指标无偏）
 node v11/test/_control.js
 ```
+
+## 数据源（2026-11-25 起：通达信 TCP 为主）
+
+`v11/data/fetch-kline.js` 默认走**通达信 7709**（复用 `market/src`），不再依赖腾讯 HTTP：
+
+- 抓取：820 根/股（800 条/页自动翻页）；3634 个代码中 3556 个成功，78 个失败均为北交所指数/通达信自编指数（腾讯同样无数据）
+- 复权：用通达信除权除息记录（`xdxr`）自行计算**前复权**；与旧腾讯 qfq 在最近 3 个月逐日一致（0 差异），历史段因复权基准差异 ≤2%，收益率与成交量口径一致
+- 回退/调试：`KLINE_SOURCE=tencent` 用旧源；`KLIMIT=100 KOUT=/tmp/x.json` 只跑子集
+- 耗时：12 路并发约 40 秒（旧腾讯源约 2 分钟）；输出结构不变
+
+---
 
 ## 核心机制与 V9 的差异
 

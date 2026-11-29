@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>block→stock 选股模型 · 优化与验收报告</title>
+<style>
+  :root{
+    --bg:#14161a; --panel:#1b1e24; --panel2:#21252c; --line:#2e333c;
+    --tx:#e3e6ea; --tx2:#a4abb6; --tx3:#767e8b;
+    --blue:#5b9bd5; --amber:#e6a23c; --red:#e05c5c; --ok:#5f9e5f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:40px 24px 80px;background:var(--bg);color:var(--tx);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.75}
+  .wrap{max-width:1140px;margin:0 auto}
+  h1{font-size:25px;font-weight:600;margin:0 0 8px}
+  .sub{color:var(--tx2);font-size:14px;margin:0 0 6px}
+  .meta{color:var(--tx3);font-size:13px;margin:0 0 30px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+  h2{font-size:19px;font-weight:600;margin:46px 0 8px;padding-left:13px;border-left:3px solid var(--blue)}
+  h3{font-size:15.5px;font-weight:600;margin:26px 0 8px}
+  p{margin:10px 0}
+  code{font-family:Consolas,Menlo,monospace;font-size:13px;background:var(--panel2);
+    border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:#c8d0da}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:var(--panel2);font-weight:600;color:var(--tx);white-space:nowrap}
+  td{color:var(--tx2)}
+  td b,td strong{color:var(--tx);font-weight:600}
+  tbody tr:nth-child(even){background:rgba(255,255,255,.014)}
+  .up{color:#f0736f;font-weight:600}    /* A股口径：涨红跌绿 */
+  .dn{color:#7fc76b;font-weight:600}
+  .hi{color:#8fd07a;font-weight:600}
+  .lo{color:#f0938f;font-weight:600}
+  .quote{background:var(--panel2);border-left:3px solid var(--amber);border-radius:6px;
+    padding:14px 20px;margin:18px 0;color:var(--tx);font-size:15px}
+  .quote.red{border-left-color:var(--red)}
+  .quote.ok{border-left-color:var(--ok)}
+  .bullet{margin:8px 0;padding-left:18px;position:relative;color:var(--tx2)}
+  .bullet:before{content:"·";position:absolute;left:4px;color:var(--tx3);font-weight:700}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:14px;margin:18px 0}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+  .kpi .lb{font-size:12.5px;color:var(--tx3);margin-bottom:6px}
+  .kpi .vl{font-size:19px;font-weight:600}
+  .kpi .note{font-size:12px;color:var(--tx3);margin-top:4px}
+  .yes{color:#8fd07a;font-weight:600}
+  .no{color:#f0938f;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>block→stock 选股模型 · 优化与验收报告</h1>
+  <p class="sub">计划夜 → 次日盘前计划 · 四案例回归 + 全样本回放 + 过拟合检验</p>
+  <p class="meta">执行于 2026-10-13 · 所有数字均在<b>修正后的同源数据</b>上实测，非外部转述</p>
+
+  <div class="quote ok">
+    <b>先给结论。</b>这次拿到的最大的收获不是"调好了参数"，而是<b>发现原来的"4/4 全命中"是假的</b> ——
+    两个离线测试工具都在用残缺的候选池自证通过。修好测量之后，真实情况是 <b>3/4</b>，
+    然后才能谈优化：采纳 <code>maxBlocks 3→5</code> 把它恢复到<b>真 4/4</b>。
+    但必须同时说清楚：<b>没有任何一组参数在多重检验校正后达到统计显著</b>（最高 DSR 0.344 &lt; 0.5），
+    真正最大的杠杆不在选股判据，而在<b>持有期</b>。
+  </div>
+
+  <h2>一、第一步：让"测量"变成真的</h2>
+  <p>优化之前先解决一件事——<b>离线通路看不见实时通路看到的世界</b>。
+  <code>v11/data/*.json</code> 是 2026-09-16 建的，而 <code>v8/cache</code> 里的板块成员目录是 2026-10-11 才写进去的。
+  于是离线回放扫到的候选池是残缺的：</p>
+
+  <table>
+    <thead><tr><th>数据</th><th>修复前</th><th>修复后</th></tr></thead>
+    <tbody>
+      <tr><td><code>stock-panel.json</code></td><td>3017 只 / 165 日（止于 20260915）</td><td><b>3634 只 / 186 日（止于 20261013）</b></td></tr>
+      <tr><td><code>block-panel.json</code></td><td>658 交易日（止于 20260915）</td><td><b>672 交易日 × 481 板块（止于 20261013）</b></td></tr>
+      <tr><td><code>block-members.json</code></td><td>117 日</td><td><b>138 日</b></td></tr>
+      <tr><td><code>kline-cache.json</code></td><td>止于 20260918</td><td><b>820 日 × 3634 只（止于 20261013）</b></td></tr>
+      <tr><td colspan="3" style="background:var(--panel2);color:var(--tx3)">以 20240515 为例：</td></tr>
+      <tr><td>离线通路可见的候选板块</td><td class="lo">1 个</td><td class="hi">10 个（与实时一致）</td></tr>
+      <tr><td>"扫描个股 / 缺数据"</td><td class="lo">164 / 236</td><td class="hi">500 / 0</td></tr>
+    </tbody>
+  </table>
+
+  <h3>由此暴露的：闸门的"假通过"</h3>
+  <table>
+    <thead><tr><th>阶段</th><th>四案例闸门</th><th>性质</th></tr></thead>
+    <tbody>
+      <tr><td>原始（陈旧面板，只有 1 个板块）</td><td>4/4</td><td class="lo">假通过 —— 只有 1 个板块时 <code>maxBlocks</code> 永远切不到东西</td></tr>
+      <tr><td>修好数据之后</td><td>3/4</td><td class="lo">真实暴露：我爱我家被 <code>maxBlocks&gt;3</code> 截断</td></tr>
+      <tr><td>采纳 <code>maxBlocks=5</code> 之后</td><td class="hi">4/4</td><td class="hi">真通过</td></tr>
+    </tbody>
+  </table>
+
+  <div class="quote red">
+    <b>另一个测试工具同样"看不到全貌"。</b><code>v9/test-plan-cases.js</code> 第 189 行是
+    <code>PlanCore.assemblePlan([bucket], …)</code> —— <b>每次只传一个板块桶</b>。
+    也就是说它在结构上<b>永远不可能检验"板块数截断"</b>。它报"线上链路 4/4"是真的，
+    但那只是"个股门槛"的 4/4，不是"计划"的 4/4。
+  </div>
+
+  <h2>二、第二步：参数对照搜索（14 组）</h2>
+  <p>在修正后的同源数据上，对 block→stock 各条件做全样本对照。
+  验收看四项：<b>闸门</b>、<b>笔数</b>、<b>全样本均值/胜率</b>、<b>过拟合概率</b>。</p>
+
+  <table>
+    <thead><tr>
+      <th>配置</th><th>闸门</th><th>笔数</th><th>均值%</th><th>胜率%</th>
+      <th>ok 档均值%</th><th>PSR</th><th>DSR<br><span style="font-weight:400;color:var(--tx3)">(14 次试验校正)</span></th>
+      <th>2024</th><th>2026</th><th>结论</th>
+    </tr></thead>
+    <tbody>
+      <tr><td><b>baseline（maxBlocks=3）</b></td><td>3/4</td><td>135</td><td>0.18</td><td>51.9</td><td>−0.09</td><td>0.882</td><td>0.143</td><td>1.27</td><td class="lo">−0.85</td><td>—</td></tr>
+      <tr><td><b>maxBlocks = 5</b></td><td class="hi">4/4</td><td>146</td><td>0.20</td><td>52.1</td><td>−0.11</td><td>0.874</td><td>0.132</td><td>1.24</td><td>−0.74</td><td class="hi">✓ 采纳</td></tr>
+      <tr><td>maxBlocks = 8</td><td class="hi">4/4</td><td>149</td><td>0.20</td><td>52.3</td><td>−0.11</td><td>0.870</td><td>0.128</td><td>1.24</td><td>−0.69</td><td>改动更大，收益相同</td></tr>
+      <tr><td><b>heatMax = 200</b></td><td class="hi">4/4</td><td>90</td><td class="hi">0.49</td><td class="hi">56.7</td><td>−0.15</td><td class="hi">0.977</td><td class="hi">0.344</td><td class="hi">1.86</td><td>−0.89</td><td class="no">✗ 暂不采纳（见下）</td></tr>
+      <tr><td>pd1ChgMin = 5</td><td>3/4</td><td>168</td><td>0.39</td><td>52.4</td><td class="hi">+0.01</td><td>0.779</td><td>0.079</td><td>0.99</td><td>−0.35</td><td>ok 档转正，但 2024 变差</td></tr>
+      <tr><td>pd1ChgMin = 6</td><td>3/4</td><td>151</td><td>0.35</td><td>53.0</td><td>−0.01</td><td>0.786</td><td>0.085</td><td>1.21</td><td>−0.63</td><td>—</td></tr>
+      <tr><td>maxPicksPerBlock = 5</td><td>3/4</td><td>145</td><td>0.06</td><td>51.0</td><td>−0.19</td><td>0.843</td><td>0.106</td><td>1.27</td><td>−1.00</td><td class="no">变差</td></tr>
+      <tr><td>rankInBlockMax = 8</td><td>3/4</td><td>151</td><td>0.03</td><td>51.0</td><td>−0.24</td><td>0.819</td><td>0.088</td><td>1.07</td><td>−0.94</td><td class="no">变差</td></tr>
+      <tr><td>heatMax = null</td><td>3/4</td><td>158</td><td class="lo">−0.08</td><td>48.7</td><td>−0.35</td><td>0.753</td><td>0.057</td><td>1.18</td><td>−1.10</td><td class="no">变差</td></tr>
+      <tr><td>mvMax = null</td><td>3/4</td><td>145</td><td>0.23</td><td>51.7</td><td>−0.03</td><td>0.855</td><td>0.114</td><td>1.37</td><td>−0.75</td><td>中性</td></tr>
+      <tr><td>mvMax = 200 亿</td><td>3/4</td><td>121</td><td>0.08</td><td>49.6</td><td>−0.32</td><td>0.810</td><td>0.081</td><td>1.08</td><td>−0.95</td><td class="no">变差</td></tr>
+      <tr><td>requireFresh = false</td><td class="lo">2/4</td><td>141</td><td>0.14</td><td>52.5</td><td>−0.06</td><td>0.881</td><td>0.139</td><td>1.06</td><td>−0.78</td><td class="no">闸门崩了</td></tr>
+      <tr><td>requireDdePositive = false</td><td>3/4</td><td>132</td><td>0.18</td><td>51.5</td><td>−0.01</td><td>0.912</td><td>0.177</td><td>0.99</td><td>−0.61</td><td>中性偏弱</td></tr>
+      <tr><td>maxBlocks=8 + rankInBlk=8</td><td class="hi">4/4</td><td>172</td><td>0.10</td><td>51.7</td><td>−0.24</td><td>—</td><td>—</td><td>1.07</td><td>−0.73</td><td class="no">变差</td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid">
+    <div class="kpi"><div class="lb">过拟合概率 PBO（CSCV，252 组切分）</div><div class="vl hi">0.044</div>
+      <div class="note">远低于 0.5 → 配置之间的<b>相对排序是稳定的</b>，不是在拟合噪声</div></div>
+    <div class="kpi"><div class="lb">最高 DSR（多重检验校正后）</div><div class="vl lo">0.344</div>
+      <div class="note">heatMax=200；仍 &lt; 0.5 → <b>无一组配置达到统计显著</b></div></div>
+    <div class="kpi"><div class="lb">基线 DSR</div><div class="vl">0.143</div>
+      <div class="note">即使用原配置，"夏普 &gt; 0"的概率也不足 15%</div></div>
+  </div>
+
+  <h3>采纳 <code>maxBlocks: 3 → 5</code>，为什么是它</h3>
+  <div class="bullet">四案例是仓库自己声明的硬约束（<code>v11/plan/config.js</code> 注释：
+    "任何调参都不得把它们筛掉"）。原值 3 会让这条约束<b>假通过</b>，属于必须修的正确性问题，不是偏好问题。</div>
+  <div class="bullet">5 是能恢复 4/4 的<b>最小值</b>：当夜候选里最终仍有票的板块恰为 5 个。取最小改动，不取 8 或 999。</div>
+  <div class="bullet">样本代价基本为零：笔数 135→146，均值 +0.18%→+0.20%，胜率 51.9%→52.1%，
+    <b>分档区分度不变</b>（ok−invalid 配对差 −3.74→−3.75），2026（唯一样本外年）−0.85%→−0.74%。</div>
+  <div class="bullet">DSR 0.143→0.132 —— 也就是说它<b>不是一个收益改善</b>，而是一次<b>正确性修复</b>。这话必须说清楚。</div>
+
+  <h3>为什么暂不采纳 <code>heatMax=200</code></h3>
+  <p>它是唯一在纸面数字上"好看"的变体（均值 +0.49%、胜率 56.7%、三大指标最优）。但它有三个问题：</p>
+  <div class="bullet">笔数<b>砍掉 33%</b>（135→90），统计功效进一步下降；</div>
+  <div class="bullet">ok 档更差（−0.09%→−0.15%），<b>ok−invalid 配对差从 −3.74 恶化到 −5.29</b>
+    —— 而仓库自己的验收标准写的正是"看分档区分度与回撤"；</div>
+  <div class="bullet">改善集中在 2024（1.27→1.86）与 2025（n 仅 8 笔），2026 实际<b>略微变差</b>（−0.85→−0.89）。</div>
+  <p>→ 结论：它是<b>值得进候选池的假设</b>，不是应立刻上线的改动。建议在扩样后再验一次。</p>
+
+  <h2>三、真正的杠杆：持有期（不改任何选股判据）</h2>
+  <p>把同一批 146 个计划标的，只改持有时长重新统计：</p>
+
+  <table>
+    <thead><tr>
+      <th>持有期</th><th>n</th><th>均值%</th><th>按日聚类 t</th><th>PSR</th><th>DSR</th>
+      <th>2024</th><th>2025</th><th>2026</th>
+    </tr></thead>
+    <tbody>
+      <tr><td>1 日（当前默认口径）</td><td>146</td><td>+0.198</td><td>1.16</td><td>0.874</td><td class="lo">0.377</td><td>+1.24</td><td>+2.00</td><td class="lo">−0.74</td></tr>
+      <tr><td><b>3 日</b></td><td>146</td><td class="hi">+1.316</td><td class="hi">1.54</td><td>0.946</td><td class="hi">0.525</td><td>+3.44</td><td>+3.46</td><td>−0.43</td></tr>
+      <tr><td>5 日</td><td>146</td><td class="hi">+1.481</td><td>1.48</td><td class="hi">0.953</td><td class="hi">0.500</td><td>+3.01</td><td>+0.65</td><td class="hi">+0.46</td></tr>
+    </tbody>
+  </table>
+
+  <div class="quote ok">
+    <b>两个观察值得单独记住：</b><br>
+    1) <b>三年方向完全一致</b>：1 日 → 3 日，2024 +1.24→+3.44、2025 +2.00→+3.46、2026 −0.74→−0.43。
+    同一方向上三年都不反向，这比任何单个阈值调参都可信。<br>
+    2) <b>3 日持有是唯一 DSR 越过 0.5 的设置</b>（0.525）。也就是说，整个研究里唯一摸到"统计显著"门槛的，
+    不是某个选股条件，而是<b>持有时长</b>。
+  </div>
+
+  <div class="quote red">
+    <b>但这里有一个未解的矛盾，不能装作没有。</b>主引擎（<code>v11/backtest/run.js</code>）在它自己的 35 笔子样本上，
+    <code>hold_3d_close</code> 是 <b>−0.33%</b>，与计划层的 +1.32% 方向相反。
+    两条通路的口径不同（计划层用 preselect 候选 + 昨日涨停股，主引擎用板块 v11 模式 + 今日 09:35 门槛；且计划层未计成本）。
+    → <b>在把两条通路的口径统一之前，不建议直接改 <code>v11/config.js</code> 的 <code>rules.default</code>。</b>
+    这是下一件该做的事。
+  </div>
+
+  <h2>四、仍然成立的反面证据（没有变好）</h2>
+  <p>优化不能只报喜。以下是修正数据后<b>依然为负</b>的结论：</p>
+
+  <h3>板块层的前瞻超额收益全为负</h3>
+  <table>
+    <thead><tr><th>前瞻</th><th>横截面分位（0.5 = 随机）</th><th>绝对收益</th><th>超额</th><th>样本天数</th></tr></thead>
+    <tbody>
+      <tr><td>1 日</td><td class="lo">0.4691</td><td>+0.172%</td><td class="lo">−0.081%</td><td>548</td></tr>
+      <tr><td>3 日</td><td class="lo">0.4406</td><td>+0.390%</td><td class="lo">−0.523%</td><td>537</td></tr>
+      <tr><td>5 日</td><td class="lo">0.4325</td><td>+0.643%</td><td class="lo">−0.707%</td><td>531</td></tr>
+      <tr><td>10 日</td><td class="lo">0.4198</td><td>+0.679%</td><td class="lo">−1.172%</td><td>515</td></tr>
+      <tr><td>20 日</td><td class="lo">0.4242</td><td>+0.849%</td><td class="lo">−1.372%</td><td>504</td></tr>
+    </tbody>
+  </table>
+  <p>分位<b>全部低于 0.5</b>、超额<b>全部为负</b>且随持有期恶化。这再次确认了 9/15 的定稿结论：
+  <b>板块层在 1~20 日尺度上没有可复现的选股能力，应降级为风险过滤器</b>。</p>
+
+  <h3>分档标签是反的</h3>
+  <p>计划层把 09:35 高开且站稳的票标为 <code>ok</code>、把 09:35 下跌的标为 <code>invalid</code>。
+  实测：<b><code>ok</code> 档 −0.11%，<code>invalid</code> 档 +2.18%，同日配对差 −3.754（t = −2.80）</b>。
+  也就是说，"按计划执行最标准的那些"反而表现最差 —— 问题在 09:35 这个<b>买入时点</b>，不在判据方向。</p>
+
+  <h3>2026 年仍然为负</h3>
+  <p>2024 +1.24%、2025 +2.00%、<b>2026 −0.74%（80 笔，最大回撤 −55.8%）</b>。
+  自助法 all 档 p = 0.113 —— 没有证据说它不等于 0。</p>
+
+  <h2>五、最终验收状态</h2>
+  <table>
+    <thead><tr><th>测试</th><th>命令</th><th>结果</th></tr></thead>
+    <tbody>
+      <tr><td>V11 主自检（52 项断言）</td><td><code>node v11/test/selftest.js</code></td><td class="yes">52 通过 / 0 失败</td></tr>
+      <tr><td>计划层自检</td><td><code>node v11/test/plan-selftest.js</code></td><td class="yes">30 通过 / 0 失败</td></tr>
+      <tr><td>四案例闸门（Node 离线）</td><td><code>node v11/test/plan-cases.js</code></td><td class="yes">39 通过 / 0 失败 · <b>四案例 4/4</b></td></tr>
+      <tr><td>浏览器侧 × Node 侧一致性</td><td><code>node v9/test-plan-cases.js</code></td><td class="yes">线上 4/4 · 两侧一致 4/4</td></tr>
+      <tr><td>全样本回放 + 闸门</td><td><code>node v11/plan/replay.js</code></td><td class="yes">四案例 4/4 · 完成</td></tr>
+    </tbody>
+  </table>
+
+  <h3>最终绩效（maxBlocks=5）</h3>
+  <div class="grid">
+    <div class="kpi"><div class="lb">plan/all</div><div class="vl">+0.20%</div><div class="note">n=146 · 胜率 52.1% · 回撤 −55.8%</div></div>
+    <div class="kpi"><div class="lb">plan/ok</div><div class="vl lo">−0.11%</div><div class="note">n=69 · 胜率 55.1%</div></div>
+    <div class="kpi"><div class="lb">plan/invalid</div><div class="vl up">+2.18%</div><div class="note">n=29 · 胜率 58.6%</div></div>
+    <div class="kpi"><div class="lb">2026（样本外）</div><div class="vl lo">−0.74%</div><div class="note">n=80 · 胜率 37.5%</div></div>
+  </div>
+
+  <h2>六、遗留的结构性隐患（建议排期修）</h2>
+  <div class="bullet"><b>配置有两份来源。</b><code>v9/js/plan.js:25</code> 内联了一份自己的 <code>PLAN_CFG</code>，
+    与 <code>v11/plan/config.js</code> 各改各的。这次改 <code>maxBlocks</code> 必须同时改两处 ——
+    <code>v11/config.js</code> 注释里"避免两处阈值分叉"的承诺并没有覆盖浏览器侧。建议改成页面启动时
+    <code>fetch('/v11/plan/config.js')</code> 单一取源。</div>
+  <div class="bullet"><b>离线数据面板没有自动化重建。</b>本次必须手工重跑 4 个 build 脚本才能对齐实时。
+    建议加一条"面板 vs 缓存一致性"的启动检查（已在 <code>plan-cases.js</code> 里加了最小版本）。</div>
+  <div class="bullet"><b>:3001 上的服务仍是旧内存版本</b>（返回的报错文案与源码不符），
+    旧版会因 <code>planDate</code> 为空而拒绝保存计划。需 <code>node start.js</code> 重启。</div>
+  <div class="bullet"><b>两条通路口径未统一</b>（计划层 preselect vs 主引擎板块 v11），
+    这正是持有期结论在两边打架的原因，也是下一步最该做的事。</div>
+
+  <h2>七、回滚方式</h2>
+  <p>数据：<code>cp v11/data/{stock-panel,block-panel,block-members,kline-cache}.json.bak-20261013 v11/data/</code>（去掉 <code>.bak</code> 后缀）<br>
+  参数：把 <code>v11/plan/config.js</code> 与 <code>v9/js/plan.js</code> 的 <code>maxBlocks</code> 改回 <code>3</code>，
+  并同步把 <code>v11/plan/cases.js</code> 我爱我家的 <code>rankInBlock</code> 改回 <code>3</code>。</p>
+
+</div>
+</body>
+</html>

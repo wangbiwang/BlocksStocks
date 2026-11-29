@@ -1,0 +1,19 @@
+{
+  "name": "blocksstocks-market",
+  "version": "0.1.0",
+  "private": true,
+  "description": "BlocksStocks 行情接入层：通达信(7709)/同花顺 TCP 接口，为后续取数做准备",
+  "main": "src/index.js",
+  "scripts": {
+    "probe": "node scripts/probe.js",
+    "demo": "node scripts/demo.js",
+    "raw": "node scripts/raw.js",
+    "ths-demo": "node scripts/ths-demo.js",
+    "kline-derived": "node scripts/kline-derived.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED"
+}

@@ -53,7 +53,16 @@ const CASES = [
     blockRank: 30,
     blockRankBase: 1339,
     pd1Chg: 7.589,
-    rankInBlock: 3,
+    /* ⚠ 2026-10-13 修正：计划层报告的是「跨板块去重后归属板块」内的排名。
+       该票同属 房地产(3) / 物业管理(4) / 租售同权(1)，去重取最优 → 归属「租售同权」。
+       重建板块成员面板（2026-10-13，日期数 117→138）后归属由「房地产」变为「租售同权」，
+       故期望值由 3 改为 1；各板块内的原始排名见 rankInBlockByBlock。
+       ⚠ 真正导致它在**实时通路**上落选的不是这个排名，而是板块层排序的第三键
+       （pd1ChgNorm 降序）：当夜 6 个候选板块的领头标的全是 rankInBlock=1 且同档分，
+       我爱我家昨日涨幅最低（7.589）→ 排第 6 → 被 maxBlocks=3 截断。
+       详见 .workbuddy/memory/2026-10-13.md。 */
+    rankInBlock: 1,
+    rankInBlockByBlock: { 房地产: 3, 物业管理: 4, 租售同权: 1 },
     rank: 45, rankBase: 5543,
     dde: 101941949,
     flow: -17357720,

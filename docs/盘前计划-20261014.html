@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>盘前计划 · 20261014（计划夜 20261013）</title>
+<style>
+  :root{
+    --bg:#14161a; --panel:#1b1e24; --panel2:#21252c; --line:#2e333c;
+    --tx:#e3e6ea; --tx2:#a4abb6; --tx3:#767e8b;
+    --blue:#5b9bd5; --green:#67c23a; --red:#e05c5c; --amber:#e6a23c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:40px 24px 80px;background:var(--bg);color:var(--tx);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.75}
+  .wrap{max-width:1120px;margin:0 auto}
+  h1{font-size:26px;font-weight:600;margin:0 0 8px}
+  .sub{color:var(--tx2);font-size:14px;margin:0 0 6px}
+  .meta{color:var(--tx3);font-size:13px;margin:0 0 30px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+  h2{font-size:19px;font-weight:600;margin:44px 0 8px;padding-left:13px;border-left:3px solid var(--blue)}
+  h3{font-size:15.5px;font-weight:600;margin:26px 0 8px}
+  p{margin:10px 0}
+  code{font-family:Consolas,Menlo,monospace;font-size:13px;background:var(--panel2);
+    border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:#c8d0da}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--panel2);font-weight:600;color:var(--tx);white-space:nowrap}
+  td{color:var(--tx2)}
+  td b,td strong{color:var(--tx);font-weight:600}
+  tbody tr:nth-child(even){background:rgba(255,255,255,.014)}
+  /* A股口径：涨红跌绿 */
+  .up{color:#f0736f;font-weight:600}
+  .dn{color:#7fc76b;font-weight:600}
+  .flat{color:var(--tx3)}
+  .warn{color:#e8bd6c;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:18px 0}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:15px 17px}
+  .kpi .lb{font-size:12.5px;color:var(--tx3);margin-bottom:6px}
+  .kpi .vl{font-size:19px;font-weight:600}
+  .kpi .note{font-size:12px;color:var(--tx3);margin-top:4px}
+  .quote{background:var(--panel2);border-left:3px solid var(--amber);border-radius:6px;
+    padding:14px 20px;margin:18px 0;color:var(--tx);font-size:15px}
+  .quote.red{border-left-color:var(--red)}
+  .bullet{margin:8px 0 8px 4px;padding-left:18px;position:relative;color:var(--tx2)}
+  .bullet:before{content:"·";position:absolute;left:4px;color:var(--tx3);font-weight:700}
+  .tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:10px;
+    border:1px solid var(--line);background:var(--panel2);color:var(--tx2);margin-right:5px}
+  .tag.hot{border-color:#6b3a3a;color:#f0938f}
+  .tag.cold{border-color:#3a5b3a;color:#8fd07a}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>盘前计划 · 20261014</h1>
+  <p class="sub">计划夜 <b>2026-10-13</b>（周二，已收盘）→ 指向 <b>2026-10-14</b>（周三）</p>
+  <p class="meta">
+    生成方式：驱动 <code>v9/plan.html</code> 的 PlanCore（复用页面判据，未重写任何条件）·
+    计划夜数据全部来自实时问财快照 ·
+    落盘 <code>data/plan/20261013.json</code> · 生成于 2026-10-13 22:01
+  </p>
+
+  <div class="quote red">
+    <b>先看这一条。</b>仓库里原本"当前"的盘前计划是 <code>data/plan/20261008.json</code>，计划夜 20260930、指向 20261008
+    —— 它已经指向了<b>四个交易日前</b>（10/08、10/09、10/12、10/13 都已走完）。
+    也就是说：<b>"明天"的计划此前并不存在</b>，本报告是现做的一份。
+  </div>
+
+  <h2>一、那份旧计划实际走出了什么</h2>
+  <p>用腾讯真实日线回补（入场按当日开盘价近似 09:35 成交价，跳空大到买不进时这一点很关键）。</p>
+
+  <table>
+    <thead><tr>
+      <th>代码</th><th>名称</th><th>板块</th><th>前收</th><th>10/08 开盘</th><th>跳空</th>
+      <th>当日 开→收</th><th>10/09</th><th>10/12</th><th>10/13</th>
+    </tr></thead>
+    <tbody>
+      <tr><td>600059</td><td><b>古越龙山</b></td><td>饮料制造</td><td>12.27</td><td>11.88</td>
+        <td class="dn">−3.18%</td><td class="flat">0.00%</td><td class="dn">−1.85%</td><td class="dn">−10.52%</td><td class="dn">−13.05%</td></tr>
+      <tr><td>001318</td><td><b>阳光乳业</b></td><td>饮料制造</td><td>13.04</td><td>12.33</td>
+        <td class="dn">−5.44%</td><td class="up">+4.06%</td><td class="up">+8.92%</td><td class="up">+3.41%</td><td class="up">+13.79%</td></tr>
+      <tr><td>000710</td><td><b>贝瑞基因</b></td><td>医疗服务</td><td>10.87</td><td>11.96</td>
+        <td class="up">+10.03%</td><td class="dn">−14.13%</td><td class="dn">−5.52%</td><td class="dn">−2.17%</td><td class="dn">−7.19%</td></tr>
+      <tr><td>000504</td><td><b>南华生物</b></td><td>医疗服务</td><td>12.42</td><td>12.47</td>
+        <td class="up">+0.40%</td><td class="dn">−8.18%</td><td class="dn">−5.45%</td><td class="dn">−8.98%</td><td class="dn">−14.84%</td></tr>
+      <tr><td>603127</td><td><b>昭衍新药</b></td><td>生物疫苗</td><td>49.30</td><td>49.66</td>
+        <td class="up">+0.73%</td><td class="up">+4.83%</td><td class="up">+5.92%</td><td class="up">+2.15%</td><td class="up">+1.53%</td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid">
+    <div class="kpi"><div class="lb">当日 开→收 均值</div><div class="vl dn">−2.68%</div><div class="note">胜率 40%（2/5）</div></div>
+    <div class="kpi"><div class="lb">持有到 10/09</div><div class="vl up">+0.40%</div><div class="note">胜率 40%</div></div>
+    <div class="kpi"><div class="lb">持有到 10/12</div><div class="vl dn">−3.22%</div><div class="note">胜率 40%</div></div>
+    <div class="kpi"><div class="lb">持有到 10/13</div><div class="vl dn">−3.95%</div><div class="note">胜率 40%</div></div>
+  </div>
+
+  <p><b>值得单独看一眼 <code>000710 贝瑞基因</code>：</b>它 10/08 以 <span class="up">+10.03%</span> 一字跳到涨停价开盘，
+  然后又全天砸到 −5.5% 收盘 —— 从开盘价算当日 <span class="dn">−14.13%</span>。
+  这正是本仓库反复记录的同一个坑：<b>观察样本 ≠ 可交易样本</b>。开盘价买入这个动作本身就不成立。</p>
+
+  <h2>二、今天（10/13）的市场面貌</h2>
+
+  <h3>行业涨幅前 12</h3>
+  <table>
+    <thead><tr><th>行业</th><th>涨幅</th><th>行业</th><th>涨幅</th><th>行业</th><th>涨幅</th></tr></thead>
+    <tbody>
+      <tr><td>印制电路板</td><td class="up">+6.15%</td><td>纺织化学用品</td><td class="up">+5.43%</td><td>元件</td><td class="up">+5.03%</td></tr>
+      <tr><td>地面兵装</td><td class="up">+4.55%</td><td>航海装备</td><td class="up">+4.36%</td><td>人工景点</td><td class="up">+3.49%</td></tr>
+      <tr><td>互联网电商</td><td class="up">+3.38%</td><td>印染</td><td class="up">+3.34%</td><td>军工装备</td><td class="up">+3.24%</td></tr>
+      <tr><td>自然景点</td><td class="up">+3.18%</td><td>航空装备</td><td class="up">+3.12%</td><td>林业</td><td class="up">+3.09%</td></tr>
+    </tbody>
+  </table>
+
+  <h3>概念涨幅前 12</h3>
+  <table>
+    <thead><tr><th>概念</th><th>涨幅</th><th>概念</th><th>涨幅</th><th>概念</th><th>涨幅</th></tr></thead>
+    <tbody>
+      <tr><td>染料</td><td class="up">+3.55%</td><td>中船系</td><td class="up">+3.05%</td><td>冰雪产业</td><td class="up">+2.68%</td></tr>
+      <tr><td>F5G概念</td><td class="up">+2.29%</td><td>国产航母</td><td class="up">+2.17%</td><td>共封装光学(CPO)</td><td class="up">+2.16%</td></tr>
+      <tr><td>举牌</td><td class="up">+2.03%</td><td>2026三季报预增</td><td class="up">+1.97%</td><td>黑龙江自贸区</td><td class="up">+1.96%</td></tr>
+      <tr><td>PCB概念</td><td class="up">+1.92%</td><td>兵装重组概念</td><td class="up">+1.84%</td><td>高压氧舱</td><td class="up">+1.76%</td></tr>
+    </tbody>
+  </table>
+
+  <p>盘面是三条线并行：<b>PCB/元件</b>（电子链）、<b>军工船舶</b>（兵装+航海+中船系+国产航母）、<b>染料化工</b>（染料/印染/纺织化学），
+  外加一条散的<b>消费出行</b>（景点/旅游酒店/百货/免税/冰雪）。</p>
+
+  <h2>三、明天（10/14）的计划</h2>
+  <p>候选板块 11 个 → 计划 3 个板块、<span class="warn">7 只标的</span>（跨板块去重前 11 只）。
+  7 只的 <code>planType</code> 全部是<b>突破</b>。</p>
+
+  <table>
+    <thead><tr>
+      <th>代码</th><th>名称</th><th>所属板块</th><th>板块内排名</th>
+      <th>全市场分位</th><th>昨日涨幅</th><th>DDE 大单净额</th><th>热度</th><th>市值</th><th>得分</th>
+    </tr></thead>
+    <tbody>
+      <tr><td>300107</td><td><b>建新股份</b></td><td>染料</td><td>1</td><td>0.04%</td><td class="up">+20.03%</td><td class="up">+1.99亿</td><td>145</td><td>30亿</td><td>8</td></tr>
+      <tr><td>603188</td><td><b>亚邦股份</b></td><td>染料</td><td>2</td><td>0.36%</td><td class="up">+10.08%</td><td class="up">+0.57亿</td><td>152</td><td>31亿</td><td>8</td></tr>
+      <tr><td>603980</td><td><b>吉华集团</b></td><td>染料</td><td>4</td><td>0.93%</td><td class="up">+10.00%</td><td class="up">+0.75亿</td><td>86</td><td>72亿</td><td>10</td></tr>
+      <tr><td>002639</td><td><b>雪人集团</b></td><td>冰雪产业</td><td>2</td><td>0.57%</td><td class="up">+10.03%</td><td class="up">+3.69亿</td><td>47</td><td>96亿</td><td>10</td></tr>
+      <tr><td>603099</td><td><b>长白山</b></td><td>冰雪产业</td><td>4</td><td>0.90%</td><td class="up">+10.01%</td><td class="up">+1.64亿</td><td>161</td><td>125亿</td><td>10</td></tr>
+      <tr><td>600593</td><td><b>大连圣亚</b></td><td>冰雪产业</td><td>5</td><td>0.95%</td><td class="up">+10.00%</td><td class="up">+0.83亿</td><td>73</td><td>64亿</td><td>10</td></tr>
+      <tr><td>002172</td><td><b>澳洋健康</b></td><td>高压氧舱</td><td>1</td><td>0.54%</td><td class="up">+10.04%</td><td class="up">+1.65亿</td><td>58</td><td>45亿</td><td>8</td></tr>
+    </tbody>
+  </table>
+
+  <h3>板块层</h3>
+  <table>
+    <thead><tr><th>板块</th><th>类型</th><th>昨日涨幅</th><th>涨停家数</th><th>板块 DDE</th><th>板块排名</th><th>入选标的</th></tr></thead>
+    <tbody>
+      <tr><td><b>染料</b></td><td>概念</td><td class="up">+3.55%</td><td>5</td><td class="up">+4.41亿</td><td>1</td><td>300107 / 603188 / 603980</td></tr>
+      <tr><td><b>冰雪产业</b></td><td>概念</td><td class="up">+2.68%</td><td>9</td><td class="up">+8.67亿</td><td>3</td><td>002639 / 603099 / 600593</td></tr>
+      <tr><td><b>高压氧舱</b></td><td>概念</td><td class="up">+1.76%</td><td>2</td><td class="up">+4.26亿</td><td>12</td><td>002172</td></tr>
+    </tbody>
+  </table>
+
+  <h2>四、逐只核验：位置与量能</h2>
+  <p>这一节是<b>计划之外我自己补的独立核验</b>——计划本身只输出"是否通过门槛"，不告诉你它站在什么位置。
+  用腾讯日线算了三日：是不是首板、短期累计涨幅、距 20 日高点距离、量能倍数。</p>
+
+  <table>
+    <thead><tr>
+      <th>名称</th><th>是否首板</th><th>近 5 日累计</th><th>近 10 日累计</th><th>距 20 日最高</th><th>量比(vs 前 5 日均量)</th><th>读法</th>
+    </tr></thead>
+    <tbody>
+      <tr><td><b>建新股份</b></td><td>★首板</td><td class="up">+28.4%</td><td class="up">+29.2%</td><td>0.0%（新高）</td>
+        <td class="up">3.86×</td><td><span class="tag hot">高位+巨量</span>最强也最贵</td></tr>
+      <tr><td><b>吉华集团</b></td><td>★首板</td><td class="up">+20.7%</td><td class="up">+19.4%</td><td>0.0%（新高）</td>
+        <td class="warn">1.57×</td><td>创新高，量能温和放大</td></tr>
+      <tr><td><b>长白山</b></td><td>★首板</td><td class="up">+15.3%</td><td class="up">+8.4%</td><td>0.0%（新高）</td>
+        <td class="warn">2.01×</td><td>创新高，冰雪辨识度最高的票</td></tr>
+      <tr><td><b>亚邦股份</b></td><td>★首板</td><td class="up">+11.2%</td><td class="up">+18.7%</td><td>−2.5%</td>
+        <td class="dn">0.61×</td><td><span class="tag cold">缩量涨停</span>本仓库实测最差档</td></tr>
+      <tr><td><b>澳洋健康</b></td><td>★首板</td><td class="up">+7.8%</td><td class="up">+1.9%</td><td>−5.6%</td>
+        <td class="dn">0.87×</td><td>缩量、未创新高</td></tr>
+      <tr><td><b>雪人集团</b></td><td>★首板</td><td class="up">+5.3%</td><td class="up">+2.7%</td><td>−4.3%</td>
+        <td class="warn">1.49×</td><td>位置低、量能健康、DDE 最大</td></tr>
+      <tr><td><b>大连圣亚</b></td><td>★首板</td><td class="up">+3.7%</td><td class="up">+2.6%</td><td>−4.2%</td>
+        <td class="flat">0.99×</td><td>位置最低、量能中性</td></tr>
+    </tbody>
+  </table>
+
+  <h2>五、三条必须说清的限制</h2>
+
+  <div class="quote">
+    <b>1. 板块层没有可复现的选股能力。</b>
+    这是本仓库自己的结论（<code>docs/V11构建与验证报告.html</code> 第八、九节，<code>v11/test/attribution.js</code> 双基准归因）：
+    一旦换成全池基准，板块层在 1~20 日尺度上的效果量归零，且正效果量<b>全部来自 2026、2024 年为负</b>。
+    所以这份计划的正确用法是<b>候选池 + 风险过滤器</b>，不是买入清单。
+  </div>
+
+  <div class="quote">
+    <b>2. 2026 年样本外是负的。</b>
+    计划层历史回放（<code>v11/reports/plan-replay.md</code>）按年拆开：2024 胜率 70%／均值 +1.20%，
+    2025 胜率 75%／+2.00%，而 <b>2026 胜率 36.2%／均值 −0.71%</b>。
+    选出的票还都停在计划夜<b>已被查证的负向区间</b>里（"热度本身是负向的"）。
+  </div>
+
+  <div class="quote">
+    <b>3. 7 只全部是昨日涨停股 → 明天最大的风险是买不进，而不是买错。</b>
+    它们都是首板涨停。按 <code>docs/涨停缩量放量观点检验.html</code> 的实测：同一个"极度缩量涨停"，
+    <b>次日可买</b>那组 T+3 −2.43%，<b>买不进（一字板）</b>那组 +3.32% —— 相差约 5pp，
+    <b>落差几乎完全由可成交性造成</b>。上面那张旧计划表里的贝瑞基因就是这个形态的教科书案例。
+  </div>
+
+  <h2>六、如果只看一件事</h2>
+  <p>明天开盘前，<b>先看 09:35 的价格与量，而不是先看名单</b>。计划给的 7 个代码里，
+  真正决定盈亏的是"这一只 09:35 还能不能买到、买到时是否站上当日开盘价"。
+  计划对象里已经写好了放弃条件（全部标的相同）：</p>
+  <p style="padding-left:14px;border-left:2px solid var(--line);color:var(--tx2)">
+    <code>09:35 涨幅 &lt; 0 或 09:35 未站上当日开盘价（允许的最小分歧 −3）</code>
+  </p>
+  <p>按位置与量能交叉看，<b>雪人集团、大连圣亚</b>（低位 + 量能不极端）比
+  <b>建新股份</b>（5 日 +28%、巨量、创业板 20cm、已创新高）在执行层面更容易落到合理价位；
+  而<b>亚邦股份、澳洋健康</b>的缩量特征在本仓库的实测里属于最差档，若明天继续缩量冲高，需要更谨慎。</p>
+
+  <h2>七、运行环境发现（顺带）</h2>
+  <p>本次运行暴露了两处链路问题，都会静默影响结果：</p>
+  <div class="bullet"><b>落盘接口版本不一致。</b>正在 :3001 上运行的服务返回的报错文案是
+    <code>bad payload: planDate/picks 缺失</code>，而仓库源码里是
+    <code>bad payload: sourceDate/picks 缺失</code>，字符串在全仓库搜索均不存在
+    → <b>运行中的进程是旧内存版本</b>。旧版本按 <code>planDate</code> 命名/校验，
+    导致"收盘后立刻做计划"（planDate 尚未进交易日历）时<b>根本存不下文件</b>——
+    这正是 <code>data/plan/20261008.json</code> 命名为 planDate 而非 sourceDate 的原因。本报告已直接写盘绕过。</div>
+  <div class="bullet"><b>数据面板与实时链路脱节。</b><code>v11/data</code> 面板止于 <b>20260915</b>、
+    K 线缓存止于 <b>20260918</b>、<code>v8/cache</code> 止于 <b>20261009</b>，
+    而计划夜是 20261013。所以 <code>v11/plan/build.js</code>
+    与 <code>v11/plan/verify.js</code> 这两条"离线可回测"通路<b>都跑不了最近一个月</b>，
+    只能走浏览器端实时链路。历史回放报告也因此停在 20260915。</div>
+
+  <h2>八、口径与限制</h2>
+  <div class="bullet">入场价沿用仓库口径 <code>前收 × (1 + 09:35涨幅)</code>；旧计划复盘用当日开盘价近似 09:35 成交价。</div>
+  <div class="bullet">计划夜数据为实时问财快照；"昨日"= 20261013，"前一日"= 20261012。</div>
+  <div class="bullet">7 只标的的 DDE 全部为正、板块内排名 ≤ 5、全市场分位 ≤ 1%、市值 ≤ 500 亿，均通过硬门槛；跨板块去重前 11 只 → 去重后 7 只。</div>
+  <div class="bullet">本报告<b>不主张任何超额收益</b>。板块层从未被证明有 1~20 日尺度的选股能力，验收标准是"计划是否被验证"，不是"是否赚钱"。</div>
+
+</div>
+</body>
+</html>

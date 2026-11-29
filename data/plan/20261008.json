@@ -1,0 +1,2454 @@
+{
+  "schema": 2,
+  "planDate": "20261008",
+  "sourceDate": "20260930",
+  "generatedAt": "2026-10-09T00:55:58.335Z",
+  "noLookahead": true,
+  "blocks": [
+    {
+      "code": "881133",
+      "name": "饮料制造",
+      "type": "行业",
+      "chg": 1.911,
+      "zt": 3,
+      "dde": 554134140,
+      "flow": -90128890,
+      "rank": 6,
+      "rankBase": null,
+      "rankPct": null,
+      "viaSuperHot": false,
+      "pickCodes": [
+        "600059",
+        "001318"
+      ]
+    },
+    {
+      "code": "881175",
+      "name": "医疗服务",
+      "type": "行业",
+      "chg": 3.111,
+      "zt": 3,
+      "dde": 2383564100,
+      "flow": 2554293700,
+      "rank": 2,
+      "rankBase": null,
+      "rankPct": null,
+      "viaSuperHot": false,
+      "pickCodes": [
+        "000710",
+        "000504"
+      ]
+    },
+    {
+      "code": "885845",
+      "name": "生物疫苗",
+      "type": "概念",
+      "chg": 2.954,
+      "zt": 2,
+      "dde": 1090658040,
+      "flow": 1392518280,
+      "rank": 5,
+      "rankBase": null,
+      "rankPct": null,
+      "viaSuperHot": false,
+      "pickCodes": [
+        "603127"
+      ]
+    }
+  ],
+  "picks": [
+    {
+      "code": "600059",
+      "name": "古越龙山",
+      "pd1Chg": 10.045,
+      "pd1ChgNorm": 10.045,
+      "rankInBlock": 1,
+      "rank": 24,
+      "rankBase": 5580,
+      "rankPct": 0.0043,
+      "dde": 263275811,
+      "flow": -523917993,
+      "heat": 71,
+      "mv": 11184625408,
+      "close": 12.27,
+      "pd1LimitUp": true,
+      "contLimitUp": 1,
+      "planType": "突破",
+      "invalidIf": "09:35 涨幅 < 0 或 09:35 未站上当日开盘价（允许的最小分歧 -3）",
+      "scores": {
+        "rankPct": 6,
+        "mv": 4
+      },
+      "score": 10,
+      "alsoIn": [],
+      "block": "饮料制造",
+      "blockType": "行业",
+      "blockCode": "881133"
+    },
+    {
+      "code": "001318",
+      "name": "阳光乳业",
+      "pd1Chg": 10.042,
+      "pd1ChgNorm": 10.042,
+      "rankInBlock": 2,
+      "rank": 25,
+      "rankBase": 5580,
+      "rankPct": 0.00448,
+      "dde": 57676802,
+      "flow": -34013837,
+      "heat": 418,
+      "mv": 3685886400,
+      "close": 13.04,
+      "pd1LimitUp": true,
+      "contLimitUp": 1,
+      "planType": "突破",
+      "invalidIf": "09:35 涨幅 < 0 或 09:35 未站上当日开盘价（允许的最小分歧 -3）",
+      "scores": {
+        "rankPct": 6,
+        "mv": 2
+      },
+      "score": 8,
+      "alsoIn": [],
+      "block": "饮料制造",
+      "blockType": "行业",
+      "blockCode": "881133"
+    },
+    {
+      "code": "000710",
+      "name": "贝瑞基因",
+      "pd1Chg": 10.02,
+      "pd1ChgNorm": 10.02,
+      "rankInBlock": 1,
+      "rank": 34,
+      "rankBase": 5580,
+      "rankPct": 0.00609,
+      "dde": 118575714,
+      "flow": -86903940,
+      "heat": 199,
+      "mv": 3647182381,
+      "close": 10.87,
+      "pd1LimitUp": true,
+      "contLimitUp": 1,
+      "planType": "突破",
+      "invalidIf": "09:35 涨幅 < 0 或 09:35 未站上当日开盘价（允许的最小分歧 -3）",
+      "scores": {
+        "rankPct": 6,
+        "mv": 2
+      },
+      "score": 8,
+      "alsoIn": [
+        "辅助生殖"
+      ],
+      "block": "医疗服务",
+      "blockType": "行业",
+      "blockCode": "881175"
+    },
+    {
+      "code": "000504",
+      "name": "南华生物",
+      "pd1Chg": 10.009,
+      "pd1ChgNorm": 10.009,
+      "rankInBlock": 2,
+      "rank": 40,
+      "rankBase": 5580,
+      "rankPct": 0.00717,
+      "dde": 175490811,
+      "flow": -123663324,
+      "heat": 76,
+      "mv": 4087700183,
+      "close": 12.42,
+      "pd1LimitUp": true,
+      "contLimitUp": 1,
+      "planType": "突破",
+      "invalidIf": "09:35 涨幅 < 0 或 09:35 未站上当日开盘价（允许的最小分歧 -3）",
+      "scores": {
+        "rankPct": 6,
+        "mv": 2
+      },
+      "score": 8,
+      "alsoIn": [
+        "细胞免疫治疗"
+      ],
+      "block": "医疗服务",
+      "blockType": "行业",
+      "blockCode": "881175"
+    },
+    {
+      "code": "603127",
+      "name": "昭衍新药",
+      "pd1Chg": 9.996,
+      "pd1ChgNorm": 9.996,
+      "rankInBlock": 1,
+      "rank": 52,
+      "rankBase": 5580,
+      "rankPct": 0.00932,
+      "dde": 559026800,
+      "flow": 82545834,
+      "heat": 52,
+      "mv": 30946434000,
+      "close": 49.3,
+      "pd1LimitUp": true,
+      "contLimitUp": 1,
+      "planType": "突破",
+      "invalidIf": "09:35 涨幅 < 0 或 09:35 未站上当日开盘价（允许的最小分歧 -3）",
+      "scores": {
+        "rankPct": 6,
+        "mv": 2
+      },
+      "score": 8,
+      "alsoIn": [
+        "细胞免疫治疗",
+        "医疗服务"
+      ],
+      "block": "生物疫苗",
+      "blockType": "概念",
+      "blockCode": "885845"
+    }
+  ],
+  "dropped": [
+    {
+      "block": "饮料制造",
+      "code": "605388",
+      "name": "均瑶健康",
+      "pd1Chg": 9.97,
+      "rankInBlock": 3,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": true,
+        "dde": true,
+        "heat": true,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": false,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "600616",
+      "name": "金枫酒业",
+      "pd1Chg": 4.98,
+      "rankInBlock": 4,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "000523",
+      "name": "红棉股份",
+      "pd1Chg": 4.101,
+      "rankInBlock": 5,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": true,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "002946",
+      "name": "新乳业",
+      "pd1Chg": 4,
+      "rankInBlock": 6,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "600882",
+      "name": "妙可蓝多",
+      "pd1Chg": 3.207,
+      "rankInBlock": 7,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "600962",
+      "name": "国投中鲁",
+      "pd1Chg": 3.13,
+      "rankInBlock": 8,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "002568",
+      "name": "百润股份",
+      "pd1Chg": 3.067,
+      "rankInBlock": 9,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "000848",
+      "name": "承德露露",
+      "pd1Chg": 2.519,
+      "rankInBlock": 10,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "300898",
+      "name": "熊猫乳品",
+      "pd1Chg": 2.237,
+      "rankInBlock": 11,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "300997",
+      "name": "欢乐家",
+      "pd1Chg": 2.212,
+      "rankInBlock": 12,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "600429",
+      "name": "三元股份",
+      "pd1Chg": 2.105,
+      "rankInBlock": 13,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "605337",
+      "name": "李子园",
+      "pd1Chg": 2.088,
+      "rankInBlock": 14,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "002910",
+      "name": "庄园牧场",
+      "pd1Chg": 2.079,
+      "rankInBlock": 15,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "600132",
+      "name": "重庆啤酒",
+      "pd1Chg": 2.067,
+      "rankInBlock": 16,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "600419",
+      "name": "天润乳业",
+      "pd1Chg": 1.938,
+      "rankInBlock": 17,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "600597",
+      "name": "光明乳业",
+      "pd1Chg": 1.912,
+      "rankInBlock": 18,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "605499",
+      "name": "东鹏饮料",
+      "pd1Chg": 1.869,
+      "rankInBlock": 19,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": false,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "000729",
+      "name": "燕京啤酒",
+      "pd1Chg": 1.758,
+      "rankInBlock": 20,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "000869",
+      "name": "张裕A",
+      "pd1Chg": 1.73,
+      "rankInBlock": 21,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "600573",
+      "name": "惠泉啤酒",
+      "pd1Chg": 1.659,
+      "rankInBlock": 22,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "600300",
+      "name": "维维股份",
+      "pd1Chg": 1.639,
+      "rankInBlock": 23,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "002329",
+      "name": "皇氏集团",
+      "pd1Chg": 1.366,
+      "rankInBlock": 24,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "300106",
+      "name": "西部牧业",
+      "pd1Chg": 1.331,
+      "rankInBlock": 25,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "605300",
+      "name": "佳禾食品",
+      "pd1Chg": 1.267,
+      "rankInBlock": 26,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "600600",
+      "name": "青岛啤酒",
+      "pd1Chg": 1.01,
+      "rankInBlock": 27,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "002461",
+      "name": "珠江啤酒",
+      "pd1Chg": 0.963,
+      "rankInBlock": 28,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "300892",
+      "name": "品渥食品",
+      "pd1Chg": 0.579,
+      "rankInBlock": 29,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "002732",
+      "name": "燕塘乳业",
+      "pd1Chg": 0.493,
+      "rankInBlock": 30,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "002570",
+      "name": "贝因美",
+      "pd1Chg": 0.455,
+      "rankInBlock": 31,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "605179",
+      "name": "一鸣食品",
+      "pd1Chg": 0.383,
+      "rankInBlock": 32,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": true,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "603779",
+      "name": "威龙股份",
+      "pd1Chg": 0.373,
+      "rankInBlock": 33,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "600887",
+      "name": "伊利股份",
+      "pd1Chg": 0.22,
+      "rankInBlock": 34,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": false,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "603711",
+      "name": "香飘飘",
+      "pd1Chg": -0.086,
+      "rankInBlock": 35,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "000929",
+      "name": "兰州黄河",
+      "pd1Chg": -0.529,
+      "rankInBlock": 36,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "600189",
+      "name": "泉阳泉",
+      "pd1Chg": -0.666,
+      "rankInBlock": 37,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": true,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "603156",
+      "name": "养元饮品",
+      "pd1Chg": -0.728,
+      "rankInBlock": 38,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": false,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "300915",
+      "name": "海融科技",
+      "pd1Chg": -0.855,
+      "rankInBlock": 39,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "601579",
+      "name": "会稽山",
+      "pd1Chg": -0.956,
+      "rankInBlock": 40,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": true,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "600358",
+      "name": "国旅联合",
+      "pd1Chg": -1.215,
+      "rankInBlock": 41,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "饮料制造",
+      "code": "605198",
+      "name": "安德利",
+      "pd1Chg": -1.416,
+      "rankInBlock": 42,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "300725",
+      "name": "药石科技",
+      "pd1Chg": 5.974,
+      "rankInBlock": 4,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": true,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "301257",
+      "name": "普蕊斯",
+      "pd1Chg": 5.718,
+      "rankInBlock": 5,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "002821",
+      "name": "凯莱英",
+      "pd1Chg": 5.304,
+      "rankInBlock": 6,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": true,
+        "mvMax": false,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "301096",
+      "name": "百诚医药",
+      "pd1Chg": 4.693,
+      "rankInBlock": 7,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "300759",
+      "name": "康龙化成",
+      "pd1Chg": 4.63,
+      "rankInBlock": 8,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": true,
+        "mvMax": false,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "603259",
+      "name": "药明康德",
+      "pd1Chg": 4.158,
+      "rankInBlock": 9,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": true,
+        "mvMax": false,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "300363",
+      "name": "博腾股份",
+      "pd1Chg": 4.112,
+      "rankInBlock": 10,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "301201",
+      "name": "诚达药业",
+      "pd1Chg": 3.99,
+      "rankInBlock": 11,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "300676",
+      "name": "华大基因",
+      "pd1Chg": 3.85,
+      "rankInBlock": 12,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": true,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "300347",
+      "name": "泰格医药",
+      "pd1Chg": 3.418,
+      "rankInBlock": 13,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": true,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "600763",
+      "name": "通策医疗",
+      "pd1Chg": 3.242,
+      "rankInBlock": 14,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "603456",
+      "name": "九洲药业",
+      "pd1Chg": 3.014,
+      "rankInBlock": 15,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "603882",
+      "name": "金域医学",
+      "pd1Chg": 2.867,
+      "rankInBlock": 16,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "300149",
+      "name": "睿智医药",
+      "pd1Chg": 2.697,
+      "rankInBlock": 17,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "300683",
+      "name": "海特生物",
+      "pd1Chg": 2.447,
+      "rankInBlock": 18,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "000516",
+      "name": "国际医学",
+      "pd1Chg": 2.342,
+      "rankInBlock": 19,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "301060",
+      "name": "兰卫医学",
+      "pd1Chg": 2.037,
+      "rankInBlock": 20,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "301230",
+      "name": "泓博医药",
+      "pd1Chg": 1.934,
+      "rankInBlock": 21,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "300015",
+      "name": "爱尔眼科",
+      "pd1Chg": 1.656,
+      "rankInBlock": 22,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": true,
+        "mvMax": false,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "300244",
+      "name": "迪安诊断",
+      "pd1Chg": 1.634,
+      "rankInBlock": 23,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "300404",
+      "name": "博济医药",
+      "pd1Chg": 1.586,
+      "rankInBlock": 24,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": true,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "002044",
+      "name": "美年健康",
+      "pd1Chg": 1.566,
+      "rankInBlock": 25,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "301333",
+      "name": "诺思格",
+      "pd1Chg": 1.538,
+      "rankInBlock": 26,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "301509",
+      "name": "金凯生科",
+      "pd1Chg": 1.461,
+      "rankInBlock": 27,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "600721",
+      "name": "百花医药",
+      "pd1Chg": 1.236,
+      "rankInBlock": 28,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": true,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "301267",
+      "name": "华厦眼科",
+      "pd1Chg": 1.134,
+      "rankInBlock": 29,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "002173",
+      "name": "创新医疗",
+      "pd1Chg": 1.054,
+      "rankInBlock": 30,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "301293",
+      "name": "三博脑科",
+      "pd1Chg": 0.971,
+      "rankInBlock": 31,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "002219",
+      "name": "新里程",
+      "pd1Chg": 0.962,
+      "rankInBlock": 32,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "600257",
+      "name": "大湖股份",
+      "pd1Chg": 0.917,
+      "rankInBlock": 33,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "300143",
+      "name": "盈康生命",
+      "pd1Chg": 0.9,
+      "rankInBlock": 34,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "301239",
+      "name": "普瑞眼科",
+      "pd1Chg": 0.788,
+      "rankInBlock": 35,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "600327",
+      "name": "大东方",
+      "pd1Chg": 0.779,
+      "rankInBlock": 36,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "301103",
+      "name": "何氏眼科",
+      "pd1Chg": 0.059,
+      "rankInBlock": 37,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "002622",
+      "name": "皓宸医疗",
+      "pd1Chg": -0.394,
+      "rankInBlock": 38,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "002172",
+      "name": "澳洋健康",
+      "pd1Chg": -1.093,
+      "rankInBlock": 39,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": true,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "301520",
+      "name": "万邦医药",
+      "pd1Chg": -1.319,
+      "rankInBlock": 40,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": true,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "002524",
+      "name": "光正眼科",
+      "pd1Chg": -1.667,
+      "rankInBlock": 41,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "医疗服务",
+      "code": "301235",
+      "name": "华康洁净",
+      "pd1Chg": -3.189,
+      "rankInBlock": 42,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "300765",
+      "name": "石药创新",
+      "pd1Chg": 7.055,
+      "rankInBlock": 2,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": true,
+        "mvMax": false,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "300122",
+      "name": "智飞生物",
+      "pd1Chg": 6.881,
+      "rankInBlock": 3,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": true,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "300601",
+      "name": "康泰生物",
+      "pd1Chg": 6.177,
+      "rankInBlock": 4,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "300142",
+      "name": "沃森生物",
+      "pd1Chg": 5.486,
+      "rankInBlock": 5,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": true,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "300006",
+      "name": "莱美药业",
+      "pd1Chg": 4.906,
+      "rankInBlock": 6,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "301207",
+      "name": "华兰疫苗",
+      "pd1Chg": 4.251,
+      "rankInBlock": 7,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "300294",
+      "name": "博雅生物",
+      "pd1Chg": 4.184,
+      "rankInBlock": 8,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "300009",
+      "name": "安科生物",
+      "pd1Chg": 3.486,
+      "rankInBlock": 9,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "300347",
+      "name": "泰格医药",
+      "pd1Chg": 3.418,
+      "rankInBlock": 10,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": true,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "300171",
+      "name": "东富龙",
+      "pd1Chg": 3.333,
+      "rankInBlock": 11,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "600873",
+      "name": "梅花生物",
+      "pd1Chg": 3.315,
+      "rankInBlock": 12,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "603392",
+      "name": "万泰生物",
+      "pd1Chg": 3.248,
+      "rankInBlock": 13,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "300841",
+      "name": "康华生物",
+      "pd1Chg": 3.148,
+      "rankInBlock": 14,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "600812",
+      "name": "华北制药",
+      "pd1Chg": 2.893,
+      "rankInBlock": 15,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "002038",
+      "name": "双鹭药业",
+      "pd1Chg": 2.862,
+      "rankInBlock": 16,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "600196",
+      "name": "复星医药",
+      "pd1Chg": 2.693,
+      "rankInBlock": 17,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": true,
+        "mvMax": false,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "300289",
+      "name": "利德曼",
+      "pd1Chg": 2.538,
+      "rankInBlock": 18,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "002099",
+      "name": "海翔药业",
+      "pd1Chg": 2.5,
+      "rankInBlock": 19,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "002399",
+      "name": "海普瑞",
+      "pd1Chg": 2.497,
+      "rankInBlock": 20,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "002007",
+      "name": "华兰生物",
+      "pd1Chg": 2.458,
+      "rankInBlock": 21,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "601216",
+      "name": "君正集团",
+      "pd1Chg": 2.252,
+      "rankInBlock": 22,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "300485",
+      "name": "赛升药业",
+      "pd1Chg": 2.125,
+      "rankInBlock": 23,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "000513",
+      "name": "丽珠集团",
+      "pd1Chg": 2.079,
+      "rankInBlock": 24,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": true,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "300723",
+      "name": "一品红",
+      "pd1Chg": 2.055,
+      "rankInBlock": 25,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "000650",
+      "name": "仁和药业",
+      "pd1Chg": 1.946,
+      "rankInBlock": 26,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "300109",
+      "name": "新开源",
+      "pd1Chg": 1.899,
+      "rankInBlock": 27,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "600535",
+      "name": "天士力",
+      "pd1Chg": 1.892,
+      "rankInBlock": 28,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "000661",
+      "name": "长春高新",
+      "pd1Chg": 1.814,
+      "rankInBlock": 29,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "300318",
+      "name": "博晖创新",
+      "pd1Chg": 1.751,
+      "rankInBlock": 30,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "600211",
+      "name": "西藏药业",
+      "pd1Chg": 1.65,
+      "rankInBlock": 31,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "600332",
+      "name": "白云山",
+      "pd1Chg": 1.649,
+      "rankInBlock": 32,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "600252",
+      "name": "中恒集团",
+      "pd1Chg": 1.382,
+      "rankInBlock": 33,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "601607",
+      "name": "上海医药",
+      "pd1Chg": 1.375,
+      "rankInBlock": 34,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "000931",
+      "name": "中关村",
+      "pd1Chg": 1.327,
+      "rankInBlock": 35,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "600739",
+      "name": "辽宁成大",
+      "pd1Chg": 1.29,
+      "rankInBlock": 36,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "603858",
+      "name": "步长制药",
+      "pd1Chg": 1.245,
+      "rankInBlock": 37,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "000813",
+      "name": "德展健康",
+      "pd1Chg": 0.938,
+      "rankInBlock": 38,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "300238",
+      "name": "冠昊生物",
+      "pd1Chg": 0.674,
+      "rankInBlock": 39,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "600881",
+      "name": "亚泰集团",
+      "pd1Chg": 0.543,
+      "rankInBlock": 40,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "600851",
+      "name": "海欣股份",
+      "pd1Chg": 0.38,
+      "rankInBlock": 41,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "603716",
+      "name": "塞力医疗",
+      "pd1Chg": 0.241,
+      "rankInBlock": 42,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "300664",
+      "name": "鹏鹞环保",
+      "pd1Chg": 0.217,
+      "rankInBlock": 43,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "300487",
+      "name": "蓝晓科技",
+      "pd1Chg": 0.119,
+      "rankInBlock": 44,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "生物疫苗",
+      "code": "002889",
+      "name": "东方嘉盛",
+      "pd1Chg": -0.331,
+      "rankInBlock": 45,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "code": "301080",
+      "name": "百普赛斯",
+      "block": "生物制品",
+      "pd1Chg": 14.691,
+      "rankInBlock": 1,
+      "reason": "maxBlocks>3"
+    },
+    {
+      "code": "603538",
+      "name": "美诺华",
+      "block": "辅助生殖",
+      "pd1Chg": 10.004,
+      "rankInBlock": 2,
+      "reason": "maxBlocks>3"
+    }
+  ],
+  "warnings": [],
+  "meta": {
+    "blocksCandidates": 11,
+    "blocksProbed": 11,
+    "blocksPlanned": 3,
+    "picksTotal": 5,
+    "picksBeforeDedup": 14,
+    "planDateKnown": true,
+    "probeBlocks": null,
+    "maxBlocks": 3,
+    "maxPicksPerBlock": 3,
+    "source": "v9/plan.html"
+  },
+  "savedAt": "2026-10-09T00:56:06.015Z"
+}

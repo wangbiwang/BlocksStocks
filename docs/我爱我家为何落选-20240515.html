@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我爱我家（000560）为何在 20240515 的盘前计划里落选</title>
+<style>
+  :root{
+    --bg:#14161a; --panel:#1b1e24; --panel2:#21252c; --line:#2e333c;
+    --tx:#e3e6ea; --tx2:#a4abb6; --tx3:#767e8b;
+    --blue:#5b9bd5; --amber:#e6a23c; --red:#e05c5c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:40px 24px 80px;background:var(--bg);color:var(--tx);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.75}
+  .wrap{max-width:1120px;margin:0 auto}
+  h1{font-size:25px;font-weight:600;margin:0 0 8px}
+  .sub{color:var(--tx2);font-size:14px;margin:0 0 6px}
+  .meta{color:var(--tx3);font-size:13px;margin:0 0 30px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+  h2{font-size:19px;font-weight:600;margin:44px 0 8px;padding-left:13px;border-left:3px solid var(--blue)}
+  h3{font-size:15.5px;font-weight:600;margin:26px 0 8px}
+  p{margin:10px 0}
+  code{font-family:Consolas,Menlo,monospace;font-size:13px;background:var(--panel2);
+    border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:#c8d0da}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:var(--panel2);font-weight:600;color:var(--tx);white-space:nowrap}
+  td{color:var(--tx2)}
+  td b,td strong{color:var(--tx);font-weight:600}
+  tbody tr:nth-child(even){background:rgba(255,255,255,.014)}
+  .up{color:#f0736f;font-weight:600}      /* A股口径：涨红 */
+  .dn{color:#7fc76b;font-weight:600}      /* 跌绿 */
+  .keep{color:#8fd07a;font-weight:600}
+  .cut{color:#f0938f;font-weight:600}
+  .quote{background:var(--panel2);border-left:3px solid var(--amber);border-radius:6px;
+    padding:14px 20px;margin:18px 0;color:var(--tx);font-size:15px}
+  .quote.red{border-left-color:var(--red)}
+  .quote.ok{border-left-color:#5f9e5f}
+  .bullet{margin:8px 0;padding-left:18px;position:absolute?;position:relative;color:var(--tx2)}
+  .bullet:before{content:"·";position:absolute;left:4px;color:var(--tx3);font-weight:700}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:18px 0}
+  .kpi .lb{font-size:12.5px;color:var(--tx3);margin-bottom:6px}
+  .kpi .vl{font-size:19px;font-weight:600}
+  .kpi .note{font-size:12px;color:var(--tx3);margin-top:4px}
+  .step{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:12px 0}
+  .step .no{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;
+    background:var(--blue);color:#0d1117;border-radius:50%;font-size:12.5px;font-weight:700;margin-right:9px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>我爱我家（000560）为何在 20240515 的盘前计划里落选</h1>
+  <p class="sub">计划夜 2024-05-15 → 指向 2024-05-16 · 修复前的实时通路（<code>v9/plan.html</code>）</p>
+  <p class="meta">诊断于 2026-10-13 · 复现脚本 <code>scratch/_why_page.js</code>（无前视断言通过，计划对象来自页面自身 PlanCore）</p>
+
+  <div class="quote red">
+    <b>一句话结论：它没有"没通过门槛"，它是通过了三次、然后被"板块数上限"截断的。</b><br>
+    当夜 6 个候选板块的领头标的 <b>全是 rankInBlock = 1</b>、<b>全在同一排名档分</b>，
+    排序一路打平到第三个键 —— <b>归一昨日涨幅降序</b>。
+    我爱我家的昨日涨幅是 6 只里最低的（7.589%），于是排第 6，被 <code>maxBlocks=3</code> 切掉。
+  </div>
+
+  <h2>一、它在哪一步消失</h2>
+  <p>页面内存索引（<code>S.memberIndex</code>）显示，我爱我家<b>在三个板块里各自通过了全部硬门槛</b>：</p>
+  <table>
+    <thead><tr><th>板块</th><th>类型</th><th>板块内排名</th><th>昨日涨幅</th><th>DDE</th><th>热度</th><th>市值</th><th>门槛结果</th></tr></thead>
+    <tbody>
+      <tr><td>物业管理</td><td>概念</td><td>4</td><td class="up">+7.589%</td><td>+1.02亿</td><td>44</td><td>54亿</td><td class="keep">全部通过</td></tr>
+      <tr><td>房地产</td><td>行业</td><td>3</td><td class="up">+7.589%</td><td>+1.02亿</td><td>44</td><td>54亿</td><td class="keep">全部通过</td></tr>
+      <tr><td>租售同权</td><td>概念</td><td>1</td><td class="up">+7.589%</td><td>+1.02亿</td><td>44</td><td>54亿</td><td class="keep">全部通过</td></tr>
+    </tbody>
+  </table>
+
+  <div class="step"><span class="no">1</span><b>跨板块去重</b>：一只票只保留"板块内排名最优"的那一次 → 它被归到 <b>租售同权</b>（rankInBlock = 1）。</div>
+  <div class="step"><span class="no">2</span><b>板块层排序</b>：按"该板块内最好的一只标的"的字典序位置排，与板块自身涨幅无关。</div>
+  <div class="step"><span class="no">3</span><b>截断</b>：取前 <code>maxBlocks = 3</code> 个板块，其余板块的全部标的记 <code>maxBlocks&gt;3</code> 丢弃。</div>
+
+  <h2>二、胜负手：一路打平到第三个键</h2>
+  <p><code>comparePicks</code> 的键序（字典序，前一项相同才看下一项）：</p>
+  <p style="padding-left:14px;border-left:2px solid var(--line);color:var(--tx2)">
+    <code>rankInBlock ↑&nbsp;→&nbsp;rankPct 档分 ↓&nbsp;→&nbsp;pd1ChgNorm ↓&nbsp;→&nbsp;dde ↓&nbsp;→&nbsp;heat ↑&nbsp;→&nbsp;mv 档分 ↓</code>
+  </p>
+
+  <table>
+    <thead><tr>
+      <th>序</th><th>板块</th><th>领头标的</th><th>rankInBlock</th><th>rankPct 档分</th>
+      <th>全市场排名分位</th><th>归一昨日涨幅<br>(决胜键)</th><th>热度</th><th>市值</th><th>显示"得分"</th><th>结果</th>
+    </tr></thead>
+    <tbody>
+      <tr><td>1</td><td>物业管理</td><td>光大嘉宝</td><td>1</td><td>6</td><td>0.22%</td><td class="up">10.222</td><td>124</td><td>37亿</td><td>8</td><td class="keep">✓ 保留</td></tr>
+      <tr><td>2</td><td>房地产</td><td>光大嘉宝</td><td>1</td><td>6</td><td>0.22%</td><td class="up">10.222</td><td>124</td><td>37亿</td><td>8</td><td>(去重后清空)</td></tr>
+      <tr><td>3</td><td>生态农业</td><td>济高发展</td><td>1</td><td>6</td><td>0.39%</td><td class="up">10.032</td><td>216</td><td>27亿</td><td>8</td><td class="keep">✓ 保留</td></tr>
+      <tr><td>4</td><td>体育产业</td><td>聚杰微纤</td><td>1</td><td>6</td><td>0.02%</td><td class="up">10.015</td><td>138</td><td>21亿</td><td>8</td><td class="keep">✓ 保留</td></tr>
+      <tr style="background:rgba(240,115,111,.06)">
+        <td colspan="11" style="text-align:center;color:#f0938f;font-size:12.5px">— 截断线：maxBlocks = 3 —</td></tr>
+      <tr><td>5</td><td>建筑材料</td><td>三棵树</td><td>1</td><td>6</td><td>0.48%</td><td class="up">10.005</td><td>249</td><td>216亿</td><td>8</td><td class="cut">✗ 截断（差 0.010 pp）</td></tr>
+      <tr><td>6</td><td>租售同权</td><td><b>我爱我家</b></td><td>1</td><td>6</td><td>0.81%</td><td class="dn">7.589</td><td>44</td><td>54亿</td><td><b>10</b></td><td class="cut">✗ 截断</td></tr>
+    </tbody>
+  </table>
+
+  <p><b>四个关键观察：</b></p>
+  <div class="bullet">第一键 <code>rankInBlock</code>：6 个板块 <b>全部 = 1</b>，完全打平。</div>
+  <div class="bullet">第二键 <code>rankPct 档分</code>：6 只全部落在"≤1%"档 → <b>全部 = 6</b>，继续打平。</div>
+  <div class="bullet">第三键 <code>pd1ChgNorm</code>（归一昨日涨幅，降序）：<b>胜负手就是它</b>。我爱我家 7.589 是 6 只里最低。</div>
+  <div class="bullet">第 5 名三棵树与第 4 名聚杰微纤之间，<b>只差 0.010 个百分点</b>（10.005 vs 10.015）。这类排序的稳定性极低。</div>
+
+  <h2>三、"综合排名第一"的真相</h2>
+  <div class="quote">
+    <b>那个"得分"列根本不参与排序。</b>
+    计划对象里 <code>score = rankPct 档分 + mv 档分</code>，我爱我家 = 6 + 4 = <b>10</b>，确实是全表最高
+    （其余都是 8，因为它们的流通市值只有 21~37 亿，落在"&lt;50 亿"档得 2 分；我爱我家 54 亿落在"≤200 亿"档得 4 分）。<br>
+    但 <code>comparePicks</code> <b>从来不读 <code>score</code></b> —— 它用的是上面那条六键字典序。
+    所以"得分最高"和"排在最前"在这套代码里<b>没有任何关系</b>，它只是一个展示字段。
+  </div>
+
+  <h2>四、最讽刺的地方：决胜键与后续涨幅是反向的</h2>
+  <p>用腾讯真实日线回补当日之后的走势（入场按 05/16 开盘价）：</p>
+  <table>
+    <thead><tr><th>标的</th><th>当夜板块内排名</th><th>昨日涨幅</th><th>热度</th><th>05/16 开盘 → 5 日后收盘</th><th>持有期最大浮盈</th></tr></thead>
+    <tbody>
+      <tr><td><b>我爱我家</b>（第 6 名，被截断）</td><td>3 / 4 / 1</td><td class="dn">7.589%（最低）</td><td>44（最低）</td><td class="up">+56.67%</td><td class="up">+57.92%</td></tr>
+      <tr><td>天地源（第 2 名，被保留）</td><td>2</td><td class="up">10.112%</td><td>132</td><td class="up">+6.75%</td><td class="up">+17.36%</td></tr>
+      <tr><td>光大嘉宝（第 1 名，被保留）</td><td>1</td><td class="up">10.222%（最高）</td><td>124</td><td class="up">+2.45%</td><td class="up">+11.02%</td></tr>
+    </tbody>
+  </table>
+  <div class="quote">
+    排第一的赚 2.45%，排第二的赚 6.75%，<b>被截断的赚 56.67%</b>。
+    而决定"谁被保留"的第三键正是<b>昨日涨幅（越高越靠前）</b>，热度也被放在更靠后的位置 ——
+    这与本仓库自己的结论<b>方向相反</b>：<code>docs/V11构建与验证报告.html</code> 与
+    <code>v11/test/attribution.js</code> 反复显示「热度本身是负向的」。
+  </div>
+
+  <h2>五、为什么四案例闸门没有拦住它</h2>
+  <p>闸门（<code>v11/test/plan-cases.js</code>）跑的是<b>离线通路</b>（<code>v11/plan/build.js</code> + <code>block-members.json</code>），
+  不是你在用的实时通路。而那份成员面板是<b>陈旧的</b>：</p>
+
+  <table>
+    <thead><tr><th>对象</th><th>时间</th><th>事实</th></tr></thead>
+    <tbody>
+      <tr><td><code>v11/data/block-members.json</code></td><td>2026-09-16 生成</td><td>20240515 里只有 <b>1 个板块</b>（房地产）</td></tr>
+      <tr><td><code>v8/cache/20240515/stock/</code></td><td>其中 9 个目录 <b>2026-10-11</b> 才写入</td><td>实际有 <b>10 个板块</b>目录</td></tr>
+    </tbody>
+  </table>
+
+  <p>于是闸门看到的是一个<b>只有 1 个板块的世界</b>：没有板块间竞争，<code>maxBlocks=3</code> 永远切不到东西，
+  "通过"是<b>假通过</b>。真实通路当夜有 10 个候选板块。</p>
+
+  <h3>已完成的修复</h3>
+  <div class="bullet">重跑 <code>node v11/data/build-members.js</code>：日期数 <b>117 → 138</b>，20240515 由 1 个板块恢复为 <b>10 个</b>（与缓存一致）。
+    原文件备份在 <code>v11/data/block-members.json.bak-20261013</code>。</div>
+  <div class="bullet">重建后闸门仍 4/4 命中，但我爱我家的 <code>rankInBlock</code> 由 3 变为 <b>1</b>（去重后归属"租售同权"）
+    → 已更新 <code>v11/plan/cases.js</code> 的期望值，并保留各板块原始排名 <code>rankInBlockByBlock: {房地产:3, 物业管理:4, 租售同权:1}</code>。</div>
+  <div class="bullet">新增守卫断言 "<b>成员面板与 v8/cache 一致性</b>"：要求每个案例夜的面板板块数 == 缓存中含 <code>.json</code> 的板块目录数
+    （四案例精确成立：33 / 10 / 1 / 4）。这一条在重建<b>之前</b>会直接失败（1 ≠ 10），正是本次漏检的抓手。</div>
+  <div class="bullet">新增提示：当候选板块数 ≤ <code>maxBlocks</code> 时打印告警 —— 目前 <b>大众交通 20240710</b> 命中此情形（候选 2 ≤ 3），
+    该案例并未检验板块数截断。</div>
+  <div class="bullet">当前状态：<code>node v11/test/plan-cases.js</code> → <b>39 项通过，0 项失败</b>。</div>
+
+  <h3>仍然存在、未修的问题</h3>
+  <div class="quote red">
+    <b>离线通路复现不了实时通路。</b>即使成员面板已修正，20240515 在离线通路里仍只能产出 <b>2 个板块</b>
+    （实时是 10 个）—— 因为 <code>v11/data/stock-panel.json</code> 对这些成员的当日数据覆盖不全
+    （该夜"扫描个股 164，缺数据 236"）。所以<b>离线样本无法验证实时通路的行为</b>，
+    这也意味着任何针对该排序键的改动都没有可用的验证集。
+  </div>
+
+  <h2>六、两个候选修法，以及它们各自的代价</h2>
+
+  <h3>修法 A：放宽 <code>maxBlocks</code> 3 → 6</h3>
+  <p>实时通路实测：板块 3 → 6、标的 5 → 8，<b>我爱我家回归</b>。</p>
+  <table>
+    <thead><tr><th>离线全样本（57 个计划夜）</th><th>maxBlocks = 3</th><th>maxBlocks = 6</th></tr></thead>
+    <tbody>
+      <tr><td>笔数</td><td>128</td><td>139</td></tr>
+      <tr><td>总均值 / 胜率</td><td>+0.22% / 52.3%</td><td>+0.23% / 52.5%</td></tr>
+      <tr><td>ok 档 均值 / 胜率</td><td>+0.15% / 58.1%</td><td>+0.09% / 56.9%</td></tr>
+      <tr><td>ok − invalid 同日配对差</td><td>−3.736（t = −2.00，13 对）</td><td>−3.709（t = −2.44，16 对）</td></tr>
+    </tbody>
+  </table>
+  <p><b>代价：样本层面没有任何 edge 改善。</b>多收了 11 笔，均值几乎不动，ok 档胜率还略降。所以放宽 <code>maxBlocks</code>
+  满足的是"这一只该进"的直觉，而不是"这套判据更准"的证据。</p>
+
+  <h3>修法 B：改排序键序（例如把 <code>heat ↑</code> 提到 <code>pd1ChgNorm ↓</code> 之前）</h3>
+  <div class="quote">
+    <b>无法验证。</b>我把两种变体（heat 提前 / 昨日涨幅反序）在离线全样本上跑了一遍，
+    结果与基线<b>逐项完全相同</b>（128 笔、+0.22%、ok 58.1%、配对差 −3.736 t = −2）。
+    原因：该决胜键只有在"多个板块领头同时 rankInBlock = 1 且同档分"时才会被读取，
+    20240515 恰好是这种罕见情形，而离线通路的多数夜里候选板块根本不足以触发截断。
+    → 改这个键在现有样本上没有任何证据支持，属于典型的<b>单案例拟合</b>。
+  </div>
+
+  <h2>七、建议</h2>
+  <div class="bullet"><b>保留</b>重建后的成员面板（它只是把陈旧数据修正到与缓存一致），并保留新增的一致性守卫断言 —— 这是本次唯一确凿的基建修复。</div>
+  <div class="bullet"><b>不要把 <code>maxBlocks</code> 或键序当成"修好了"</b>。真正可做的事是把离线通路的数据覆盖补齐
+    （<code>v11/data/stock-panel.json</code> 对成员个股的当日覆盖），否则实时通路永远没有可回测的验证集。</div>
+  <div class="bullet">若确实想让这类票进池，更可辩护的做法是<b>把它降级为"观察位"输出</b>
+    （记录被 <code>maxBlocks</code> 截断的标的及其后续表现），而不是改参数 —— 这既不改判据，又能积累证据判断"截断键是否选错了"。</div>
+
+  <h2>八、回滚方式</h2>
+  <p><code>cp v11/data/block-members.json.bak-20261013 v11/data/block-members.json</code>
+  （此时需同时把 <code>v11/plan/cases.js</code> 我爱我家的 <code>rankInBlock</code> 改回 3，并把新增的一致性断言移除）。</p>
+
+</div>
+</body>
+</html>

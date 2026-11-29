@@ -43,8 +43,13 @@ console.log('=== 案例细节断言 ===');
 for (const { c, plan, pick, ver, vpick } of results) {
   if (!pick) continue;
   ok(`${c.name}: planDate = ${c.planDate}`, () => assert.strictEqual(plan.planDate, c.planDate));
-  ok(`${c.name}: 板块内排名 = ${c.rankInBlock}（与 dataset.json 的 s_rankPd1 一致）`, () => {
+  ok(`${c.name}: 板块内排名 = ${c.rankInBlock}（去重后归属板块内的排名）`, () => {
     assert.strictEqual(pick.rankInBlock, c.rankInBlock);
+    /* 各板块内的原始排名（去重前）也应与基准一致 */
+    if (c.rankInBlockByBlock) {
+      assert.ok(c.rankInBlockByBlock[pick.block] === pick.rankInBlock,
+        `归属板块 ${pick.block} 的原始排名 ${c.rankInBlockByBlock[pick.block]} ≠ 报告值 ${pick.rankInBlock}`);
+    }
   });
   ok(`${c.name}: 归一昨日涨幅 ${c.pd1Chg} 与基准一致`, () => {
     assert.ok(Math.abs(pick.pd1ChgNorm - c.pd1Chg) < 1e-6, `实际 ${pick.pd1ChgNorm}`);
@@ -101,6 +106,52 @@ ok('四案例之外的标的在全样本回放中占多数', () => {
   assert.ok(total - caseTrades > caseTrades, `非案例标的 ${total - caseTrades} 应多于案例标的 ${caseTrades}`);
   console.log(`        （全样本计划标的 ${total} 个，其中案例标的 ${caseTrades} 个）`);
 });
+
+/* ================================================================
+ * 成员面板新鲜度 —— 防止闸门因「离线成员面板陈旧」而静默通过
+ *
+ * 背景（2026-10-13 实测）：`block-members.json` 建于 2026-09-16，
+ * 而 `v8/cache/20240515/stock/` 下 9/10 个板块目录是 2026-10-11 才写入的。
+ * 结果该夜面板里只剩「房地产」1 个板块 → 板块间不存在竞争 → maxBlocks 截断逻辑
+ * 根本没被执行，闸门「通过」是假通过（真实通路当夜有 10 个候选板块）。
+ *
+ * 不变式：每个案例夜，`block-members.json` 的板块数 == 缓存里「含 .json 的 <行业|概念>-* 目录」数。
+ * 不成立即说明面板过期，应先执行 `node v11/data/build-members.js`。
+ * ================================================================ */
+console.log('=== 成员面板新鲜度（与 v8/cache 一致性） ===');
+{
+  const fsc = require('fs');
+  const pth = require('path');
+  const MEMBERS = require('../../v11/data/block-members.json');
+  const CACHE = pth.join(__dirname, '..', '..', 'v8', 'cache');
+  for (const c of CASES) {
+    const stockDir = pth.join(CACHE, c.sourceDate, 'stock');
+    let dirs = 0;
+    if (fsc.existsSync(stockDir)) {
+      for (const f of fsc.readdirSync(stockDir)) {
+        const fp = pth.join(stockDir, f);
+        if (!fsc.statSync(fp).isDirectory()) continue;
+        const dash = f.indexOf('-');
+        if (dash < 0) continue;
+        const t = f.slice(0, dash);
+        if (t !== '行业' && t !== '概念') continue;
+        if (fsc.readdirSync(fp).some((x) => x.endsWith('.json'))) dirs++;
+      }
+    }
+    const panel = Object.keys((MEMBERS.byDate || {})[c.sourceDate] || {}).length;
+    ok(`${c.name} ${c.sourceDate}: 成员面板板块数 ${panel} == 缓存目录数 ${dirs}`, () => {
+      assert.strictEqual(panel, dirs,
+        `成员面板过期或漏解析（面板 ${panel} / 缓存 ${dirs}）—— 请先跑 node v11/data/build-members.js`);
+      assert.ok(dirs > 0, '该案例夜没有任何成员目录，闸门无法检验板块层');
+    });
+  }
+  /* 提示（不作为失败）：候选板块数 ≤ maxBlocks 时，该案例并未检验「板块数截断」 */
+  for (const { c, plan } of results) {
+    if (plan && plan.meta && plan.meta.blocksCandidates <= PLAN_CFG.maxBlocks) {
+      console.log(`        ⚠ ${c.name} ${c.sourceDate} 候选板块 ${plan.meta.blocksCandidates} ≤ maxBlocks ${PLAN_CFG.maxBlocks}：该案例未检验板块数截断`);
+    }
+  }
+}
 
 console.log(`\n四案例命中 ${results.filter((r) => r.pick).length}/${CASES.length}`);
 console.log(`${pass} 项通过, ${failed.length} 项失败`);

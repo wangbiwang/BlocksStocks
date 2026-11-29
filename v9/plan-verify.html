@@ -19,7 +19,8 @@
         </style>
     </head>
     <body>
-        <div id="app">
+        <!-- 挂载点 id 必须与 v9/js/plan-verify.js 的 document.getElementById('app-verify') / mount('#app-verify') 一致 -->
+        <div id="app-verify">
             <div class="v3-container">
                 <div class="global-control-bar">
                     <div class="page-tabs">
@@ -45,7 +46,7 @@
 
                 <div style="padding: 8px 12px">
                     <div class="plan-tip">
-                        读取 data/plan/{所选日期}.json（前一晚生成的计划），叠加当日 09:35 实际表现做判断。
+                        读取<b>所选日期的前一交易日</b>那份计划（<code>data/plan/{前一交易日}.json</code>），叠加当日 09:35 实际表现做判断。
                         <b>计划里的每一只标的都会保留在结果中</b>（含未触发与无数据），不会因当日不符合而从列表消失。
                     </div>
 
@@ -72,7 +73,21 @@
 
                     <el-table v-if="S.result" :data="S.result.picks" size="small" border style="width: 100%; margin-top: 10px">
                         <el-table-column label="代码" prop="code" width="105"></el-table-column>
-                        <el-table-column label="名称" prop="name" width="100"></el-table-column>
+                        <!-- 名称列与 v9/index.html 同接法：hover 弹出 K 线弹窗（js/kline.js 的 KlinePopover） -->
+                        <el-table-column label="名称" width="100">
+                            <template #default="s">
+                                <a
+                                    :href="`https://stockpage.10jqka.com.cn/${s.row.code}/`"
+                                    target="_blank"
+                                    rel="noopener"
+                                    class="stock-link"
+                                    @click.stop
+                                    @mouseenter="showStockKline(s.row, $event)"
+                                    @mouseleave="hideStockKline"
+                                    >{{ s.row.name }}</a
+                                >
+                            </template>
+                        </el-table-column>
                         <el-table-column label="板块" prop="block" width="130"></el-table-column>
                         <el-table-column label="计划类型" prop="planType" width="85"></el-table-column>
                         <el-table-column label="档位" width="80">
@@ -82,7 +97,8 @@
                         </el-table-column>
                         <el-table-column label="判据" prop="why" min-width="170"></el-table-column>
                         <el-table-column label="09:35涨幅%" width="105">
-                            <template #default="s">{{ precentformater(s.row.td.chg0935) }}</template>
+                            <!-- precentformater 返回带 <span> 的 HTML，必须用 v-html（与 v9/index.html 既有写法一致） -->
+                            <template #default="s"><span v-html="precentformater(s.row.td.chg0935)"></span></template>
                         </el-table-column>
                         <el-table-column label="开盘跳空%" width="100">
                             <template #default="s">{{ s.row.td.openGapPct == null ? '-' : s.row.td.openGapPct }}</template>
@@ -95,13 +111,13 @@
                         </el-table-column>
                         <el-table-column label="入场价" prop="entry" width="80"></el-table-column>
                         <el-table-column label="当日收盘%" width="100">
-                            <template #default="s">{{ precentformater(s.row.ret1) }}</template>
+                            <template #default="s"><span v-html="precentformater(s.row.ret1)"></span></template>
                         </el-table-column>
                         <el-table-column label="3日%" width="90">
-                            <template #default="s">{{ precentformater(s.row.ret3) }}</template>
+                            <template #default="s"><span v-html="precentformater(s.row.ret3)"></span></template>
                         </el-table-column>
                         <el-table-column label="5日%" width="90">
-                            <template #default="s">{{ precentformater(s.row.ret5) }}</template>
+                            <template #default="s"><span v-html="precentformater(s.row.ret5)"></span></template>
                         </el-table-column>
                     </el-table>
 
@@ -121,11 +137,13 @@
         <script src="./lib/localForage.js"></script>
         <script src="./lib/day.js"></script>
         <script src="./lib/hexin-v.js"></script>
+        <script src="./lib/echarts@5.5.0.js"></script>
         <script src="./js/utils.js"></script>
         <script src="./js/strategy.js?v=V8.20260821-1"></script>
         <script src="./js/strategy-preselect.js?v=V8.20260821-4"></script>
         <script src="./js/proxy-client.js"></script>
-        <script src="./js/plan.js?v=V9.20261008-1"></script>
-        <script src="./js/plan-verify.js?v=V9.20261008-1"></script>
+        <script src="./js/kline.js?v=V9.20260921-1"></script>
+        <script src="./js/plan.js?v=V9.20261009-1"></script>
+        <script src="./js/plan-verify.js?v=V9.20261009-1"></script>
     </body>
 </html>

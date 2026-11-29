@@ -211,6 +211,81 @@ for (const c of cases) {
   }
 }
 
+/* ---------- 4b. 刚收盘场景：次一交易日尚不可知（planDate = null）----------
+   这是线上最主要的使用时点（收盘后当晚做计划）。交易日历里没有"明天"，
+   因此计划必须能在 planDate 未知的情况下产出与保存（文件按计划夜命名）。
+   该场景曾因"用 planDate 命名文件 + 无 planDate 直接报错"而在页面上无法执行。 */
+console.log('\n=== 刚收盘场景（planDate 未知）===');
+const closeScene = { ok: false, reasons: [] };
+{
+  const c = cases[0];
+  const cached = loadCachedRows(c.sourceDate, c.planDate, c.blockType, c.block);
+  const meta = blockMetaOf(c.block, c.sourceDate);
+  const evalDates = {
+    td: c.sourceDate, pd1: c.sourceDate,
+    pd2: prevOf(c.sourceDate), pd3: prevOf(prevOf(c.sourceDate)), pd4: null, nd1: null,
+  };
+  try {
+    const bucket = PlanCore.buildBlockBucket(cached.rows, c.sourceDate, evalDates, cfg, meta);
+    const plan = PlanCore.assemblePlan([bucket], c.sourceDate, null, cfg, {
+      warnings: ['planDate-unknown：计划夜刚收盘，次一交易日尚不可知；文件按计划夜命名'],
+    });
+    if (plan.planDate !== null) closeScene.reasons.push('planDate 应为 null，实际=' + plan.planDate);
+    if (plan.sourceDate !== c.sourceDate) closeScene.reasons.push('sourceDate 不符');
+    if (plan.meta.planDateKnown !== false) closeScene.reasons.push('meta.planDateKnown 应为 false');
+    if (plan.noLookahead !== true) closeScene.reasons.push('noLookahead 应为 true');
+    if (PlanCore.findLookahead(plan, plan.sourceDate).length) closeScene.reasons.push('以计划夜为界仍有前视违规');
+    /* 问财返回的 code 是不带 sh/sz 前缀的纯数字，需归一后再比（与上面主循环同一口径） */
+    const hit = plan.picks.some((p) => p.code === c.code || PlanCore.stripPrefix(p.code) === c.plainCode);
+    if (!hit) closeScene.reasons.push(c.name + ' 在 planDate 未知时未被命中');
+    closeScene.ok = closeScene.reasons.length === 0;
+    console.log(`  ${closeScene.ok ? '✓' : '✗'} planDate=null 可产出计划：标的 ${plan.picks.length}，` +
+      `noLookahead ${plan.noLookahead}，planDateKnown ${plan.meta.planDateKnown}，${c.name} 命中 ${hit}`);
+  } catch (e) {
+    closeScene.reasons.push('抛出异常: ' + e.message);
+    console.log('  ✗ planDate=null 时抛异常：' + e.message);
+  }
+  for (const r of closeScene.reasons) console.log('      - ' + r);
+}
+
+/* ---------- 4c. 日期归一与问句长度 ----------
+   线上实证故障：el-date-picker 的 v-model 是 Date 对象，被直接拼进问句后
+   单个日期占 47 字符（"Thu Oct 08 2026 00:00:00 GMT+0800 (中国标准时间)"），
+   问财直接拒绝：免费版question字段长度过长。 */
+console.log('\n=== 日期归一与问句长度 ===');
+const dateIssues = [];
+{
+  const date8 = PlanCore.toDate8(new Date(2026, 9, 8));   // 本地时间 2026-10-08，避免时区影响
+  if (date8 !== '20261008') dateIssues.push(`Date 对象未归一：${date8}`);
+  if (PlanCore.toDate8('20261008') !== '20261008') dateIssues.push('已是 YYYYMMDD 的字符串被改动');
+  if (PlanCore.toDate8('2026-10-08') !== '20261008') dateIssues.push('YYYY-MM-DD 字符串未归一');
+  if (PlanCore.toDate8(null) !== null) dateIssues.push('null 应返回 null');
+  if (PlanCore.toDate8('') !== null) dateIssues.push('空串应返回 null');
+  if (!/^\d{8}$/.test(PlanCore.toDate8(new Date()) || '')) dateIssues.push('new Date() 未归一');
+
+  require(path.join(ROOT, 'v9', 'js', 'strategy-preselect.js'));
+  if (!globalThis.Preselect) {
+    dateIssues.push('strategy-preselect.js 未导出 Preselect，无法校验问句');
+  } else {
+    const dt = { td: '20261008', pd1: '20261008', pd2: '20261007', pd3: '20261006', pd4: '20260930', nd1: '20261009' };
+    const groups = [
+      ['block-行业', PlanCore.blockQuestions('block-行业', dt)],
+      ['block-概念', PlanCore.blockQuestions('block-概念', dt)],
+      ['stock', PlanCore.stockPlanQuestions('行业', '电池', dt)],
+    ];
+    for (const [tag, qs] of groups) {
+      qs.forEach((q, i) => {
+        if (/GMT|中国标准时间|星期/.test(q)) dateIssues.push(`${tag}[${i}] 问句里含 Date 对象文本`);
+        if (q.indexOf(dt.pd1) < 0) dateIssues.push(`${tag}[${i}] 问句不含计划夜日期`);
+        if (q.length > 250) dateIssues.push(`${tag}[${i}] 问句过长 ${q.length} 字符（问财限制约 251）`);
+      });
+      const max = Math.max(...qs.map((q) => q.length));
+      console.log(`  ${tag.padEnd(10)} ${qs.length} 条问句，最长 ${max} 字符${max > 250 ? '  ✗ 超出限制' : '  ✓'}`);
+    }
+  }
+  for (const r of dateIssues) console.log('      - ' + r);
+}
+
 /* ---------- 5. 与 Node 侧交叉核对 ---------- */
 console.log('\n=== 与 Node 侧（v11/plan）交叉核对 ===');
 const B = require(path.join(ROOT, 'v11', 'plan', 'build.js'));
@@ -233,10 +308,12 @@ if (pass !== ran) failed.push(`线上链路未全部命中：${pass}/${ran}`);
 if (ran !== cases.length) failed.push(`有案例因缓存缺失未运行：${ran}/${cases.length}`);
 if (crossOk !== cases.length) failed.push(`线上与 Node 侧判据不一致：${crossOk}/${cases.length}`);
 if (rows.some((r) => r.lookahead)) failed.push('线上链路产生的前视违规不为 0');
+if (!closeScene.ok) failed.push(`刚收盘场景（planDate=null）不通过：${closeScene.reasons.join(' / ')}`);
+if (dateIssues.length) failed.push(`日期归一/问句长度不通过：${dateIssues.join(' / ')}`);
 
 if (failed.length) {
   console.error('\n✗ 失败：');
   for (const f of failed) console.error('  - ' + f);
   process.exit(1);
 }
-console.log('\n✓ 线上链路与 Node 侧判据一致，四案例 4/4 命中，无前视违规');
+console.log('\n✓ 线上链路与 Node 侧判据一致，四案例 4/4 命中，无前视违规，planDate 未知场景可产出计划');

@@ -1,0 +1,1964 @@
+{
+  "schema": 2,
+  "planDate": "20261014",
+  "sourceDate": "20261013",
+  "generatedAt": "2026-10-13T14:01:35.249Z",
+  "noLookahead": true,
+  "blocks": [
+    {
+      "code": "886018",
+      "name": "高压氧舱",
+      "type": "概念",
+      "chg": 1.758,
+      "zt": 2,
+      "dde": 425740920,
+      "flow": -249453380,
+      "rank": 12,
+      "rankBase": null,
+      "rankPct": null,
+      "viaSuperHot": false,
+      "pickCodes": [
+        "002172"
+      ]
+    },
+    {
+      "code": "885633",
+      "name": "染料",
+      "type": "概念",
+      "chg": 3.554,
+      "zt": 5,
+      "dde": 441422400,
+      "flow": -40565200,
+      "rank": 1,
+      "rankBase": null,
+      "rankPct": null,
+      "viaSuperHot": false,
+      "pickCodes": [
+        "300107",
+        "603188",
+        "603980"
+      ]
+    },
+    {
+      "code": "885825",
+      "name": "冰雪产业",
+      "type": "概念",
+      "chg": 2.679,
+      "zt": 9,
+      "dde": 866536900,
+      "flow": -170708640,
+      "rank": 3,
+      "rankBase": null,
+      "rankPct": null,
+      "viaSuperHot": false,
+      "pickCodes": [
+        "002639",
+        "603099",
+        "600593"
+      ]
+    }
+  ],
+  "picks": [
+    {
+      "code": "002172",
+      "name": "澳洋健康",
+      "pd1Chg": 10.037,
+      "pd1ChgNorm": 10.037,
+      "rankInBlock": 1,
+      "rank": 30,
+      "rankBase": 5566,
+      "rankPct": 0.00539,
+      "dde": 165362566,
+      "flow": 18049966,
+      "heat": 58,
+      "mv": 4529633100,
+      "close": 5.92,
+      "pd1LimitUp": true,
+      "contLimitUp": 1,
+      "planType": "突破",
+      "invalidIf": "09:35 涨幅 < 0 或 09:35 未站上当日开盘价（允许的最小分歧 -3）",
+      "scores": {
+        "rankPct": 6,
+        "mv": 2
+      },
+      "score": 8,
+      "alsoIn": [],
+      "block": "高压氧舱",
+      "blockType": "概念",
+      "blockCode": "886018"
+    },
+    {
+      "code": "300107",
+      "name": "建新股份",
+      "pd1Chg": 20.028,
+      "pd1ChgNorm": 10.014,
+      "rankInBlock": 1,
+      "rank": 2,
+      "rankBase": 5566,
+      "rankPct": 0.00036,
+      "dde": 198918117,
+      "flow": 28042041,
+      "heat": 145,
+      "mv": 3001057200,
+      "close": 8.63,
+      "pd1LimitUp": true,
+      "contLimitUp": 1,
+      "planType": "突破",
+      "invalidIf": "09:35 涨幅 < 0 或 09:35 未站上当日开盘价（允许的最小分歧 -3）",
+      "scores": {
+        "rankPct": 6,
+        "mv": 2
+      },
+      "score": 8,
+      "alsoIn": [],
+      "block": "染料",
+      "blockType": "概念",
+      "blockCode": "885633"
+    },
+    {
+      "code": "603188",
+      "name": "亚邦股份",
+      "pd1Chg": 10.081,
+      "pd1ChgNorm": 10.081,
+      "rankInBlock": 2,
+      "rank": 20,
+      "rankBase": 5566,
+      "rankPct": 0.00359,
+      "dde": 57491710,
+      "flow": -28513267,
+      "heat": 152,
+      "mv": 3113128200,
+      "close": 5.46,
+      "pd1LimitUp": true,
+      "contLimitUp": 1,
+      "planType": "突破",
+      "invalidIf": "09:35 涨幅 < 0 或 09:35 未站上当日开盘价（允许的最小分歧 -3）",
+      "scores": {
+        "rankPct": 6,
+        "mv": 2
+      },
+      "score": 8,
+      "alsoIn": [],
+      "block": "染料",
+      "blockType": "概念",
+      "blockCode": "885633"
+    },
+    {
+      "code": "603980",
+      "name": "吉华集团",
+      "pd1Chg": 10,
+      "pd1ChgNorm": 10,
+      "rankInBlock": 4,
+      "rank": 52,
+      "rankBase": 5566,
+      "rankPct": 0.00934,
+      "dde": 75205794,
+      "flow": -18410527,
+      "heat": 86,
+      "mv": 7221812000,
+      "close": 10.67,
+      "pd1LimitUp": true,
+      "contLimitUp": 1,
+      "planType": "突破",
+      "invalidIf": "09:35 涨幅 < 0 或 09:35 未站上当日开盘价（允许的最小分歧 -3）",
+      "scores": {
+        "rankPct": 6,
+        "mv": 4
+      },
+      "score": 10,
+      "alsoIn": [],
+      "block": "染料",
+      "blockType": "概念",
+      "blockCode": "885633"
+    },
+    {
+      "code": "002639",
+      "name": "雪人集团",
+      "pd1Chg": 10.03,
+      "pd1ChgNorm": 10.03,
+      "rankInBlock": 2,
+      "rank": 32,
+      "rankBase": 5566,
+      "rankPct": 0.00575,
+      "dde": 368608788,
+      "flow": 142719522,
+      "heat": 47,
+      "mv": 9630932800,
+      "close": 14.59,
+      "pd1LimitUp": true,
+      "contLimitUp": 1,
+      "planType": "突破",
+      "invalidIf": "09:35 涨幅 < 0 或 09:35 未站上当日开盘价（允许的最小分歧 -3）",
+      "scores": {
+        "rankPct": 6,
+        "mv": 4
+      },
+      "score": 10,
+      "alsoIn": [],
+      "block": "冰雪产业",
+      "blockType": "概念",
+      "blockCode": "885825"
+    },
+    {
+      "code": "603099",
+      "name": "长白山",
+      "pd1Chg": 10.005,
+      "pd1ChgNorm": 10.005,
+      "rankInBlock": 4,
+      "rank": 50,
+      "rankBase": 5566,
+      "rankPct": 0.00898,
+      "dde": 164376611,
+      "flow": -32418012,
+      "heat": 161,
+      "mv": 12487516200,
+      "close": 45.85,
+      "pd1LimitUp": true,
+      "contLimitUp": 1,
+      "planType": "突破",
+      "invalidIf": "09:35 涨幅 < 0 或 09:35 未站上当日开盘价（允许的最小分歧 -3）",
+      "scores": {
+        "rankPct": 6,
+        "mv": 4
+      },
+      "score": 10,
+      "alsoIn": [],
+      "block": "冰雪产业",
+      "blockType": "概念",
+      "blockCode": "885825"
+    },
+    {
+      "code": "600593",
+      "name": "大连圣亚",
+      "pd1Chg": 10,
+      "pd1ChgNorm": 10,
+      "rankInBlock": 5,
+      "rank": 53,
+      "rankBase": 5566,
+      "rankPct": 0.00952,
+      "dde": 82743413,
+      "flow": 83655142,
+      "heat": 73,
+      "mv": 6418104000,
+      "close": 49.83,
+      "pd1LimitUp": true,
+      "contLimitUp": 1,
+      "planType": "突破",
+      "invalidIf": "09:35 涨幅 < 0 或 09:35 未站上当日开盘价（允许的最小分歧 -3）",
+      "scores": {
+        "rankPct": 6,
+        "mv": 4
+      },
+      "score": 10,
+      "alsoIn": [],
+      "block": "冰雪产业",
+      "blockType": "概念",
+      "blockCode": "885825"
+    }
+  ],
+  "dropped": [
+    {
+      "block": "高压氧舱",
+      "code": "002430",
+      "name": "杭氧股份",
+      "pd1Chg": 9.992,
+      "rankInBlock": 2,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": true,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "高压氧舱",
+      "code": "600257",
+      "name": "大湖股份",
+      "pd1Chg": 2.622,
+      "rankInBlock": 3,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "高压氧舱",
+      "code": "605001",
+      "name": "威奥股份",
+      "pd1Chg": 1.557,
+      "rankInBlock": 4,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "高压氧舱",
+      "code": "000919",
+      "name": "金陵药业",
+      "pd1Chg": 0.766,
+      "rankInBlock": 5,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "高压氧舱",
+      "code": "300143",
+      "name": "盈康生命",
+      "pd1Chg": -0.51,
+      "rankInBlock": 6,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "高压氧舱",
+      "code": "002173",
+      "name": "创新医疗",
+      "pd1Chg": -1.124,
+      "rankInBlock": 7,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "高压氧舱",
+      "code": "000516",
+      "name": "国际医学",
+      "pd1Chg": -1.129,
+      "rankInBlock": 8,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "高压氧舱",
+      "code": "601567",
+      "name": "三星电气",
+      "pd1Chg": -1.283,
+      "rankInBlock": 9,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "code": "002748",
+      "name": "世龙实业",
+      "block": "染料",
+      "pd1Chg": 9.992,
+      "rankInBlock": 5,
+      "reason": "maxPicksPerBlock>3"
+    },
+    {
+      "block": "染料",
+      "code": "603968",
+      "name": "醋化股份",
+      "pd1Chg": 10.038,
+      "rankInBlock": 3,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": true,
+        "dde": true,
+        "heat": true,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": false,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "605189",
+      "name": "富春染织",
+      "pd1Chg": 8.138,
+      "rankInBlock": 6,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": true,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "300522",
+      "name": "世名科技",
+      "pd1Chg": 6.895,
+      "rankInBlock": 7,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": true,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "300067",
+      "name": "安诺其",
+      "pd1Chg": 6.551,
+      "rankInBlock": 8,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "300798",
+      "name": "锦鸡股份",
+      "pd1Chg": 6.506,
+      "rankInBlock": 9,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "603790",
+      "name": "雅运股份",
+      "pd1Chg": 5.806,
+      "rankInBlock": 10,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "002513",
+      "name": "蓝丰生化",
+      "pd1Chg": 4.673,
+      "rankInBlock": 11,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "300758",
+      "name": "七彩化学",
+      "pd1Chg": 4.549,
+      "rankInBlock": 12,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "603172",
+      "name": "万丰股份",
+      "pd1Chg": 4.255,
+      "rankInBlock": 13,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "605566",
+      "name": "福莱蒽特",
+      "pd1Chg": 2.038,
+      "rankInBlock": 14,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "002440",
+      "name": "闰土股份",
+      "pd1Chg": 1.928,
+      "rankInBlock": 15,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "300535",
+      "name": "达威股份",
+      "pd1Chg": 1.829,
+      "rankInBlock": 16,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "300727",
+      "name": "润禾材料",
+      "pd1Chg": 1.686,
+      "rankInBlock": 17,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "001335",
+      "name": "信凯科技",
+      "pd1Chg": 1.564,
+      "rankInBlock": 18,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "301190",
+      "name": "善水科技",
+      "pd1Chg": 1.548,
+      "rankInBlock": 19,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": true,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "300586",
+      "name": "美联新材",
+      "pd1Chg": 1.483,
+      "rankInBlock": 20,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "301209",
+      "name": "联合化学",
+      "pd1Chg": 1.292,
+      "rankInBlock": 21,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "002556",
+      "name": "辉隆股份",
+      "pd1Chg": 0.977,
+      "rankInBlock": 22,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "603004",
+      "name": "鼎龙科技",
+      "pd1Chg": 0.76,
+      "rankInBlock": 23,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "001217",
+      "name": "华尔泰",
+      "pd1Chg": 0.542,
+      "rankInBlock": 24,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "605589",
+      "name": "圣泉集团",
+      "pd1Chg": 0.448,
+      "rankInBlock": 25,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "301019",
+      "name": "宁波色母",
+      "pd1Chg": 0.375,
+      "rankInBlock": 26,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "300721",
+      "name": "怡达股份",
+      "pd1Chg": 0.159,
+      "rankInBlock": 27,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "002099",
+      "name": "海翔药业",
+      "pd1Chg": -0.163,
+      "rankInBlock": 28,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "300848",
+      "name": "美瑞新材",
+      "pd1Chg": -0.184,
+      "rankInBlock": 29,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "600352",
+      "name": "浙江龙盛",
+      "pd1Chg": -0.254,
+      "rankInBlock": 30,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "600987",
+      "name": "航民股份",
+      "pd1Chg": -0.313,
+      "rankInBlock": 31,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "002256",
+      "name": "兆新股份",
+      "pd1Chg": -0.621,
+      "rankInBlock": 32,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "603181",
+      "name": "皇马科技",
+      "pd1Chg": -1.412,
+      "rankInBlock": 33,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "300905",
+      "name": "宝丽迪",
+      "pd1Chg": -1.413,
+      "rankInBlock": 34,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "染料",
+      "code": "603599",
+      "name": "广信股份",
+      "pd1Chg": -1.732,
+      "rankInBlock": 35,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "301010",
+      "name": "晶雪节能",
+      "pd1Chg": 20,
+      "rankInBlock": 1,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": true,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "000558",
+      "name": "天府文旅",
+      "pd1Chg": 10.029,
+      "rankInBlock": 3,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": true,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "000530",
+      "name": "冰山冷热",
+      "pd1Chg": 9.981,
+      "rankInBlock": 6,
+      "reason": "rankInBlock>5"
+    },
+    {
+      "block": "冰雪产业",
+      "code": "002878",
+      "name": "元隆雅图",
+      "pd1Chg": 9.977,
+      "rankInBlock": 7,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": true,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "600853",
+      "name": "龙建股份",
+      "pd1Chg": 9.94,
+      "rankInBlock": 8,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": true,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "601188",
+      "name": "龙江交通",
+      "pd1Chg": 9.932,
+      "rankInBlock": 9,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": true,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "600697",
+      "name": "欧亚集团",
+      "pd1Chg": 5.65,
+      "rankInBlock": 10,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "002780",
+      "name": "三夫户外",
+      "pd1Chg": 5.198,
+      "rankInBlock": 11,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "001368",
+      "name": "通达创智",
+      "pd1Chg": 5.081,
+      "rankInBlock": 12,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "300949",
+      "name": "奥雅股份",
+      "pd1Chg": 4.766,
+      "rankInBlock": 13,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "000811",
+      "name": "冰轮环境",
+      "pd1Chg": 4.344,
+      "rankInBlock": 14,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": true,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "002523",
+      "name": "天桥起重",
+      "pd1Chg": 3.846,
+      "rankInBlock": 15,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "300859",
+      "name": "西域旅游",
+      "pd1Chg": 3.622,
+      "rankInBlock": 16,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "002707",
+      "name": "众信旅游",
+      "pd1Chg": 3.421,
+      "rankInBlock": 17,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "000796",
+      "name": "凯撒旅业",
+      "pd1Chg": 3.207,
+      "rankInBlock": 18,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "600628",
+      "name": "新世界",
+      "pd1Chg": 3.155,
+      "rankInBlock": 19,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "300005",
+      "name": "探路者",
+      "pd1Chg": 2.75,
+      "rankInBlock": 20,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "002159",
+      "name": "三特索道",
+      "pd1Chg": 1.968,
+      "rankInBlock": 21,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "605299",
+      "name": "舒华体育",
+      "pd1Chg": 1.882,
+      "rankInBlock": 22,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "000524",
+      "name": "岭南控股",
+      "pd1Chg": 1.833,
+      "rankInBlock": 23,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "301058",
+      "name": "中粮科工",
+      "pd1Chg": 1.73,
+      "rankInBlock": 24,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "300133",
+      "name": "华策影视",
+      "pd1Chg": 1.652,
+      "rankInBlock": 25,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": true,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "600336",
+      "name": "澳柯玛",
+      "pd1Chg": 1.631,
+      "rankInBlock": 26,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "600749",
+      "name": "西藏旅游",
+      "pd1Chg": 1.548,
+      "rankInBlock": 27,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "002659",
+      "name": "凯文教育",
+      "pd1Chg": 1.483,
+      "rankInBlock": 28,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "600576",
+      "name": "祥源文旅",
+      "pd1Chg": 1.362,
+      "rankInBlock": 29,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "301533",
+      "name": "威马农机",
+      "pd1Chg": 1.33,
+      "rankInBlock": 30,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "000888",
+      "name": "峨眉山A",
+      "pd1Chg": 1.329,
+      "rankInBlock": 31,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "600177",
+      "name": "雅戈尔",
+      "pd1Chg": 1.3,
+      "rankInBlock": 32,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "600684",
+      "name": "珠江股份",
+      "pd1Chg": 1.136,
+      "rankInBlock": 33,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "002889",
+      "name": "东方嘉盛",
+      "pd1Chg": 1.093,
+      "rankInBlock": 34,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "002887",
+      "name": "绿茵生态",
+      "pd1Chg": 0.943,
+      "rankInBlock": 35,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "600158",
+      "name": "中体产业",
+      "pd1Chg": 0.851,
+      "rankInBlock": 36,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "002033",
+      "name": "丽江股份",
+      "pd1Chg": 0.605,
+      "rankInBlock": 37,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "301287",
+      "name": "康力源",
+      "pd1Chg": 0.602,
+      "rankInBlock": 38,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "600138",
+      "name": "中青旅",
+      "pd1Chg": 0.576,
+      "rankInBlock": 39,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "000501",
+      "name": "武商集团",
+      "pd1Chg": 0.559,
+      "rankInBlock": 40,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "001325",
+      "name": "元创股份",
+      "pd1Chg": 0.311,
+      "rankInBlock": 41,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "600655",
+      "name": "豫园股份",
+      "pd1Chg": 0.218,
+      "rankInBlock": 42,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "603558",
+      "name": "健盛集团",
+      "pd1Chg": 0.156,
+      "rankInBlock": 43,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "600859",
+      "name": "王府井",
+      "pd1Chg": 0.102,
+      "rankInBlock": 44,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "002899",
+      "name": "英派斯",
+      "pd1Chg": 0.098,
+      "rankInBlock": 45,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "600325",
+      "name": "华发股份",
+      "pd1Chg": 0,
+      "rankInBlock": 46,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "002051",
+      "name": "中工国际",
+      "pd1Chg": -0.116,
+      "rankInBlock": 47,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "600736",
+      "name": "苏州高新",
+      "pd1Chg": -0.158,
+      "rankInBlock": 48,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "600376",
+      "name": "首开股份",
+      "pd1Chg": -0.324,
+      "rankInBlock": 49,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "301187",
+      "name": "欧圣电气",
+      "pd1Chg": -0.538,
+      "rankInBlock": 50,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "002011",
+      "name": "盾安环境",
+      "pd1Chg": -0.676,
+      "rankInBlock": 51,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": true,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "002271",
+      "name": "东方雨虹",
+      "pd1Chg": -0.831,
+      "rankInBlock": 52,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "000002",
+      "name": "万科A",
+      "pd1Chg": -1.061,
+      "rankInBlock": 53,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": true,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "000069",
+      "name": "华侨城A",
+      "pd1Chg": -1.081,
+      "rankInBlock": 54,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "002701",
+      "name": "奥瑞金",
+      "pd1Chg": -1.144,
+      "rankInBlock": 55,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "000913",
+      "name": "钱江摩托",
+      "pd1Chg": -1.258,
+      "rankInBlock": 56,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": false,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "block": "冰雪产业",
+      "code": "000420",
+      "name": "吉林化纤",
+      "pd1Chg": -1.837,
+      "rankInBlock": 57,
+      "reason": "checks",
+      "checks": {
+        "pd1Chg": false,
+        "dde": false,
+        "heat": true,
+        "mvMax": true,
+        "mvMin": true,
+        "fresh": true,
+        "__forbiddenOk": true
+      },
+      "warnings": []
+    },
+    {
+      "code": "603466",
+      "name": "风语筑",
+      "block": "网红经济",
+      "pd1Chg": 9.968,
+      "rankInBlock": 3,
+      "reason": "maxBlocks>3"
+    },
+    {
+      "code": "002640",
+      "name": "跨境通",
+      "block": "拼多多概念",
+      "pd1Chg": 9.887,
+      "rankInBlock": 4,
+      "reason": "maxBlocks>3"
+    }
+  ],
+  "warnings": [
+    "planDate 由本地补全（交易日历尚未含 20261014），计划夜为 20261013"
+  ],
+  "meta": {
+    "blocksCandidates": 11,
+    "blocksProbed": 11,
+    "blocksPlanned": 3,
+    "picksTotal": 7,
+    "picksBeforeDedup": 11,
+    "planDateKnown": true,
+    "probeBlocks": null,
+    "maxBlocks": 3,
+    "maxPicksPerBlock": 3,
+    "source": "v9/plan.html"
+  }
+}

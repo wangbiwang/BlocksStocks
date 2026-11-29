@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>最近 7 个交易日 · 策略复盘（2026-10-09 → 2026-10-19）</title>
+<style>
+  :root{
+    --bg:#14161a; --panel:#1b1e24; --panel2:#21252c; --line:#2e333c;
+    --tx:#e3e6ea; --tx2:#a4abb6; --tx3:#767e8b;
+    --blue:#5b9bd5; --amber:#e6a23c; --red:#e05c5c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:40px 24px 80px;background:var(--bg);color:var(--tx);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.75}
+  .wrap{max-width:1140px;margin:0 auto}
+  h1{font-size:25px;font-weight:600;margin:0 0 8px}
+  .sub{color:var(--tx2);font-size:14px;margin:0 0 6px}
+  .meta{color:var(--tx3);font-size:13px;margin:0 0 30px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+  h2{font-size:19px;font-weight:600;margin:44px 0 8px;padding-left:13px;border-left:3px solid var(--blue)}
+  h3{font-size:15.5px;font-weight:600;margin:26px 0 8px}
+  p{margin:10px 0}
+  code{font-family:Consolas,Menlo,monospace;font-size:13px;background:var(--panel2);
+    border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:#c8d0da}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:var(--panel2);font-weight:600;color:var(--tx);white-space:nowrap}
+  td{color:var(--tx2)}
+  td b,td strong{color:var(--tx);font-weight:600}
+  tbody tr:nth-child(even){background:rgba(255,255,255,.014)}
+  .up{color:#f0736f;font-weight:600}   /* A股口径：涨红跌绿 */
+  .dn{color:#7fc76b;font-weight:600}
+  .quote{background:var(--panel2);border-left:3px solid var(--amber);border-radius:6px;
+    padding:14px 20px;margin:18px 0;color:var(--tx);font-size:15px}
+  .quote.red{border-left-color:var(--red)}
+  .quote.ok{border-left-color:#5f9e5f}
+  .bullet{margin:8px 0;padding-left:18px;position:relative;color:var(--tx2)}
+  .bullet:before{content:"·";position:absolute;left:4px;color:var(--tx3);font-weight:700}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:18px 0}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+  .kpi .lb{font-size:12.5px;color:var(--tx3);margin-bottom:6px}
+  .kpi .vl{font-size:19px;font-weight:600}
+  .kpi .note{font-size:12px;color:var(--tx3);margin-top:4px}
+  /* 迷你条形图 */
+  .bars{margin:18px 0}
+  .bar{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px}
+  .bar .nm{width:140px;color:var(--tx2);flex:none}
+  .bar .track{flex:1;height:16px;background:var(--panel2);border-radius:3px;position:relative}
+  .bar .fill{position:absolute;top:0;height:16px;border-radius:3px}
+  .bar .vat{width:64px;text-align:right;flex:none;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>最近 7 个交易日 · 策略复盘</h1>
+  <p class="sub">区间 2026-10-09 → 2026-10-19 · 计划夜 20260928 / 20260930 / 20261008 / 20261009 / 20261013</p>
+  <p class="meta">复盘于 2026-10-19 21:00 · 收益口径：<b>计划日开盘价买入</b>（09:35 快照缺失，用开盘价代理）→ 2026-10-19 收盘</p>
+
+  <div class="quote red">
+    <b>一句话：这 7 天策略没坏，是被小盘急跌打穿了；但"均值好看"是假的。</b>
+    23 个标的平均 −8.56%，中位数却是 <b>−15.57%</b> —— 全部由一只 +69% 的票把均值撑起来。
+    剔掉它，均值 −12.09%。同期创业板指 −9.76%、中证1000 −6.39%、上证 −2.17%。
+  </div>
+
+  <h2>一、先讲覆盖：这 7 天里有一半是"看不见"的</h2>
+  <p>最近的 7 个交易日是 <code>10/09 10/12 10/13 10/14 10/15 10/16 10/19</code>。但数据只到 <b>20261013</b>：</p>
+
+  <table>
+    <thead><tr><th>交易日</th><th>是否有数据</th><th>能否产出计划</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>2026-10-09</td><td>✅ 有（成员 6 个板块）</td><td>✅</td><td>计划夜 20261008 指向此日</td></tr>
+      <tr><td>2026-10-12</td><td>✅ 有（成员 11 个板块）</td><td class="dn">❌ 候选 0 个</td><td class="dn">板块面板该日 <b>dde 字段覆盖为 0</b> → 候选判定必需 dde → 静默无信号</td></tr>
+      <tr><td>2026-10-13</td><td>✅ 有（成员 11 个板块）</td><td>✅ 7 只</td><td>本轮唯一有完整计划的一夜</td></tr>
+      <tr><td>2026-10-14 ~ 10-19</td><td class="dn">❌ <b>完全没有</b></td><td class="dn">❌</td><td class="dn">cache 无目录、面板无日期、:3001 服务未运行</td></tr>
+    </tbody>
+  </table>
+
+  <div class="quote">
+    <b>两个静默故障值得单独记住：</b><br>
+    ① <b>按日期出现列空洞。</b><code>20261012</code> 的板块面板只有均线/MACD，没有 <code>资金流向</code>/<code>dde大单净额</code>，
+    而候选判定的两个分支（<code>isYesterday</code> 的 <code>fund1</code>、<code>isSuperHotBase</code> 的 <code>pd1Net</code>）
+    <b>都依赖 dde</b>。结果：那晚候选板块 0 个，策略"正常返回空"，不会报错。
+    同一天 <code>20260929</code> 也是 0 个候选。<br>
+    ② <b>实时链路已停。</b><code>:3001</code> 未监听，<code>data/plan/</code> 里只有 2 份计划（20261008、20261013），
+    10/14 之后没有任何计划产出记录。
+  </div>
+
+  <h2>二、市场背景：跌的不是大盘，是小盘</h2>
+  <table>
+    <thead><tr><th>指数</th><th>10/09 收</th><th>10/19 收</th><th>区间涨跌</th></tr></thead>
+    <tbody>
+      <tr><td>上证指数</td><td>3813.79</td><td>3730.92</td><td class="dn">−2.17%</td></tr>
+      <tr><td>中证500</td><td>7251.01</td><td>6800.66</td><td class="dn">−6.21%</td></tr>
+      <tr><td>中证1000</td><td>7155.91</td><td>6698.30</td><td class="dn">−6.39%</td></tr>
+      <tr><td>创业板指</td><td>3043.33</td><td>2746.29</td><td class="dn">−9.76%</td></tr>
+    </tbody>
+  </table>
+  <p>这批标的全是"昨日涨停"的中小盘高 beta 票，它们的天然参照不是上证，而是创业板指 / 中证1000。
+  <b>只对上证做比较会系统性高估策略的失败程度</b>——这是本次复盘第一个必须纠正的口径。</p>
+
+  <h2>三、23 个标的的逐笔结果</h2>
+  <table>
+    <thead><tr>
+      <th>计划夜</th><th>计划日</th><th>名称</th><th>板块</th><th>板块内</th>
+      <th>个股至今</th><th>创业板同期</th><th>超额</th>
+    </tr></thead>
+    <tbody>
+      <tr><td>20260928</td><td>20260929</td><td><b>九阳股份</b></td><td>小家电</td><td>1</td><td class="up">+69.14%</td><td class="dn">−12.44%</td><td class="up">+81.58%</td></tr>
+      <tr><td>20260928</td><td>20260929</td><td>众泰汽车</td><td>汽车整车</td><td>2</td><td class="dn">−17.19%</td><td class="dn">−12.44%</td><td class="dn">−4.75%</td></tr>
+      <tr><td>20260930</td><td>20261008</td><td>古越龙山</td><td>饮料制造</td><td>1</td><td class="dn">−24.66%</td><td class="dn">−12.55%</td><td class="dn">−12.11%</td></tr>
+      <tr><td>20260930</td><td>20261008</td><td>阳光乳业</td><td>饮料制造</td><td>2</td><td class="up">+11.44%</td><td class="dn">−12.55%</td><td class="up">+23.99%</td></tr>
+      <tr><td>20260930</td><td>20261008</td><td>贝瑞基因</td><td>医疗服务</td><td>1</td><td class="dn">−15.80%</td><td class="dn">−12.55%</td><td class="dn">−3.25%</td></tr>
+      <tr><td>20260930</td><td>20261008</td><td>南华生物</td><td>医疗服务</td><td>2</td><td class="dn">−22.61%</td><td class="dn">−12.55%</td><td class="dn">−10.06%</td></tr>
+      <tr><td>20260930</td><td>20261008</td><td>昭衍新药</td><td>生物疫苗</td><td>1</td><td class="dn">−7.57%</td><td class="dn">−12.55%</td><td class="up">+4.98%</td></tr>
+      <tr><td>20260930</td><td>20261008</td><td>百普赛斯</td><td>生物制品</td><td>1</td><td class="dn">−30.13%</td><td class="dn">−12.55%</td><td class="dn">−17.58%</td></tr>
+      <tr><td>20260930</td><td>20261008</td><td>美诺华</td><td>辅助生殖</td><td>2</td><td class="dn">−25.21%</td><td class="dn">−12.55%</td><td class="dn">−12.66%</td></tr>
+      <tr><td>20261008</td><td>20261009</td><td>国新能源</td><td>燃气</td><td>1</td><td class="dn">−18.05%</td><td class="dn">−9.10%</td><td class="dn">−8.95%</td></tr>
+      <tr><td>20261008</td><td>20261009</td><td>领湃科技</td><td>电池</td><td>1</td><td class="up">+6.25%</td><td class="dn">−9.10%</td><td class="up">+15.35%</td></tr>
+      <tr><td>20261008</td><td>20261009</td><td>尚水智能</td><td>电池</td><td>2</td><td class="dn">−8.85%</td><td class="dn">−9.10%</td><td class="up">+0.25%</td></tr>
+      <tr><td>20261008</td><td>20261009</td><td>金银河</td><td>电池</td><td>3</td><td class="dn">−16.14%</td><td class="dn">−9.10%</td><td class="dn">−7.04%</td></tr>
+      <tr><td>20261008</td><td>20261009</td><td>安泰集团</td><td>煤炭开采加工</td><td>1</td><td class="up">+10.89%</td><td class="dn">−9.10%</td><td class="up">+19.99%</td></tr>
+      <tr><td>20261008</td><td>20261009</td><td>招商南油</td><td>港口航运</td><td>2</td><td class="dn">−19.68%</td><td class="dn">−9.10%</td><td class="dn">−10.58%</td></tr>
+      <tr><td>20261009</td><td>20261012</td><td>科恒股份</td><td>电池</td><td>2</td><td class="dn">−15.57%</td><td class="dn">−9.17%</td><td class="dn">−6.40%</td></tr>
+      <tr><td>20261013</td><td>20261014</td><td>澳洋健康</td><td>高压氧舱</td><td>1</td><td class="dn">−0.69%</td><td class="dn">−6.68%</td><td class="up">+6.00%</td></tr>
+      <tr><td>20261013</td><td>20261014</td><td>建新股份</td><td>染料</td><td>1</td><td class="dn">−6.48%</td><td class="dn">−6.68%</td><td class="up">+0.21%</td></tr>
+      <tr><td>20261013</td><td>20261014</td><td>亚邦股份</td><td>染料</td><td>2</td><td class="dn">−7.49%</td><td class="dn">−6.68%</td><td class="dn">−0.80%</td></tr>
+      <tr><td>20261013</td><td>20261014</td><td>吉华集团</td><td>染料</td><td>4</td><td class="dn">−12.75%</td><td class="dn">−6.68%</td><td class="dn">−6.06%</td></tr>
+      <tr><td>20261013</td><td>20261014</td><td>雪人集团</td><td>冰雪产业</td><td>2</td><td class="dn">−9.26%</td><td class="dn">−6.68%</td><td class="dn">−2.57%</td></tr>
+      <tr><td>20261013</td><td>20261014</td><td>长白山</td><td>冰雪产业</td><td>4</td><td class="dn">−16.62%</td><td class="dn">−6.68%</td><td class="dn">−9.94%</td></tr>
+      <tr><td>20261013</td><td>20261014</td><td>大连圣亚</td><td>冰雪产业</td><td>5</td><td class="dn">−19.76%</td><td class="dn">−6.68%</td><td class="dn">−13.07%</td></tr>
+    </tbody>
+  </table>
+
+  <h2>四、汇总：均值骗人，看中位数</h2>
+  <div class="grid">
+    <div class="kpi"><div class="lb">均值（n=23）</div><div class="vl dn">−8.56%</div><div class="note">胜率 17%（4/23）</div></div>
+    <div class="kpi"><div class="lb">中位数</div><div class="vl dn">−15.57%</div><div class="note">典型持仓的真实亏损</div></div>
+    <div class="kpi"><div class="lb">超额 vs 创业板指</div><div class="vl up">+1.15%</div><div class="note">均值；但中位 −4.75%</div></div>
+    <div class="kpi"><div class="lb">剔除九阳股份后</div><div class="vl dn">−12.09%</div><div class="note">超额均值转负 −2.50%</div></div>
+  </div>
+
+  <table>
+    <thead><tr><th>口径</th><th>个股均值</th><th>个股中位</th><th>胜率</th><th>超额均值(vs创业板)</th><th>超额中位</th><th>跑赢比例</th></tr></thead>
+    <tbody>
+      <tr><td><b>全部 n=23</b></td><td class="dn">−8.56%</td><td class="dn">−15.57%</td><td>17%</td><td class="up">+1.15%</td><td class="dn">−4.75%</td><td>35%</td></tr>
+      <tr><td>剔除九阳股份 n=22</td><td class="dn">−12.09%</td><td class="dn">−15.69%</td><td>14%</td><td class="dn">−2.50%</td><td class="dn">−5.41%</td><td>32%</td></tr>
+    </tbody>
+  </table>
+
+  <div class="quote red">
+    <b>核心判断：这套策略在这 7 天里没有 alpha，也没有明显的负 alpha —— 它主要是 beta。</b><br>
+    中位数 −15.57% 对创业板 −9.71%，比值约 <b>1.6 倍</b>，这就是"昨日涨停股"的典型下行放大系数。
+    而唯一让它"看起来跑赢"的九阳股份 +69.14%，来自一个<b>只有 2 个候选板块</b>的计划夜 —— 也就是说，
+    <b>本轮唯一的超额收益，产生于策略几乎失明的那个晚上。</b>
+  </div>
+
+  <h2>五、分计划夜</h2>
+  <div class="bars">
+    <div class="bar"><span class="nm">20260928（n=2）</span>
+      <div class="track"><div class="fill" style="left:50%;width:19%;background:#f0736f"></div></div>
+      <span class="vat up">+38.41%</span></div>
+    <div class="bar"><span class="nm">20260930（n=7）</span>
+      <div class="track"><div class="fill" style="left:48.5%;width:1.9%;background:#7fc76b"></div></div>
+      <span class="vat dn">−3.81%</span></div>
+    <div class="bar"><span class="nm">20261008（n=6）</span>
+      <div class="track"><div class="fill" style="left:49%;width:0.8%;background:#f0736f"></div></div>
+      <span class="vat up">+1.51%</span></div>
+    <div class="bar"><span class="nm">20261009（n=1）</span>
+      <div class="track"><div class="fill" style="left:46.8%;width:3.2%;background:#7fc76b"></div></div>
+      <span class="vat dn">−6.40%</span></div>
+    <div class="bar"><span class="nm">20261013（n=7）</span>
+      <div class="track"><div class="fill" style="left:48%;width:1.9%;background:#7fc76b"></div></div>
+      <span class="vat dn">−3.75%</span></div>
+  </div>
+  <p class="sub" style="margin-top:-4px">条形以 50% 为中线，向右为超额为正（红），向左为负（绿）。</p>
+
+  <table>
+    <thead><tr><th>计划夜</th><th>n</th><th>个股均值</th><th>基准(创业板)</th><th>超额</th><th>跑赢</th><th>当日均（计划日开→收）</th></tr></thead>
+    <tbody>
+      <tr><td>20260928</td><td>2</td><td class="up">+25.97%</td><td class="dn">−12.44%</td><td class="up">+38.41%</td><td>1/2</td><td class="up">+1.63%</td></tr>
+      <tr><td>20260930</td><td>7</td><td class="dn">−16.36%</td><td class="dn">−12.55%</td><td class="dn">−3.81%</td><td>2/7</td><td class="dn">−3.20%</td></tr>
+      <tr><td>20261008</td><td>6</td><td class="dn">−7.60%</td><td class="dn">−9.10%</td><td class="up">+1.51%</td><td>3/6</td><td class="up">+3.06%</td></tr>
+      <tr><td>20261009</td><td>1</td><td class="dn">−15.57%</td><td class="dn">−9.17%</td><td class="dn">−6.40%</td><td>0/1</td><td class="dn">−1.77%</td></tr>
+      <tr><td><b>20261013</b></td><td>7</td><td class="dn">−10.43%</td><td class="dn">−6.68%</td><td class="dn">−3.75%</td><td>2/7</td><td class="dn">−4.25%</td></tr>
+    </tbody>
+  </table>
+
+  <div class="quote">
+    <b>关于 20261013 那一夜的坦白。</b>那份计划是上周按你的要求现做的，7 只标的在计划日<b>当日全部为负</b>
+    （均值 −4.25%，0/7 收红），到今天均值 −10.43%，超额 −3.75%。
+    其中<b>长白山、大连圣亚</b>在 10/14 分别以 +2.1% 和 +8.0% 高开，随后一路下跌 ——
+    这正是仓库反复记录的那个形态：<b>高开给了你"看起来还能追"的价格，然后把你留在里面</b>。
+  </div>
+
+  <h2>六、三条结论</h2>
+  <div class="bullet"><b>这不是判据失效，是 beta 放大。</b>中位数 −15.57% ≈ 1.6 × 创业板跌幅。判据选出来的股票
+    在下跌市里就是会跌 1.5~1.6 倍，这一点在 9/15 的报告里已经用"涨停不是买点信号、T+1/T+3/T+5 平均全为负"说明过。
+    本次是该结论的一次现场复现。</div>
+  <div class="bullet"><b>"均值 +1.15% 超额"不可信。</b>23 只里只有 4 只赚钱，12 只亏超 15%，中位超额 −4.75%，
+    超额为正全靠一只票。任何以均值汇报的结论在这个样本上都会被单点污染。</div>
+  <div class="bullet"><b>最该先修的是"看不见"，不是"选不准"。</b>7 天里 2 个计划夜因 dde 列缺失而返回 0 候选（静默失明），
+    4 个交易日完全没有数据，实时链路停摆。在这种情况下谈选股优化，等于在残缺的样本上调参。</div>
+
+  <h2>七、下一步建议（按优先级）</h2>
+  <div class="bullet"><b>P0｜重启实时链路并回补数据。</b><code>node start.js</code> 拉起 :3001；
+    逐个交易日补问财快照，把 10/14–10/19 的 <code>stock/</code> 成员目录与 <code>行业/概念</code> 板块数据补齐，
+    再重建四个面板。否则后面所有复盘都缺 4 天。</div>
+  <div class="bullet"><b>P0｜给"候选 0 个"加断言。</b>当某日板块面板的 <code>dde</code> 覆盖率为 0 时，
+    计划层应显式报 <code>block-panel-missing:dde</code>，而不是安静地返回空计划 —— 这次就是它让 10/12 无人察觉。</div>
+  <div class="bullet"><b>P1｜把复盘口径固定下来。</b>默认基准改为<b>中证1000 或创业板指</b>（按标的市值/板块自适应），
+    并同时报告<b>中位数</b>与<b>去极值均值</b>。只报均值和上证基准，会系统性地误导判断。</div>
+  <div class="bullet"><b>P1｜仓位层面加 beta 闸门。</b>既然这类标的天然 1.6 倍下行，那么在指数跌破关键均线
+    （如中证1000 的 20 日线）时应当降仓或空仓，而不是照常出计划。这比继续调选股阈值更可能改善净值。</div>
+
+  <h2>八、口径声明</h2>
+  <div class="bullet">入场价用<b>计划日开盘价</b>；仓库口径是 <code>前收 ×(1+09:35涨幅)</code>，
+    但 10/14 之后没有 09:35 快照，故统一用开盘价，两者在多数标的上差异有限，<b>但对高开涨停票会低估买入成本</b>（即真实结果可能更差）。</div>
+  <div class="bullet">持有期至 2026-10-19 收盘，<b>未计交易成本</b>（双边约 0.15%）。</div>
+  <div class="bullet">20260928 与 20261009 的计划夜候选板块极少（2 个 / 3 个），样本代表性弱。</div>
+  <div class="bullet">本报告只做<b>描述</b>，不做参数调整建议 —— 23 笔、5 个计划夜的样本不足以支撑任何调参结论。</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>策略思考 · 当「涨停次日买」被放到 3.5 年上</title>
+<style>
+  :root{
+    --bg:#14161a; --panel:#1b1e24; --panel2:#21252c; --line:#2e333c;
+    --tx:#e3e6ea; --tx2:#a4abb6; --tx3:#767e8b;
+    --blue:#5b9bd5; --amber:#e6a23c; --red:#e05c5c; --green:#7fc76b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:40px 24px 80px;background:var(--bg);color:var(--tx);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.75}
+  .wrap{max-width:1140px;margin:0 auto}
+  h1{font-size:26px;font-weight:600;margin:0 0 8px}
+  .sub{color:var(--tx2);font-size:14px;margin:0 0 6px}
+  .meta{color:var(--tx3);font-size:13px;margin:0 0 30px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+  h2{font-size:19px;font-weight:600;margin:44px 0 8px;padding-left:13px;border-left:3px solid var(--blue)}
+  h3{font-size:15.5px;font-weight:600;margin:26px 0 8px}
+  p{margin:10px 0}
+  code{font-family:Consolas,Menlo,monospace;font-size:13px;background:var(--panel2);
+    border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:#c8d0da}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:var(--panel2);font-weight:600;color:var(--tx);white-space:nowrap}
+  td{color:var(--tx2)}
+  td b,td strong{color:var(--tx);font-weight:600}
+  tbody tr:nth-child(even){background:rgba(255,255,255,.014)}
+  .up{color:#f0736f;font-weight:600}
+  .dn{color:var(--green);font-weight:600}
+  .neg{color:#f0736f;font-weight:600}
+  .dim{color:var(--tx3)}
+  .quote{background:var(--panel2);border-left:3px solid var(--amber);border-radius:6px;
+    padding:14px 20px;margin:18px 0;color:var(--tx);font-size:15px}
+  .quote.red{border-left-color:var(--red)}
+  .quote.ok{border-left-color:#5f9e5f}
+  .bullet{margin:8px 0;padding-left:18px;position:relative;color:var(--tx2)}
+  .bullet:before{content:"·";position:absolute;left:4px;color:var(--tx3);font-weight:700}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:16px 20px;margin:14px 0}
+  .card .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .card .nm{font-size:16px;font-weight:600}
+  .card .tag{font-size:12px;padding:2px 9px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--tx2)}
+  .p0{border-left:3px solid #e05c5c}
+  .p1{border-left:3px solid #e6a23c}
+  .p2{border-left:3px solid #5b9bd5}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:18px 0}
+  .kpi .lb{font-size:12.5px;color:var(--tx3);margin-bottom:6px}
+  .kpi .vl{font-size:19px;font-weight:600}
+  .kpi .note{font-size:12px;color:var(--tx3);margin-top:4px}
+  .foot{margin-top:50px;padding-top:16px;border-top:1px solid var(--line);color:var(--tx3);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>策略思考</h1>
+  <p class="sub">当「涨停次日买入」被放到 820 个交易日、34,538 笔事件上——这个策略族到底有没有 edge？</p>
+  <p class="meta">2026-11-24 &nbsp;|&nbsp; 样本 2023-05-24 ~ 2026-10-13（820 个交易日 / 3,552 只）
+    &nbsp;|&nbsp; 34,538 笔涨停事件 / 29,795 笔可成交 &nbsp;|&nbsp;
+    脚本 <code>v11/research/limitup-gap.js</code>、<code>v11/research/yesterday-move-scan.js</code></p>
+
+  <div class="quote red">
+    <b>一句话结论。</b>「昨天的强度会延续到今天」这个假设，在 3.5 年、近 3 万笔可成交样本上
+    <b>不但不成立，而且方向稳定为负</b>：次日开盘卖出的平均超额 <b>−0.83pp/笔</b>（按日聚类 t = −8.76），
+    2024 / 2025 / 2026 <b>三年同向</b>。
+    把持有期拉长（3 日超额 −0.91pp、5 日 −1.65pp）、把跳空闸门加上（五档全负）、
+    把候选缩到最深低开的一档（次日开盘 −0.73%），<b>都救不回来</b>。
+    <br><br>
+    所以这不是参数没调好，而是「信号成立」和「可下单」之间隔着的那一夜本身在亏钱。
+    <b>这套系统现在最确定的价值，不是买入清单，是一张「不要买」的清单。</b>
+  </div>
+
+  <div class="grid">
+    <div class="kpi"><div class="lb">涨停事件（剔除开盘即封板）</div><div class="vl">34,538 / 29,795</div><div class="note">650 个有信号的交易日 · 3.5 年</div></div>
+    <div class="kpi"><div class="lb">次日开盘卖 · 平均超额</div><div class="vl dn">−0.83pp</div><div class="note">t = −8.76（按日聚类）· 胜率 39.7%</div></div>
+    <div class="kpi"><div class="lb">开盘即封板（买不进）</div><div class="vl">4,743</div><div class="note">占 13.7% —— 纸面收益的一部分是幻觉</div></div>
+    <div class="kpi"><div class="lb">昨日涨跌幅 8 档中显著正超额</div><div class="vl">0 / 8</div><div class="note">主板口径 · 最好的两档是「几乎不动」</div></div>
+  </div>
+
+  <h2>一、先回答「数据够不够」——这才是这次和前三篇的真正区别</h2>
+  <p>之前三篇的证据链是：<b>23 笔</b>（7 日复盘）、<b>146 笔</b>（方向地图）、<b>695 笔</b>（15 日归因的
+    条件池）。每篇都在结尾很诚实地写「样本不足以支撑调参结论」，然后下一条建议还是基于这批小样本。</p>
+  <p>这次不一样的地方只有一个：<b>K 线本身有 820 个交易日</b>。
+    README 里「165 个交易日」指的是 <code>stock-panel</code> 的 09:35 快照覆盖，<b>不是 K 线覆盖</b>。
+    换句话说，最近三篇结论最多只用了 47 个交易日——不到这份数据的 6%。</p>
+  <p>820 天 × 3,552 只 ≈ 290 万个股票日，其中涨停 <b>34,538</b> 笔；
+    剔除「次日开盘就在涨停板上、根本买不进」的 4,743 笔后，<b>29,795 笔</b>可成交样本，覆盖 650 个交易日。</p>
+
+  <h2>二、口径（这段决定后面所有数字怎么读）</h2>
+  <table>
+    <thead><tr><th>项</th><th>取值</th><th>为什么这么定</th></tr></thead>
+    <tbody>
+      <tr><td>信号日 s</td><td>收盘涨跌幅 ≥ 涨停线：主板 9.5 / 创业板科创 19.5 / 北交所 29.5</td><td>与 <code>v11/strategy/stock.js</code> 同口径</td></tr>
+      <tr><td>入场</td><td>s+1 <b>开盘价</b></td><td>没有 820 天的 09:35 数据，开盘价是可得的、可执行的代理</td></tr>
+      <tr><td>出场</td><td>r1c 当日收盘 · r1o 次日开盘 · r2c 次日收盘 · r3c 第 3 日收盘 · r5c 第 5 日收盘</td><td>r1c 在 A 股 T+1 下<b>不可执行</b>，只用来量「日内反弹强度」</td></tr>
+      <tr><td>剔除</td><td>次日开盘即封板 4,743 笔</td><td>买不到的价格不能算收益</td></tr>
+      <tr><td>对照</td><td>同一入场日 <b>全市场等权</b>（同入场价、同出场）</td><td>剔除 beta，只看这批名字有没有跑赢</td></tr>
+      <tr><td>统计单位</td><td><b>交易日</b>（按日聚类 t）</td><td>同一天 40 只涨停股是同一个下注，不是 40 个独立证据</td></tr>
+      <tr><td>未计</td><td>双边 0.15% 成本</td><td>计入后每笔再低 0.15pp，只会更差</td></tr>
+    </tbody>
+  </table>
+  <p class="dim">同一套口径跑两遍：先按「是否涨停」做事件研究，再按「昨日涨跌幅分 8 档」做全市场扫描。
+    后者用来回答另一个问题——是只有涨停这一档错，还是「追强」这个方向本身错。</p>
+
+  <h2>三、主结果：每一个可执行的持有期都是负的</h2>
+  <table><thead><tr><th>出场</th><th>n</th><th>均值</th><th>中位</th><th>胜率</th><th>同口径对照</th><th>超额</th><th>按日聚类 t</th></tr></thead><tbody><tr><td>当日收盘（T+1 不可执行）</td><td>29795</td><td>−0.15</td><td>−0.61</td><td>46%</td><td>0.17</td><td class="dn">−0.18</td><td class="neg">−2.48</td></tr><tr><td>次日开盘</td><td>29744</td><td>−0.69</td><td>−1.35</td><td>39.7%</td><td>0.11</td><td class="dn">−0.83</td><td class="neg">−8.76</td></tr><tr><td>次日收盘</td><td>29744</td><td>−0.29</td><td>−1.09</td><td>43.6%</td><td>0.28</td><td class="dn">−0.53</td><td class="neg">−5.60</td></tr><tr><td>第 3 日收盘</td><td>29680</td><td>−0.63</td><td>−1.55</td><td>42.1%</td><td>0.40</td><td class="dn">−0.91</td><td class="neg">−7.51</td></tr><tr><td>第 5 日收盘</td><td>29595</td><td>−1.02</td><td>−2.45</td><td>39.8%</td><td>0.64</td><td class="dn">−1.65</td><td class="neg">−10.32</td></tr></tbody></table>
+  <p><b>怎么读。</b>r1c 是「开盘买、收盘卖」，T+1 不允许，只能告诉你日内反弹有多强。
+    真正可执行的最短出场是 <b>r1o（次日开盘）</b>：<b>−0.69%</b>，超额 <b>−0.83pp</b>，t = <b>−8.76</b>。
+    而且<b>越拿越亏</b>：3 日 −0.63%（超额 −0.91）、5 日 −1.02%（超额 −1.65）。
+    对照（同一天全市场等权）在同口径下是 <b>+0.11 / +0.40 / +0.64</b>，所以这不是 beta，是这批名字本身在跑输。</p>
+
+  <h2>四、分年：三年全负，没有「某一年翻正」可以用来讲故事</h2>
+  <table><thead><tr><th>年份</th><th>n</th><th>交易日</th><th>次日开盘卖 均值</th><th>超额</th><th>t</th><th>胜率</th><th>3 日超额</th><th>5 日超额</th></tr></thead><tbody><tr><td>2024</td><td>9654</td><td>222</td><td>−1.01</td><td class="dn">−1.31</td><td class="neg">−6.35</td><td>36.1%</td><td class="dn">−1.56</td><td class="dn">−2.48</td></tr><tr><td>2025</td><td>10172</td><td>243</td><td>−0.66</td><td class="dn">−0.72</td><td class="neg">−5.53</td><td>39.4%</td><td class="dn">−0.87</td><td class="dn">−1.63</td></tr><tr><td>2026</td><td>9969</td><td>185</td><td>−0.42</td><td class="dn">−0.38</td><td class="neg">−2.97</td><td>43.4%</td><td class="dn">−0.18</td><td class="dn">−0.66</td></tr></tbody></table>
+  <p>2024 最差（超额 −1.31，t = −6.35），2026 最接近零（−0.38，t = −2.97）但仍<b>显著为负</b>。
+    这个「逐年收敛」只能说明 2026 的市场结构更温和，不能说明策略在变好——它连零都没碰到。</p>
+
+  <h2>五、跳空分档：低开的钱赚不到，高开的钱一定亏</h2>
+  <table><thead><tr><th>次日开盘跳空</th><th>n</th><th>r1c 当日</th><th>r1c 超额（t）</th><th>r1o 次日开盘</th><th>r1o 超额（t）</th><th>r3c 3 日</th><th>r3c 超额</th></tr></thead><tbody><tr><td>≤ −2%</td><td>4486</td><td class="up">0.66</td><td>0.44（t 3.70）</td><td class="dn">−0.73</td><td>−0.26（t −1.83）</td><td class="dn">−1.27</td><td>−0.14</td></tr><tr><td>−2% ~ 0</td><td>7903</td><td class="dn">−0.11</td><td>−0.11（t −1.21）</td><td class="dn">−0.74</td><td>−0.79（t −7.55）</td><td class="dn">−0.58</td><td>−0.82</td></tr><tr><td>0 ~ +2%</td><td>6786</td><td class="up">0.04</td><td>0.14（t 1.52）</td><td class="dn">−0.53</td><td>−0.49（t −4.24）</td><td class="dn">−0.22</td><td>−0.38</td></tr><tr><td>+2% ~ +5%</td><td>6607</td><td class="dn">−0.33</td><td>−0.34（t −3.63）</td><td class="dn">−0.65</td><td>−0.60（t −4.54）</td><td class="dn">−0.51</td><td>−0.99</td></tr><tr><td>&gt; +5%</td><td>4013</td><td class="dn">−1.18</td><td>−0.01（t −0.09）</td><td class="dn">−0.90</td><td>−1.08（t −6.32）</td><td class="dn">−0.89</td><td>−1.15</td></tr></tbody></table>
+  <p>三件事同时成立：</p>
+  <div class="bullet"><b>日内确实有反转。</b>跳空越低、当日越强：≤−2% 档 r1c <b>+0.66%</b>（超额 +0.44，t = 3.70），
+    &gt;+5% 档 <b>−1.18%</b>。两端差 1.84pp，样本大，这是真的（中间三档 −0.11 / +0.04 / −0.33，并不单调）。</div>
+  <div class="bullet"><b>但它不是你的钱。</b>T+1 不允许当日卖出；等到次日开盘，≤−2% 档已经变成 <b>−0.73%</b>。
+    隔夜把日内反弹全部还回去还不够，还要倒贴。</div>
+  <div class="bullet"><b>高开的惩罚是单向的。</b>&gt;+5% 档次日开盘 <b>−0.90%</b>（超额 −1.08，t = −6.32），
+    2024 / 2025 / 2026 三年一致。这不是「低开就好」的对称故事，是「高开一定亏」的单边故事。</div>
+  <p><b>对 10/19「D1 跳空闸门」的复核：</b>那份报告说「跳空 ≤ 0，3 日 +2.55%（n=44）」。
+    在 29,795 笔上，gap ≤ −2 档的 3 日是 <b>−1.27%</b>，−2~0 档是 <b>−0.58%</b>。
+    <b>3 日优势不存在，它只存在于不可执行的当日。</b>那 44 笔恰好落在了一段低开反弹的窗口里。</p>
+
+  <h2>六、把「昨日涨跌幅」切成 8 档：没有一档值得下单</h2>
+  <table><thead><tr><th>昨日涨跌幅（主板）</th><th>n</th><th>交易日</th><th>次日开盘卖 均值</th><th>超额</th><th>t</th><th>胜率</th></tr></thead><tbody><tr><td>≤ −9.5%（跌停）</td><td>11163</td><td>589</td><td class="up">0.12</td><td class="dn">−0.65</td><td class="neg">−4.66</td><td>47.5%</td></tr><tr><td>−9.5% ~ −7%</td><td>12489</td><td>602</td><td class="up">0.67</td><td class="dn">−0.22</td><td class="neg">−2.06</td><td>53.6%</td></tr><tr><td>−7% ~ −3%</td><td>129683</td><td>671</td><td class="up">0.21</td><td class="dn">−0.13</td><td class="neg">−2.86</td><td>50.9%</td></tr><tr><td>−3% ~ 0</td><td>653303</td><td>786</td><td class="up">0.09</td><td class="up">0.01</td><td class="">0.43</td><td>48.6%</td></tr><tr><td>0 ~ +3%</td><td>587016</td><td>751</td><td class="up">0.09</td><td class="up">0.01</td><td class="">0.29</td><td>47.1%</td></tr><tr><td>+3% ~ +7%</td><td>128060</td><td>667</td><td class="up">0.16</td><td class="dn">−0.05</td><td class="neg">−1.06</td><td>45.9%</td></tr><tr><td>+7% ~ +9.5%</td><td>12107</td><td>641</td><td class="dn">−0.78</td><td class="dn">−0.28</td><td class="neg">−3.30</td><td>39.5%</td></tr><tr><td>≥ +9.5%（涨停）</td><td>30796</td><td>649</td><td class="dn">−0.55</td><td class="dn">−0.55</td><td class="neg">−6.11</td><td>41.2%</td></tr></tbody></table>
+  <p>这是主板口径（这样「≥9.5%」就等价于「涨停」，不会把创业板 +12% 的非涨停票混进来）：</p>
+  <div class="bullet"><b>8 档里没有一档值得下单。</b>唯一非负的两档是「几乎不动」（−3~0 与 0~3，超额 +0.01 / +0.01，t 不显著）——
+    翻译过来就是：<b>什么都不做</b>。</div>
+  <div class="bullet"><b>越极端越差。</b>7~9.5%（差一点涨停）超额 −0.28（t = −3.30），
+    涨停档 −0.55（t = −6.11）。追强不是「不够强」，是<b>符号反了</b>。</div>
+  <div class="bullet"><b>跌停档是个陷阱。</b>pooled 均值 +0.12%，看着像「抄跌有效」；
+    但按日聚类后是 <b>−0.65</b>（t = −4.66）。反弹几乎全部来自「跌停潮那几天」，
+    普通日子买入是亏的——又一个「均值骗人」的现场。</div>
+  <p>结论：问题不是「涨停这一档选错了」，是<b>「用昨日涨跌幅当买入信号」这个族本身没有正超额</b>。
+    这也解释了为什么 14 组配置的 DSR 全部 &lt; 0.5：它们只是在一个负期望分布里换了几个位置。</p>
+
+  <h2>七、三条被推翻的旧结论</h2>
+  <table>
+    <thead><tr><th>旧结论（2026-10-19）</th><th>当时的证据</th><th>在 3 万笔上是什么样</th></tr></thead>
+    <tbody>
+      <tr><td><b>D2 · 持有 1 日 → 3 日</b><br>「3 日是唯一 DSR 越过 0.5 的设置」</td>
+        <td>146 笔：1 日 +0.198%（DSR 0.377）→ 3 日 +1.316%（DSR 0.525）</td>
+        <td class="neg">3 日平均 −0.63%，超额 −0.91（t = −7.51）；1 日（r1o）−0.69%。
+          <b>拉长持有期是把亏损放大，不是把胜率做大。</b>5 日 −1.02% 更差。</td></tr>
+      <tr><td><b>D1 · 跳空 ≤ 0 就买</b><br>「1 日 +1.36% / 3 日 +2.55%」</td>
+        <td>44 笔 ≤0 档 vs 102 笔 &gt;0 档</td>
+        <td class="neg">跳空 ≤0 的 3 日优势不存在（≤−2 档 −1.27%，−2~0 档 −0.58%）；
+          它只存在于 r1c（当日），而 T+1 不允许当日卖出。</td></tr>
+      <tr><td><b>D4 · 不建议继续调选股阈值</b></td>
+        <td>14 组配置 DSR 全部 &lt; 0.5</td>
+        <td><b>方向对了，但理由要换。</b>不是「调了也没用」，是「这个信号族的符号是负的」——
+          负期望不会因为阈值换位置而变正。</td></tr>
+    </tbody>
+  </table>
+  <p>外加一条<b>不是策略、但同样重要</b>的发现：README 把数据面概括成「3017 只 × 165 个交易日的快照面板」，而 K 线实际覆盖
+    <b>820 个交易日、3,552 只</b>——165 天是 09:35 快照的天数，不是 K 线的天数。过去所有「样本太小」的自我限定，有一半是自己给自己设的。</p>
+
+  <h2>八、为什么这不是参数问题</h2>
+  <div class="quote">
+    <b>三个问题，比任何指标都先问。</b><br>
+    ① 这笔钱从谁的口袋来？（对手盘是谁，他为什么愿意在这个价卖给你）<br>
+    ② 我在什么时刻能下注？（信号成立时刻 ≠ 可成交时刻）<br>
+    ③ 这个价格里已经包含了什么？（你付的是「昨天很强」的公共信息，还是别人还不知道的东西）
+  </div>
+  <div class="bullet"><b>信号在收盘时成立，可下单在次日开盘。</b>中间隔着十几个小时，
+    「昨天涨停」是所有人都看得到的公共信息，价格已经付过账了。你买的不是信号，是<b>信号的溢价</b>。</div>
+  <div class="bullet"><b>能买到的，永远是「没那么强」的那部分。</b>13.7% 次日开盘即封板，根本买不到；
+    买得到的 86.3%，是市场在开盘时愿意卖给你的那些。这个选择偏差天然为负。</div>
+  <div class="bullet"><b>买进后的第一个可卖点，是明天开盘。</b>而这段隔夜本身是负的：
+    r1c −0.16 → r1o −0.69，隔夜再丢 0.54pp。T+1 把你锁在最差的那一段上。</div>
+  <p><b>所以负期望来自结构</b>——信号时刻、T+1、隔夜——<b>不来自阈值</b>。
+    换阈值只能改变你在一个负分布里的位置，改变不了分布的符号。</p>
+
+  <h2>九、还剩什么：三个选项，按成本从低到高</h2>
+
+  <div class="card p0">
+    <div class="hd"><span class="nm">A · 立刻做：把输出从「买入清单」改成「回避清单」</span><span class="tag">成本 ≈ 0 · 今天就能改</span></div>
+    <p><b>证据：</b>这批名字在次日开盘卖口径上超额 −0.83pp、5 日 −1.65pp，三年同向。
+    把「买什么」换成「别买什么」，是同一份数据里唯一确定为正的用法。</p>
+    <p><b>动作：</b>计划页每个标的不再给「买入」，而是给「若已持有：次日开盘卖 vs 继续持有」的历史分位；
+    默认结论从「买」改成「不买 / 减」。不再输出仓位建议。</p>
+    <p><b>验收：</b>连续 20 个计划夜，清单内标的在次日开盘卖口径上不得显著跑赢清单外
+    （跑赢就说明这张负向清单也错了，要停下来重写）。</p>
+  </div>
+
+  <div class="card p1">
+    <div class="hd"><span class="nm">B · 中期：换假设类，而不是换参数</span><span class="tag">需要新数据 · 预注册</span></div>
+    <p><b>新假设必须满足一个硬条件：信号成立的那一刻，价格还没动。</b>
+    可能的来源：事件前（公告 / 停复牌 / 解禁）、盘中错杀（需要分钟级历史）、
+    或者跨市场/跨品种的相对价差。</p>
+    <p><b>数据缺口：</b>5 分钟历史（现在只有 22 天）、封板时间 / 连板数历史（东财接口只有当日快照，必须逐日累积）。</p>
+    <p><b>纪律：</b>先在 2024 上定阈值，只看留出的那一年；不通过就砍，不解释。</p>
+  </div>
+
+  <div class="card p2">
+    <div class="hd"><span class="nm">C · 基建：把 820 天接进所有结论</span><span class="tag">本来就该排第一</span></div>
+    <p>① 所有历史结论用 820 天重跑一遍，标记「小样本结论 / 大样本复核」；<br>
+       ② 报告加一条断言：<b>凡是用 r1c（开盘→收盘）汇报的收益，必须标注「T+1 不可执行」</b>；<br>
+       ③ README 的「165 个交易日」更正为 820，并说明 165 是快照覆盖不是 K 线覆盖。</p>
+  </div>
+
+  <p><b>Kill criteria（先写下来，免得下次又心软）：</b>任何新策略必须在<b>按日聚类的配对超额</b>上
+    t ≥ 2，且在<b>留出的那一年同向</b>；不满足就不上线。
+    反过来，这一轮的证据也说明：对现有策略，只要 t 是负的，它就没有「再调一版」的资格。</p>
+
+  <h2>十、局限（这些数字能说什么、不能说什么</h2>
+  <div class="bullet"><b>入场用开盘价代理 09:35。</b>对低开股，09:35 通常高于开盘 → 真实买入价更高、收益更低；
+    对高开股方向相反。总体方向不确定，但 15 日真实 09:35 归因（T+1 −0.18%、超额 −0.50%）与本篇同向。</div>
+  <div class="bullet"><b>幸存者偏差。</b>3,552 只都是现存代码；事件与对照同池，<b>相对结论稳健</b>，绝对水平不可外推。</div>
+  <div class="bullet"><b>未计成本。</b>双边 0.15% 会让每笔再低 0.15pp —— 只会让结论更负，不会翻正。</div>
+  <div class="bullet"><b>不含板块层。</b>本篇只回答「涨停次日买」这一族；板块层已在 10/19 的归因里判为无 edge，
+    两者叠加只会更差，不会更好。</div>
+  <div class="bullet"><b>r1c 不是收益。</b>正文已把它标注为「日内反弹强度」，不参与任何可执行结论。</div>
+
+  <h2>十一、复现</h2>
+  <table>
+    <thead><tr><th>命令</th><th>产物</th><th>回答什么</th></tr></thead>
+    <tbody>
+      <tr><td><code>node v11/research/limitup-gap.js</code></td><td><code>v11/reports/limitup-gap.json</code></td>
+        <td>涨停事件 × 5 个持有期 × 5 个跳空档 × 分年，含同档对照</td></tr>
+      <tr><td><code>MAIN_ONLY=1 node v11/research/yesterday-move-scan.js</code></td><td><code>v11/reports/yesterday-move-scan-main.json</code></td>
+        <td>主板昨日涨跌幅 8 档 → 次日买入的超额</td></tr>
+      <tr><td><code>node v11/research/yesterday-move-scan.js</code></td><td><code>v11/reports/yesterday-move-scan.json</code></td>
+        <td>全市场（含 20% 板）同口径，作为对照</td></tr>
+    </tbody>
+  </table>
+
+  <div class="foot">
+    口径声明：入场 = 次日开盘价（09:35 代理）；出场按表；对照 = 当日全市场等权；统计单位 = 交易日；
+    未计交易成本；3,552 只现存代码有幸存者偏差，相对结论稳健、绝对水平不可外推。
+  </div>
+
+</div>
+</body>
+</html>

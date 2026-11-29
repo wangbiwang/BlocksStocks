@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>盘前计划 × 盘中 09:35 · 15 日归因</title>
+<style>
+  :root{
+    --bg:#14161a; --panel:#1b1e24; --panel2:#21252c; --line:#2e333c;
+    --tx:#e3e6ea; --tx2:#a4abb6; --tx3:#767e8b;
+    --blue:#5b9bd5; --green:#67c23a; --red:#e05c5c; --amber:#e6a23c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:40px 24px 80px;background:var(--bg);color:var(--tx);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.75}
+  .wrap{max-width:1080px;margin:0 auto}
+  h1{font-size:27px;font-weight:600;margin:0 0 8px}
+  .sub{color:var(--tx2);font-size:14px;margin:0 0 6px}
+  .meta{color:var(--tx3);font-size:13px;margin:0 0 36px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+  h2{font-size:20px;font-weight:600;margin:48px 0 8px;padding-left:13px;border-left:3px solid var(--blue)}
+  h3{font-size:16px;font-weight:600;margin:30px 0 10px}
+  p{margin:10px 0}
+  code{font-family:Consolas,Menlo,monospace;font-size:13px;background:var(--panel2);
+    border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:#c8d0da}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--panel2);font-weight:600;color:var(--tx);white-space:nowrap}
+  td{color:var(--tx2)}
+  td b,td strong{color:var(--tx);font-weight:600}
+  tbody tr:nth-child(even){background:rgba(255,255,255,.014)}
+  .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:18px 0}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:15px 17px}
+  .kpi .lb{font-size:12.5px;color:var(--tx3);margin-bottom:6px}
+  .kpi .vl{font-size:21px;font-weight:600;color:var(--tx);font-variant-numeric:tabular-nums}
+  .kpi .nt{font-size:12.5px;color:var(--tx3);margin-top:5px;line-height:1.6}
+  .warn{background:#2e1e1e;border:1px solid #5c2a2a;border-left:3px solid var(--red);border-radius:6px;padding:14px 18px;margin:18px 0}
+  .good{background:#1c2a1b;border:1px solid #2d4429;border-left:3px solid var(--green);border-radius:6px;padding:14px 18px;margin:18px 0}
+  .note{background:#1a2733;border:1px solid #26414f;border-left:3px solid var(--blue);border-radius:6px;padding:14px 18px;margin:18px 0}
+  .warn p:first-child,.good p:first-child,.note p:first-child{margin-top:0}
+  .warn p:last-child,.good p:last-child,.note p:last-child{margin-bottom:0}
+  .tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:4px;margin-right:6px;white-space:nowrap}
+  .t-ok{background:#1c2a1b;color:#8ec97a;border:1px solid #2d4429}
+  .t-bad{background:#3a1c1c;color:#f0a0a0;border:1px solid #5c2a2a}
+  .t-mid{background:#332a17;color:#e8bd6c;border:1px solid #5a4726}
+  .pos{color:#8ec97a;font-weight:600}
+  .neg{color:#f0a0a0;font-weight:600}
+  .zero{color:var(--tx3)}
+  .src{font-size:12.5px;color:var(--tx3)}
+  .small{font-size:13px;color:var(--tx3)}
+  .funnel{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:20px 0}
+  .fstep{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 12px;text-align:center;position:relative}
+  .fstep .fv{font-size:24px;font-weight:600;color:var(--tx);font-variant-numeric:tabular-nums}
+  .fstep .fl{font-size:12px;color:var(--tx3);margin-top:4px;line-height:1.5}
+  .fstep .fr{font-size:11.5px;color:var(--amber);margin-top:4px}
+  @media(max-width:720px){.funnel{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>盘前计划 × 盘中 09:35 筛选 · 15 日归因</h1>
+<p class="sub">把 09:35 快照从分钟线回补回来，检验「盘前命中 → 盘中确认」这条漏斗到底有没有增量</p>
+<p class="meta">2026-10-19 &nbsp;|&nbsp; 窗口 <b>20260915 ~ 20261013</b>（15 个交易日）&nbsp;|&nbsp; 盘前 <code>v11/plan/build.js</code> 重放 &nbsp;|&nbsp; 盘中 新浪 5 分钟首根 bar &nbsp;|&nbsp; 基准 全市场 13,515 个「09:35 可买」样本</p>
+
+<div class="note">
+<p><strong>这篇报告和同目录的两篇是接力关系，不是重复。</strong></p>
+<p>《最近 7 个交易日策略复盘》因为 09:35 缺失，用「计划日开盘价」代理买入，只能回答「这 7 天亏了多少」；
+《优化方向地图》用 146 笔历史样本给出 D1–D7 的优先级。<b>本篇补上了前两篇都没有的那一段</b>：
+用新浪 5 分钟线把最近 15 天的 09:35 快照重建出来，于是「盘前选出来 → 09:35 还在不在 → 还在的那批赚不赚」
+第一次可以用真实盘中价而不是开盘价来算。</p>
+</div>
+
+<h2>零、先给结论</h2>
+
+<div class="warn">
+<p><strong>1. 盘中 09:35 确认这一层，没有提供增量信息。</strong>
+计划层 23 个标的里只有 4 个（17.4%）在 09:35 通过 V9 的「涨幅≥4% + 站上开盘 + 未封板」，
+这 4 个的 T+1 是 <span class="neg">−2.37%</span>，没通过的 19 个反而是 <span class="pos">+0.14%</span>。
+在全市场 695 个同条件样本上，这个差异也只有 0.34pp（t=0.31），<b>不显著</b>。</p>
+</div>
+
+<div class="warn">
+<p><strong>2. 真正在起作用的不是「09:35 涨了多少」，而是「开盘跳了多少」。</strong>
+把 09:35 涨幅拆成 <code>隔夜跳空</code> + <code>开盘后 5 分钟</code> 之后：
+低开 −2~0 的一档 T+1 超额 <span class="pos">+0.68%</span>，高开 +2~+5 的一档 <span class="neg">−1.61%</span>（t=−2.13）；
+而开盘后 5 分钟的五档超额从 −1.19 到 +0.00，<b>没有任何单调性，t 值全部不显著</b>。</p>
+</div>
+
+<div class="warn">
+<p><strong>3. V9 最想要的那个形态，恰好是全场最差的格子。</strong>
+「平/微高开（0~+2%）+ 开盘后温和走强（0~+2%）」——小幅高开、09:35 涨 2~4%、可成交、看起来最健康——
+n=45，T+1 超额 <span class="neg">−2.74%</span>，<b>t=−3.38</b>，是 9 个格子里唯一在统计上站得住的负 alpha。
+把 <code>chg0935Min</code> 从 4 降到 2 会正正好好撞进这个格子。</p>
+</div>
+
+<div class="note">
+<p><strong>4. 「板块内排名第 1」看起来更好，但它被一只票绑架了——这条必须带着警告读。</strong>
+rank1 共 10 只，均值 T+1 +0.33%、T+3 +1.29%、T+5 +1.73%；rank2 共 10 只，T+1 <span class="neg">−2.80%</span>。
+但剔掉九阳股份（09:35 已封板、<b>买不进</b>、T+5 +55.6%）之后，rank1 立刻变成
+<span class="neg">−0.75% / −2.25% / −4.25%</span>。中位数口径 rank1 −0.89% vs rank2 −3.00%，
+方向仍在（差 2.1pp），但<b>两者都是负的</b>。n=10、5 个计划夜，只能当线索。</p>
+</div>
+
+<h2>一、口径与数据边界（这段决定后面所有数字怎么读）</h2>
+
+<h3>1.1 09:35 是回补出来的，不是现成的</h3>
+<p>
+原始缓存 <code>v8/cache/&lt;日&gt;/stock/</code> 只到 <b>20261013</b>，但 09-23 之后的文件里<b>没有分时字段</b>
+（只剩日频 <code>涨跌幅:前复权</code>、<code>dde大单净额</code> 等），stock-panel 的 <code>09:35</code> 槽位在 20260922 之后完全断供。
+本篇用新浪 5 分钟线（<code>scale=5, datalen=1023</code>，覆盖 2026-09-10 ~ 2026-10-19 共 22 个交易日）逐票重建：
+每根 09:30–09:35 bar 的 <code>close</code> 即 09:35 价，前收取前一交易日 15:00 的 <code>close</code>。
+全市场 <b>3552 只 × 0 失败</b>。
+</p>
+
+<table>
+<thead><tr><th>校验项</th><th>结果</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td>与仓库已有 09:35 快照比对</td><td class="num">326 个对照点</td><td>重叠日期 20260915~20260922 的同票同日</td></tr>
+<tr><td>误差 ≤ 0.1pp / ≤ 0.3pp / ≤ 1pp</td><td class="num">230 / 303 / 324</td><td><b>中位误差约 0.1pp，可用</b></td></tr>
+<tr><td>最大误差</td><td class="num neg">1.42pp</td><td>sz301230@20260921，复权差异，属尾部个例</td></tr>
+<tr><td>距门槛 ±0.5pp 内的边界样本</td><td class="num">少量</td><td>门槛判定会有个别翻转，故本篇结论一律看<b>分档均值</b>而非单票对错</td></tr>
+</tbody>
+</table>
+
+<h3>1.2 盘前计划是离线重放的，产量低于线上</h3>
+<div class="warn">
+<p>15 个计划夜里 <b>8 天产出 0 只</b>。根因不是策略，是 <code>v8/cache</code> 当天的板块成员目录太少
+（每天仅 <b>1~39 个</b>板块目录），而 <code>buildPlan</code> 需要「板块候选 ∩ 当日成员快照」。
+候选 169 个板块，最终只有 <b>16 个</b>能落到成员、产出 23 只标的。
+<b>线上 <code>v9/plan.html</code> 走实时问财，每天 5~11 只，产量不可比。</b></p>
+<p>所以本篇的「盘前计划」统计只能读<b>方向</b>，不能读<b>命中率</b>；真正的大样本证据来自第四节的 695 个条件池观测。</p>
+</div>
+
+<h2>二、漏斗：169 → 16 → 23 → 4</h2>
+
+<div class="funnel">
+  <div class="fstep"><div class="fv">169</div><div class="fl">板块候选<br>（纯 pd1 口径）</div><div class="fr">15 个计划夜</div></div>
+  <div class="fstep"><div class="fv">16</div><div class="fl">进入计划的板块<br>（有成员快照）</div><div class="fr">9.5%</div></div>
+  <div class="fstep"><div class="fv">23</div><div class="fl">计划标的<br>（去重后）</div><div class="fr">1.44 只/板块</div></div>
+  <div class="fstep"><div class="fv">23</div><div class="fl">次日 09:35 有数据</div><div class="fr">100%</div></div>
+  <div class="fstep"><div class="fv" style="color:#e8bd6c">4</div><div class="fl">盘中确认<br>（≥4% + 站上开盘 + 未封板）</div><div class="fr">17.4%</div></div>
+</div>
+
+<p>逐日明细（<span class="small">「候选」= 计划夜通过板块口径的板块数；「持有」列见第四节</span>）：</p>
+
+<table>
+<thead><tr><th>计划日</th><th>计划夜</th><th class="num">候选板块</th><th class="num">计划板块</th><th class="num">计划标的</th><th class="num">盘中确认</th><th>板块</th><th class="num">09:35 均值</th><th class="num">T+1 均值</th><th class="num">T+1 超额</th></tr></thead>
+<tbody>
+<tr><td>20260915</td><td>20260914</td><td class="num">8</td><td class="num">2</td><td class="num">3</td><td class="num">1</td><td>元件 / MLCC概念</td><td class="num">4.13%</td><td class="num neg">−0.26%</td><td class="num neg">−0.26%</td></tr>
+<tr><td>20260916</td><td>20260915</td><td class="num">2</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="small">— 无成员快照</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+<tr><td>20260917</td><td>20260916</td><td class="num">20</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="small">— 无成员快照</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+<tr><td>20260918</td><td>20260917</td><td class="num">2</td><td class="num">1</td><td class="num">2</td><td class="num">1</td><td>CRO概念</td><td class="num">6.53%</td><td class="num neg">−0.92%</td><td class="num neg">−3.25%</td></tr>
+<tr><td>20260921</td><td>20260918</td><td class="num">44</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="small">— 无成员快照</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+<tr><td>20260922</td><td>20260921</td><td class="num">43</td><td class="num">1</td><td class="num">2</td><td class="num">0</td><td>元件</td><td class="num">4.54%</td><td class="num pos">+1.47%</td><td class="num pos">+2.06%</td></tr>
+<tr><td>20260923</td><td>20260922</td><td class="num">12</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="small">— 无成员快照</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+<tr><td>20260924</td><td>20260923</td><td class="num">12</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="small">— 无成员快照</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+<tr><td>20260928</td><td>20260924</td><td class="num">3</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="small">— 无成员快照</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+<tr><td>20260929</td><td>20260928</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td>小家电 / 汽车整车</td><td class="num">4.54%</td><td class="num pos">+5.92%</td><td class="num pos">+5.46%</td></tr>
+<tr><td>20260930</td><td>20260929</td><td class="num">3</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="small">— 无成员快照</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+<tr><td>20261008</td><td>20260930</td><td class="num">11</td><td class="num">5</td><td class="num">7</td><td class="num">0</td><td>饮料/医疗/疫苗/生物制品/辅助生殖</td><td class="num neg">−0.48%</td><td class="num neg">−0.96%</td><td class="num pos">+0.03%</td></tr>
+<tr><td>20261009</td><td>20261008</td><td class="num">4</td><td class="num">4</td><td class="num">6</td><td class="num">2</td><td>燃气 / 电池 / 煤炭 / 港口航运</td><td class="num">1.78%</td><td class="num neg">−1.05%</td><td class="num neg">−1.06%</td></tr>
+<tr><td>20261012</td><td>20261009</td><td class="num">3</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td>电池</td><td class="num neg">−3.36%</td><td class="num neg">−6.95%</td><td class="num neg">−6.19%</td></tr>
+<tr><td>20261013</td><td>20261012</td><td class="num zero">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="small">— 该日 dde 覆盖为 0</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+</tbody>
+</table>
+
+<p class="small">「超额」= 当日计划标的 T+1 均值 − 当日全市场「09:35 可买」样本的 T+1 均值。基准逐日值见第六节。</p>
+
+<h2>三、盘前命中之后，盘中到底命中了什么</h2>
+
+<h3>3.1 23 只标的的逐笔结果</h3>
+<table>
+<thead><tr><th>计划日</th><th>名称</th><th>板块</th><th class="num">板块内</th><th class="num">跳空</th><th class="num">09:35</th><th class="num">盘初 5min</th><th>盘中确认</th><th class="num">T+1</th><th class="num">T+3</th><th class="num">T+5</th></tr></thead>
+<tbody>
+<tr><td>20260915</td><td>满坤科技</td><td>元件</td><td class="num">1</td><td class="num pos">+6.08%</td><td class="num">4.85%</td><td class="num neg">−1.23%</td><td class="small">否·高开后回落</td><td class="num pos">+1.29%</td><td class="num neg">−1.49%</td><td class="num pos">+11.65%</td></tr>
+<tr><td>20260915</td><td>科翔股份</td><td>元件</td><td class="num">2</td><td class="num">+2.51%</td><td class="num">2.45%</td><td class="num">−0.07%</td><td class="small">否·未达 4%</td><td class="num pos">+0.90%</td><td class="num pos">+0.22%</td><td class="num neg">−1.47%</td></tr>
+<tr><td>20260915</td><td>康达新材</td><td>MLCC概念</td><td class="num">2</td><td class="num">0.00%</td><td class="num">5.09%</td><td class="num pos">+5.09%</td><td><span class="tag t-mid">是</span></td><td class="num neg">−1.94%</td><td class="num neg">−4.78%</td><td class="num neg">−3.18%</td></tr>
+<tr><td>20260918</td><td>金石亚药</td><td>CRO概念</td><td class="num">1</td><td class="num pos">+4.96%</td><td class="num">9.85%</td><td class="num pos">+4.88%</td><td><span class="tag t-mid">是</span></td><td class="num neg">−9.18%</td><td class="num neg">−8.31%</td><td class="num neg">−8.31%</td></tr>
+<tr><td>20260918</td><td>百花医药</td><td>CRO概念</td><td class="num">3</td><td class="num neg">−1.43%</td><td class="num">3.20%</td><td class="num pos">+4.63%</td><td class="small">否·未达 4%</td><td class="num pos">+7.35%</td><td class="num pos">+8.49%</td><td class="num neg">−0.57%</td></tr>
+<tr><td>20260922</td><td>广合科技</td><td>元件</td><td class="num">2</td><td class="num pos">+7.57%</td><td class="num">10.00%</td><td class="num pos">+2.43%</td><td><span class="tag t-bad">封板</span></td><td class="num neg">−6.00%</td><td class="num neg">−13.17%</td><td class="num neg">−13.62%</td></tr>
+<tr><td>20260922</td><td>超声电子</td><td>元件</td><td class="num">4</td><td class="num neg">−0.79%</td><td class="num">−0.91%</td><td class="num">−0.12%</td><td class="small">否·低开</td><td class="num pos">+8.93%</td><td class="num neg">−11.17%</td><td class="num neg">−6.77%</td></tr>
+<tr><td>20260929</td><td>九阳股份</td><td>小家电</td><td class="num">1</td><td class="num pos">+6.97%</td><td class="num">9.97%</td><td class="num pos">+3.00%</td><td><span class="tag t-bad">封板</span></td><td class="num pos">+10.04%</td><td class="num pos">+33.19%</td><td class="num pos">+55.55%</td></tr>
+<tr><td>20260929</td><td>众泰汽车</td><td>汽车整车</td><td class="num">2</td><td class="num neg">−1.34%</td><td class="num">−0.89%</td><td class="num pos">+0.45%</td><td class="small">否·低开</td><td class="num pos">+1.80%</td><td class="num neg">−3.60%</td><td class="num neg">−9.01%</td></tr>
+<tr><td>20261008</td><td>古越龙山</td><td>饮料制造</td><td class="num">1</td><td class="num neg">−3.18%</td><td class="num">−0.65%</td><td class="num pos">+2.53%</td><td class="small">否·低开</td><td class="num neg">−4.35%</td><td class="num neg">−15.26%</td><td class="num neg">−22.97%</td></tr>
+<tr><td>20261008</td><td>阳光乳业</td><td>饮料制造</td><td class="num">2</td><td class="num neg">−5.45%</td><td class="num">−2.15%</td><td class="num pos">+3.30%</td><td class="small">否·低开</td><td class="num pos">+5.25%</td><td class="num pos">+9.95%</td><td class="num pos">+32.99%</td></tr>
+<tr><td>20261008</td><td>贝瑞基因</td><td>医疗服务</td><td class="num">1</td><td class="num pos">+10.03%</td><td class="num">10.03%</td><td class="num">0.00%</td><td><span class="tag t-bad">封板</span></td><td class="num neg">−5.52%</td><td class="num neg">−7.19%</td><td class="num neg">−8.03%</td></tr>
+<tr><td>20261008</td><td>南华生物</td><td>医疗服务</td><td class="num">2</td><td class="num">+0.40%</td><td class="num">−1.05%</td><td class="num neg">−1.45%</td><td class="small">否·高开后回落</td><td class="num neg">−4.07%</td><td class="num neg">−13.59%</td><td class="num neg">−17.17%</td></tr>
+<tr><td>20261008</td><td>昭衍新药</td><td>生物疫苗</td><td class="num">1</td><td class="num">+0.73%</td><td class="num">1.97%</td><td class="num pos">+1.24%</td><td class="small">否·未达 4%</td><td class="num pos">+4.64%</td><td class="num pos">+0.30%</td><td class="num pos">+0.76%</td></tr>
+<tr><td>20261008</td><td>百普赛斯</td><td>生物制品</td><td class="num">1</td><td class="num neg">−2.18%</td><td class="num">−10.63%</td><td class="num neg">−8.46%</td><td class="small">否·开盘即崩</td><td class="num neg">−3.07%</td><td class="num neg">−10.44%</td><td class="num neg">−18.98%</td></tr>
+<tr><td>20261008</td><td>美诺华</td><td>辅助生殖</td><td class="num">2</td><td class="num">+1.43%</td><td class="num">−0.87%</td><td class="num neg">−2.31%</td><td class="small">否·高开后回落</td><td class="num pos">+0.39%</td><td class="num neg">−10.23%</td><td class="num neg">−17.71%</td></tr>
+<tr><td>20261009</td><td>国新能源</td><td>燃气</td><td class="num">1</td><td class="num pos">+9.63%</td><td class="num">−1.60%</td><td class="num neg">−11.23%</td><td class="small">否·高开跳水</td><td class="num neg">−3.53%</td><td class="num neg">−1.09%</td><td class="num neg">−4.89%</td></tr>
+<tr><td>20261009</td><td>领湃科技</td><td>电池</td><td class="num">1</td><td class="num pos">+9.68%</td><td class="num">13.79%</td><td class="num pos">+4.11%</td><td><span class="tag t-mid">是</span></td><td class="num pos">+7.88%</td><td class="num pos">+2.37%</td><td class="num pos">+1.79%</td></tr>
+<tr><td>20261009</td><td>尚水智能</td><td>电池</td><td class="num">2</td><td class="num neg">−2.88%</td><td class="num">5.88%</td><td class="num pos">+8.76%</td><td><span class="tag t-mid">是</span></td><td class="num neg">−6.24%</td><td class="num neg">−12.26%</td><td class="num neg">−21.81%</td></tr>
+<tr><td>20261009</td><td>金银河</td><td>电池</td><td class="num">3</td><td class="num neg">−3.44%</td><td class="num">−4.26%</td><td class="num neg">−0.82%</td><td class="small">否·低开</td><td class="num pos">+1.71%</td><td class="num neg">−8.71%</td><td class="num neg">−13.72%</td></tr>
+<tr><td>20261009</td><td>安泰集团</td><td>煤炭开采加工</td><td class="num">1</td><td class="num">+1.45%</td><td class="num">−2.33%</td><td class="num neg">−3.78%</td><td class="small">否·高开后回落</td><td class="num pos">+5.06%</td><td class="num pos">+20.83%</td><td class="num pos">+10.72%</td></tr>
+<tr><td>20261009</td><td>招商南油</td><td>港口航运</td><td class="num">2</td><td class="num">+0.20%</td><td class="num">−0.81%</td><td class="num neg">−1.01%</td><td class="small">否·高开后回落</td><td class="num neg">−11.16%</td><td class="num neg">−8.52%</td><td class="num neg">−20.89%</td></tr>
+<tr><td>20261012</td><td>科恒股份</td><td>电池</td><td class="num">2</td><td class="num neg">−5.32%</td><td class="num">−3.36%</td><td class="num pos">+1.96%</td><td class="small">否·低开</td><td class="num neg">−6.95%</td><td class="num neg">−12.74%</td><td class="num neg">−17.28%</td></tr>
+</tbody>
+</table>
+<p class="small">«跳空» = 开盘价相对前收；«盘初 5min» = 09:35 涨幅 − 跳空。「盘中确认」要求三者同时成立：09:35 涨幅 ≥ 4%、盘初 5min &gt; 0（站上开盘）、未封板。</p>
+
+<h3>3.2 确认与未确认的收益对照</h3>
+<table>
+<thead><tr><th>分组</th><th class="num">n</th><th class="num">T+1</th><th class="num">T+1 胜率</th><th class="num">T+3</th><th class="num">T+5</th><th>判断</th></tr></thead>
+<tbody>
+<tr><td><b>计划全体</b></td><td class="num">23</td><td class="num neg">−0.29%</td><td class="num">52.2%</td><td class="num neg">−2.92%</td><td class="num neg">−4.04%</td><td>中位 T+1 +0.39%，均值被少数大跌拉低</td></tr>
+<tr><td>盘中确认</td><td class="num">4</td><td class="num neg">−2.37%</td><td class="num neg">25.0%</td><td class="num neg">−5.74%</td><td class="num neg">−7.88%</td><td><span class="tag t-bad">反而更差</span>仅 1 只正收益</td></tr>
+<tr><td>盘中未确认</td><td class="num">19</td><td class="num pos">+0.14%</td><td class="num">57.9%</td><td class="num neg">−2.33%</td><td class="num neg">−3.23%</td><td><span class="tag t-ok">相对更好</span>但 T+5 仍为负</td></tr>
+<tr><td>09:35 已封板</td><td class="num">3</td><td class="num neg">−0.49%</td><td class="num">33.3%</td><td class="num pos">+4.28%</td><td class="num pos">+11.30%</td><td><span class="tag t-mid">买不进</span>九阳股份一只 +55% 撑起</td></tr>
+<tr><td>可成交（未封板）</td><td class="num">20</td><td class="num neg">−0.26%</td><td class="num">55.0%</td><td class="num neg">−4.00%</td><td class="num neg">−6.34%</td><td>去掉不可成交的幻想后更差</td></tr>
+<tr><td><b>rank1（板块内第 1）</b></td><td class="num">10</td><td class="num pos">+0.33%</td><td class="num">—</td><td class="num pos">+1.29%</td><td class="num pos">+1.73%</td><td><span class="tag t-mid">全靠九阳</span>剔除后 −0.75 / −2.25 / −4.25</td></tr>
+<tr><td>rank1 剔除九阳股份</td><td class="num">9</td><td class="num neg">−0.75%</td><td class="num">—</td><td class="num neg">−2.25%</td><td class="num neg">−4.25%</td><td>buy-and-hold 口径下仍是负</td></tr>
+<tr><td>rank2</td><td class="num">10</td><td class="num neg">−2.80%</td><td class="num">—</td><td class="num neg">−6.87%</td><td class="num neg">−8.92%</td><td>中位数 −3.00%，非单票拖累</td></tr>
+</tbody>
+</table>
+
+<div class="note">
+<p><b>怎么读这张表。</b>4 个确认样本的 −2.37% 不能当作「确认有害」的证据——它没有统计效力。
+真正有意义的是：<b>它至少没有表现出「确认 = 更可靠」</b>。如果 09:35 确认真的有筛选价值，
+这里应该看到确认组显著优于未确认组，但方向恰好相反。这与第四节 695 个样本的结论一致。</p>
+</div>
+
+<h2>四、把样本放大到 695：盘中确认到底有没有信息量</h2>
+
+<p>计划层只有 23 个样本，不够。于是把「盘前条件」退化为<b>纯价格口径</b>（昨日归一涨幅 ≥ 7%、剔除连板中段），
+在<b>全市场 3552 只</b>上重建候选池，15 天共 <b>695 个</b>观测——比计划层大 30 倍，且完全不受板块成员缓存覆盖的影响。</p>
+
+<div class="grid">
+  <div class="kpi"><div class="lb">条件池样本</div><div class="vl">695</div><div class="nt">15 天，日均 46.3 只</div></div>
+  <div class="kpi"><div class="lb">盘中确认率</div><div class="vl">10.2%</div><div class="nt">71 只；计划层 17.4%，因计划票昨日涨停占比更高</div></div>
+  <div class="kpi"><div class="lb">09:35 封板率</div><div class="vl">10.4%</div><div class="nt">72 只，纸面上算收益、实际买不进</div></div>
+  <div class="kpi"><div class="lb">条件池 T+1 超额</div><div class="vl neg">−0.50%</div><div class="nt">t=−1.16；基准 = 全市场 13,515 个 09:35 可买样本</div></div>
+</div>
+
+<table>
+<thead><tr><th>分组</th><th class="num">n</th><th class="num">T+1</th><th class="num">超额</th><th class="num">t</th><th class="num">T+3</th><th class="num">T+5</th></tr></thead>
+<tbody>
+<tr><td>条件池全体</td><td class="num">695</td><td class="num neg">−0.18%</td><td class="num neg">−0.50%</td><td class="num">−1.16</td><td class="num neg">−1.33%</td><td class="num neg">−2.58%</td></tr>
+<tr><td><b>盘中确认</b></td><td class="num">71</td><td class="num neg">−0.51%</td><td class="num neg">−0.30%</td><td class="num">−0.24</td><td class="num neg">−1.26%</td><td class="num neg">−3.59%</td></tr>
+<tr><td>盘中未确认</td><td class="num">624</td><td class="num neg">−0.14%</td><td class="num neg">−0.64%</td><td class="num">−1.39</td><td class="num neg">−1.33%</td><td class="num neg">−2.47%</td></tr>
+<tr><td>09:35 封板</td><td class="num">72</td><td class="num pos">+0.96%</td><td class="num pos">+0.05%</td><td class="num">0.03</td><td class="num pos">+0.26%</td><td class="num neg">−2.41%</td></tr>
+<tr><td>可成交（未封板）</td><td class="num">623</td><td class="num neg">−0.31%</td><td class="num neg">−0.56%</td><td class="num">−1.28</td><td class="num neg">−1.51%</td><td class="num neg">−2.60%</td></tr>
+</tbody>
+</table>
+
+<p><b>确认组与未确认组的差距只有 0.34pp（t=0.31）。</b>
+换句话说，把「09:35 涨幅 ≥ 4% 且站上开盘」当成第二道筛子，在 695 个样本里<b>等于随机</b>。</p>
+
+<h3>4.1 更糟的是：09:35 涨幅越高，可成交样本的后续越差</h3>
+<table>
+<thead><tr><th>09:35 涨幅</th><th class="num">n</th><th class="num">T+1</th><th class="num">T+3</th><th class="num">T+5</th><th class="num">T+1 超额</th><th class="num">t</th></tr></thead>
+<tbody>
+<tr><td>−99 ~ 0%</td><td class="num">366</td><td class="num neg">−0.04%</td><td class="num neg">−1.19%</td><td class="num neg">−2.14%</td><td class="num neg">−0.44%</td><td class="num">−0.77</td></tr>
+<tr><td>0 ~ 2%</td><td class="num">104</td><td class="num neg">−0.47%</td><td class="num neg">−2.05%</td><td class="num neg">−3.44%</td><td class="num neg">−0.96%</td><td class="num">−1.25</td></tr>
+<tr><td>2 ~ 4%</td><td class="num">69</td><td class="num neg">−1.07%</td><td class="num neg">−1.70%</td><td class="num neg">−2.49%</td><td class="num neg">−2.32%</td><td class="num neg">−2.84</td></tr>
+<tr><td>4 ~ 6%</td><td class="num">48</td><td class="num neg">−1.09%</td><td class="num neg">−2.95%</td><td class="num neg">−4.40%</td><td class="num neg">−1.16%</td><td class="num">−1.15</td></tr>
+<tr><td>6 ~ 9.5%</td><td class="num">33</td><td class="num neg">−1.06%</td><td class="num neg">−2.77%</td><td class="num neg">−5.36%</td><td class="num neg">−0.98%</td><td class="num">−0.69</td></tr>
+<tr><td>≥ 9.5%（封板）</td><td class="num">75</td><td class="num pos">+1.32%</td><td class="num pos">+0.98%</td><td class="num neg">−1.32%</td><td class="num pos">+0.37%</td><td class="num">0.23</td></tr>
+</tbody>
+</table>
+<p class="small">除封板档外，<b>单调递减</b>：09:35 涨得越多，T+1/T+3/T+5 越差。封板档虽为正，但 09:35 已涨停，买不进。</p>
+
+<h2>五、归因：分水岭是隔夜跳空，不是 09:35 涨幅</h2>
+
+<p>
+<code>09:35 涨幅 = 隔夜跳空 + 开盘后 5 分钟涨幅</code>。V9 把两者相加当成一个信号用，
+但这篇数据显示<b>两者的信息价值完全相反</b>：一个单调有效，一个几乎为零。
+</p>
+
+<h3>5.1 隔夜跳空（gapOpen）：单调，且高开段显著为负</h3>
+<table>
+<thead><tr><th>开盘相对前收</th><th class="num">n</th><th class="num">T+1</th><th class="num">T+1 胜率</th><th class="num">T+3</th><th class="num">T+5</th><th class="num">T+1 超额</th><th class="num">t</th></tr></thead>
+<tbody>
+<tr><td>≤ −2%（明显低开）</td><td class="num">109</td><td class="num">+0.03%</td><td class="num">46.8%</td><td class="num neg">−2.16%</td><td class="num neg">−2.94%</td><td class="num pos">+0.36%</td><td class="num">0.34</td></tr>
+<tr><td><b>−2% ~ 0（低开/平开）</b></td><td class="num">176</td><td class="num pos">+0.35%</td><td class="num">45.5%</td><td class="num neg">−0.57%</td><td class="num neg">−2.06%</td><td class="num pos">+0.68%</td><td class="num">1.30</td></tr>
+<tr><td>0 ~ +2%（微幅高开）</td><td class="num">207</td><td class="num neg">−0.63%</td><td class="num">42.5%</td><td class="num neg">−1.42%</td><td class="num neg">−2.47%</td><td class="num neg">−0.74%</td><td class="num">−1.29</td></tr>
+<tr><td>+2% ~ +5%（高开）</td><td class="num">113</td><td class="num neg">−1.09%</td><td class="num neg">36.3%</td><td class="num neg">−1.77%</td><td class="num neg">−3.01%</td><td class="num neg">−1.61%</td><td class="num neg">−2.13</td></tr>
+<tr><td>&gt; +5%（大幅高开）</td><td class="num">90</td><td class="num pos">+0.71%</td><td class="num">50.0%</td><td class="num neg">−1.02%</td><td class="num neg">−2.88%</td><td class="num">+0.12%</td><td class="num">0.08</td></tr>
+</tbody>
+</table>
+<p class="small">&gt;+5% 档的 +0.71% 主要来自 09:35 已封板的票（该档 90 只里 54 只封板）；<b>只看可成交样本，该档为 −0.86%</b>。</p>
+
+<h3>5.2 开盘后 5 分钟（intra5）：五档全平，没有一处显著</h3>
+<table>
+<thead><tr><th>开盘后 5 分钟</th><th class="num">n</th><th class="num">T+1</th><th class="num">T+3</th><th class="num">T+5</th><th class="num">T+1 超额</th><th class="num">t</th></tr></thead>
+<tbody>
+<tr><td>≤ −1%</td><td class="num">290</td><td class="num neg">−0.27%</td><td class="num neg">−1.44%</td><td class="num neg">−2.65%</td><td class="num neg">−0.54%</td><td class="num">−0.98</td></tr>
+<tr><td>−1% ~ 0</td><td class="num">77</td><td class="num neg">−0.45%</td><td class="num neg">−2.13%</td><td class="num neg">−2.42%</td><td class="num neg">−1.19%</td><td class="num">−1.47</td></tr>
+<tr><td>0 ~ +1%</td><td class="num">114</td><td class="num pos">+0.14%</td><td class="num neg">−0.95%</td><td class="num neg">−1.83%</td><td class="num neg">−0.46%</td><td class="num">−0.47</td></tr>
+<tr><td>+1% ~ +3%</td><td class="num">122</td><td class="num neg">−0.32%</td><td class="num neg">−1.67%</td><td class="num neg">−3.54%</td><td class="num neg">−0.18%</td><td class="num">−0.20</td></tr>
+<tr><td>&gt; +3%</td><td class="num">92</td><td class="num pos">+0.12%</td><td class="num neg">−0.32%</td><td class="num neg">−2.16%</td><td class="num">+0.00%</td><td class="num">0.01</td></tr>
+</tbody>
+</table>
+
+<div class="good">
+<p><b>这就是本篇最硬的一条：</b>V9 的核心信号 <code>chg0935 ≥ 4%</code> 把「跳空」和「盘初动能」混在一起，
+而真正有区分度的是前者。后者五档超额从 −1.19% 到 +0.00%，<b>没有任何一档的 |t| 超过 1.5</b>。
+换句话说，「09:35 还在往上冲」这件事，本身不说明任何问题。</p>
+</div>
+
+<h2>六、V9 的甜蜜区，恰好是全场最差的格子</h2>
+<p>把跳空 × 盘初动能做成 3×3，每个格子的 T+1 超额与 t 值：</p>
+
+<table>
+<thead><tr><th>—</th><th>盘初走弱（&lt;0）</th><th>盘初温和走强（0~+2%）</th><th>盘初强势（≥+2%）</th></tr></thead>
+<tbody>
+<tr>
+  <td><b>低开（&lt;0）</b></td>
+  <td class="num">n=157<br><span class="neg">−0.08%</span> (t −0.12)</td>
+  <td class="num">n=80<br><span class="pos">+0.11%</span> (t 0.12)</td>
+  <td class="num">n=48<br><span class="pos">+2.27%</span> (t 1.61)</td>
+</tr>
+<tr>
+  <td><b>平/微高开（0~+2%）</b></td>
+  <td class="num">n=122<br><span class="neg">−0.56%</span> (t −0.89)</td>
+  <td class="num" style="background:#2e1e1e;border-color:#5c2a2a"><b>n=45<br><span class="neg">−2.74%</span> (t −3.38)</b></td>
+  <td class="num">n=40<br><span class="pos">+0.46%</span> (t 0.33)</td>
+</tr>
+<tr>
+  <td><b>高开 ≥ +2%</b></td>
+  <td class="num">n=88<br><span class="neg">−1.32%</span> (t −1.37)</td>
+  <td class="num">n=66<br><span class="neg">−0.10%</span> (t −0.06)</td>
+  <td class="num">n=49<br><span class="pos">+0.76%</span> (t 0.75)</td>
+</tr>
+</tbody>
+</table>
+
+<div class="warn">
+<p><b>标红那一格，是 V9 画像里最标准的一只票：</b>昨日涨停、今日小幅高开 0~2%、09:35 再涨 0~2%（合计 0~4%）、
+未封板、可成交、看起来「温和放量、不温不火」。n=45，T+1 超额 <b>−2.74%，t=−3.38</b>——
+9 个格子里唯一在统计上站得住的负 alpha。</p>
+<p>它的邻居「高开+走弱」也差（−1.32%），而唯一明显正的是「<b>低开 + 盘初强势拉起</b>」（+2.27%，t=1.61）。
+这两条合起来讲的其实是同一件事：<b>钱是在「分歧转一致」里赚的，不是在「一致再一致」里赚的</b>。</p>
+</div>
+
+<h3>6.1 稳健性：不是被极端值带偏的</h3>
+<p>上面几格都做了去极值复核（绝对收益口径，非超额）：</p>
+<table>
+<thead><tr><th>分组</th><th class="num">n</th><th class="num">均值</th><th class="num">中位数</th><th class="num">去掉最大最小后均值</th><th class="num">上涨占比</th><th>结论</th></tr></thead>
+<tbody>
+<tr><td>平/微高开 + 温和走强</td><td class="num">45</td><td class="num neg">−2.12%</td><td class="num neg">−1.71%</td><td class="num neg">−1.95%</td><td class="num neg">37.8%</td><td><span class="tag t-bad">稳健为负</span></td></tr>
+<tr><td>2% ≤ 09:35 &lt; 4%（可成交）</td><td class="num">69</td><td class="num neg">−1.07%</td><td class="num neg">−0.73%</td><td class="num neg">−1.03%</td><td class="num">44.9%</td><td><span class="tag t-bad">稳健为负</span></td></tr>
+<tr><td>昨日涨停 + 2~4%</td><td class="num">56</td><td class="num neg">−1.24%</td><td class="num neg">−0.74%</td><td class="num neg">−1.20%</td><td class="num">42.9%</td><td><span class="tag t-bad">稳健为负</span></td></tr>
+<tr><td>低开 + 盘初 ≥ +2%（可成交）</td><td class="num">47</td><td class="num pos">+1.48%</td><td class="num pos">+0.31%</td><td class="num pos">+1.32%</td><td class="num">51.1%</td><td><span class="tag t-ok">方向为正</span>中位数偏弱</td></tr>
+</tbody>
+</table>
+<p class="small">四条都通过了去极值检验，说明不是一两只票造成的。但「低开+盘初拉起」的中位数只有 +0.31%，胜率 51.1%——
+它是「略微正」而不是「显著正」，这与 t=1.61 一致。</p>
+
+<h2>七、规则对比：R0–R7 在同一池子里的表现</h2>
+<p>全部在 623 个「09:35 可成交」样本上，按日配对超额（同日基准相减，避免某一天的大盘把均值带偏）：</p>
+
+<table>
+<thead><tr><th>规则</th><th class="num">n</th><th class="num">T+1</th><th class="num">T+1 超额</th><th class="num">t</th><th class="num">T+3 超额</th><th class="num">T+5 超额</th></tr></thead>
+<tbody>
+<tr><td>R0 现行 V9：09:35 ≥ 4% 才买</td><td class="num">84</td><td class="num neg">−0.68%</td><td class="num neg">−0.45%</td><td class="num">−0.45</td><td class="num neg">−2.04%</td><td class="num neg">−3.91%</td></tr>
+<tr><td>R1 盘前命中即买（不看盘中）</td><td class="num">623</td><td class="num neg">−0.31%</td><td class="num neg">−0.47%</td><td class="num">−1.09</td><td class="num neg">−1.60%</td><td class="num neg">−2.70%</td></tr>
+<tr><td>R2 只买 09:35 &lt; 0（低开）</td><td class="num">366</td><td class="num neg">−0.04%</td><td class="num neg">−0.35%</td><td class="num">−0.64</td><td class="num neg">−1.60%</td><td class="num neg">−2.44%</td></tr>
+<tr><td>R3 只买 09:35 &lt; 2%</td><td class="num">470</td><td class="num neg">−0.13%</td><td class="num neg">−0.52%</td><td class="num">−1.02</td><td class="num neg">−1.78%</td><td class="num neg">−2.71%</td></tr>
+<tr><td>R4 只买 2% ≤ 09:35 &lt; 4%</td><td class="num">69</td><td class="num neg">−1.07%</td><td class="num neg">−2.23%</td><td class="num neg">−2.95</td><td class="num neg">−2.15%</td><td class="num neg">−3.45%</td></tr>
+<tr><td>R5 昨日涨停 + 09:35 &lt; 0</td><td class="num">258</td><td class="num pos">+0.18%</td><td class="num neg">−0.10%</td><td class="num">−0.19</td><td class="num neg">−1.10%</td><td class="num neg">−1.88%</td></tr>
+<tr><td>R6 昨日涨停 + 09:35 &lt; 2%</td><td class="num">328</td><td class="num pos">+0.11%</td><td class="num neg">−0.28%</td><td class="num">−0.58</td><td class="num neg">−1.25%</td><td class="num neg">−2.08%</td></tr>
+<tr><td>R7 昨日涨停 + 09:35 ≥ 4%</td><td class="num">78</td><td class="num neg">−0.71%</td><td class="num neg">−0.72%</td><td class="num">−0.74</td><td class="num neg">−2.34%</td><td class="num neg">−4.38%</td></tr>
+</tbody>
+</table>
+
+<div class="note">
+<p><b>三点读法。</b></p>
+<p>① <b>R0 对 R1 几乎没有差别</b>（−0.45% vs −0.47%）——盘中加一道 ≥4% 的闸门，效果等于没加。</p>
+<p>② <b>R4 是唯一的显著负项</b>（−2.23%，t=−2.95）。2~4% 这个「差一点就过线」的区间是坑，
+现行的 4% 门槛<b>无意中避开了它</b>。所以千万不要因为「信号太少」把门槛往下调。</p>
+<p>③ <b>15 天里没有任何一条规则跑赢基准</b>。最好的 R5 也只是 −0.10%（t=−0.19，等于打平）。
+这说明问题不在「怎么筛」，而在「这个池子本身在这段时间没有 alpha」——与《优化方向地图》D1 的方向一致，
+但幅度更悲观。</p>
+</div>
+
+<h2>八、两份真实线上计划的复盘</h2>
+<p>只有 <code>data/plan/20261008.json</code>、<code>20261013.json</code> 是实时链路真实产出的，其余都是离线重放。</p>
+
+<table>
+<thead><tr><th>计划日</th><th>计划夜</th><th class="num">标的</th><th class="num">09:35 确认</th><th class="num">T+1 均值</th><th class="num">同日基准</th><th class="num">超额</th><th>备注</th></tr></thead>
+<tbody>
+<tr><td>20261008</td><td>20260930（节前夜）</td><td class="num">5</td><td class="num">0</td><td class="num neg">−0.81%</td><td class="num neg">−1.00%</td><td class="num pos">+0.19%</td><td>基本持平；贝瑞基因 09:35 封板不可买</td></tr>
+<tr><td>20261014</td><td>20261013</td><td class="num">7</td><td class="num">1</td><td class="num neg">−7.63%</td><td class="num neg">−3.82%</td><td class="num neg">−3.81%</td><td><b>大盘系统性下跌日，计划票跌幅是基准的 2 倍</b></td></tr>
+</tbody>
+</table>
+
+<p>
+20261014 这一天值得单独看：7 只全部下跌（−0.26% ~ −15.62%），而当天全市场基准是 −3.82%。
+计划票的<b>高 beta 被完整放大</b>——这正是《优化方向地图》D7（组合层同板块暴露上限、按 beta 反向定权）要解决的问题：
+当天 7 只里 3 只来自「染料」、3 只来自「冰雪产业」，板块集中度极高。
+</p>
+
+<h2>九、优化方向（按证据强度排序）</h2>
+
+<table>
+<thead><tr><th>#</th><th>方向</th><th>证据</th><th>建议</th></tr></thead>
+<tbody>
+<tr>
+  <td><b>P0</b></td>
+  <td><b>把「追 09:35 涨幅」换成「限制隔夜跳空」</b><br>
+  <span class="small">V9 的 <code>chg0935Min=4</code> 改为 <code>gapOpenMax≈0</code>，或两者并存但以跳空为主</span></td>
+  <td><span class="tag t-ok">强</span>695 样本，跳空五档单调；高开 +2~+5% 的 t=−2.13；盘初五档全不显著</td>
+  <td>唯一一条在 15 天窗口里站得住的改动。与 D1（不追高开）同向，且给出了阈值：<b>0% 以上就别追</b></td>
+</tr>
+<tr>
+  <td><b>P1</b></td>
+  <td><b>绝对不要下调 <code>chg0935Min</code></b><br>
+  <span class="small">尤其是调到 2~4% 区间</span></td>
+  <td><span class="tag t-ok">强</span>2~4% 档超额 −2.23%（t=−2.95）；「平/微高开+温和走强」格子 −2.74%（t=−3.38）</td>
+  <td>如果一定要动，方向是<b>提高</b>或<b>改成条件组合</b>（低开 + 盘初拉起），不是降低</td>
+</tr>
+<tr>
+  <td><b>P2</b></td>
+  <td><b>计划层优先 rank1</b><br>
+  <span class="small">板块内排名第 1 的标的单独加权</span></td>
+  <td><span class="tag t-mid">弱</span>n=10；均值被九阳一只撑起（剔除后 −0.75/−2.25/−4.25）；中位数 −0.89% vs rank2 −3.00%</td>
+  <td>方向与「龙头」直觉一致，但 10 个样本、5 个计划夜。<b>先扩样再改配置</b>，最多作为观察项埋点</td>
+</tr>
+<tr>
+  <td><b>P3</b></td>
+  <td><b>组合层：同板块不超过 2 只</b></td>
+  <td><span class="tag t-mid">中</span>20261014 单日 3+3 只集中在两个板块，超额 −3.81%</td>
+  <td>与 D7 合并执行，成本低、不依赖新数据</td>
+</tr>
+<tr>
+  <td><b>P4</b></td>
+  <td><b>修数据：09:35 采集已断供</b></td>
+  <td><span class="tag t-bad">阻塞</span>20260923 之后缓存无分时字段；本次靠新浪 5 分钟临时回补</td>
+  <td>把「新浪 5 分钟 → 09:35 快照」固化成日常采集，并加一条「当日 09:35 覆盖率 &lt; 80% 就告警」的断言</td>
+</tr>
+<tr>
+  <td>—</td>
+  <td>继续调 heat / mv / rank 键序</td>
+  <td><span class="tag t-bad">已被否定</span>14 组配置 DSR 全 &lt; 0.5（见方向地图 D4）</td>
+  <td>本次数据再次印证：问题不在选股阈值。<b>不建议</b></td>
+</tr>
+</tbody>
+</table>
+
+<div class="good">
+<p><b>如果只做一件事：</b>把执行条件从「09:35 涨幅 ≥ 4%（站上开盘、未封板）」改成
+「<b>隔夜跳空 ≤ 0 且在 09:35 前没有被砸下去</b>」。前者在 695 个样本里等价于随机，
+后者在同样的样本里把 T+1 从 −0.47% 拉到 −0.10%，是本次唯一方向明确、样本够大的改进。</p>
+<p>注意它仍然<b>没有跑赢基准</b>——所以这是「少亏」而不是「转正」。要让这条链路真正转正，
+还得回到《优化方向地图》的 D2（持有期）与 D7（组合层），而不是继续在选股条件上加参数。</p>
+</div>
+
+<h2>十、局限（这一段请不要跳过）</h2>
+
+<table>
+<thead><tr><th>局限</th><th>影响</th><th>怎么补救</th></tr></thead>
+<tbody>
+<tr><td>窗口只有 15 个交易日，且处于小盘急跌段</td><td>所有绝对收益为负；超额的方向可信，<b>幅度不可外推</b></td><td>把同一套脚本回放到 2024–2026 全部有 09:35 的 78 个交易日</td></tr>
+<tr><td>离线计划 8/15 天零产出</td><td>计划层命中率（17.4%）不代表线上</td><td>修 <code>v8/cache</code> 板块成员覆盖；或改用实时链路落盘</td></tr>
+<tr><td>09:35 由 5 分钟线重建，误差中位 0.1pp、尾部 1.4pp</td><td>门槛附近的个别标的会翻转</td><td>结论一律看分档均值；单票判定需回原始快照复核</td></tr>
+<tr><td>条件池用纯价格口径，未含 dde / heat / mv</td><td>与真实计划的个股门槛不完全等价</td><td>方向可迁移，具体阈值需在含资金流的数据上重测</td></tr>
+<tr><td>rank1 结论 n=10</td><td>极易过拟合</td><td>先埋点观察，不写进配置</td></tr>
+<tr><td>盘中「确认」缺 09:33 的 delta 与板块 09:35 排名</td><td>与完整 V9 口径有差</td><td>用 <code>aboveOpen</code> 代替 delta；板块条件用「计划夜候选」代理</td></tr>
+</tbody>
+</table>
+
+<p class="src" style="margin-top:36px;padding-top:18px;border-top:1px solid var(--line)">
+数据与脚本：<code>scratch/fetch-sina5-all.js</code>（全市场 5 分钟抓取）、
+<code>scratch/lib-intraday.js</code>（09:35 快照与收益）、
+<code>scratch/analysis-final.js</code>、<code>scratch/analysis-deep.js</code>、
+<code>scratch/analysis-cross.js</code>、<code>scratch/analysis-rules.js</code>、
+<code>scratch/analysis-attrib.js</code>；
+中间结果 <code>scratch/analysis-final.json</code>、<code>analysis-deep.json</code>、
+<code>analysis-cross.json</code>、<code>analysis-rules.json</code>、<code>analysis-attrib.json</code>。
+</p>
+
+</div>
+</body>
+</html>
