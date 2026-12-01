@@ -41,3 +41,4 @@ v9/kline-cache.json
 
 # 行情抓包日志
 market/capture/
+data/tdx-feed/
