@@ -99,7 +99,9 @@ async function sync(opts) {
   }, pool.clients.length);
   const ok = results.filter((r) => r && !r.__error);
   const ref = ok.reduce((a, b) => (b.dates && !a ? b : a), null);
-  const dates = ref ? ref.dates.slice(-KEEP) : [];
+  const dates = prev && Array.isArray(prev.dates) && prev.dates.length
+    ? prev.dates.slice(-KEEP)
+    : (ref ? ref.dates.slice(-KEEP) : []);
   const byCode = prev ? Object.assign({}, prev.codes) : {};
   let added = 0;
   for (const r of ok) {
@@ -108,7 +110,9 @@ async function sync(opts) {
     delete r.dates;
     byCode[r.code] = r; added += 1;
   }
-  const stamp = DATE || (ref && ref.dates[ref.dates.length - 1]) || stamp0;
+  const actual = ref && ref.dates.length ? ref.dates[ref.dates.length - 1] : null;
+  if (DATE && actual && DATE !== actual) console.warn("警告: --date " + DATE + " 与行情最后交易日 " + actual + " 不一致，按 " + actual + " 落盘");
+  const stamp = actual || DATE || stamp0;
   const out = { date: stamp, generatedAt: new Date().toISOString(), source: "tdx-7709", count: Object.keys(byCode).length, dates, codes: byCode };
   fs.mkdirSync(FEED_DIR, { recursive: true });
   fs.writeFileSync(path.join(FEED_DIR, "daily-" + stamp + ".json"), JSON.stringify(out));
@@ -206,8 +210,8 @@ function blockMetrics(block, daily) {
   };
 }
 
-function scan() {
-  const date = DATE || latestDailyDate();
+function scan(dateArg) {
+  const date = dateArg || DATE || latestDailyDate();
   const daily = loadDaily(date);
   const minute = loadMinute(date);
   const b = loadBlocks(BLOCKS_FILE);
@@ -279,8 +283,7 @@ function scan() {
     const stamp = await sync();
     const d = loadDaily(stamp);
     await syncMinute(stamp, Object.keys(d.codes), CONC);
-    process.argv.push("--date", stamp);
-    scan();
+    scan(stamp);
   } else { console.log("用法: daily | sync | minute | scan"); process.exit(1); }
 })().catch((e) => { console.error("FAILED:", e.message, "\n", e.stack); process.exit(1); });
 
