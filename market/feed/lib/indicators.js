@@ -43,5 +43,23 @@ function indicators(closes) {
     difPrev: n >= 2 ? round(m.dif[n - 2], 4) : null, histPrev: n >= 2 ? round(m.hist[n - 2], 4) : null,
   };
 }
-module.exports = { sma, ema, macd, indicators, round, pct };
+/** 涨跌停幅度：创业板/科创板 20%，其余 10% */
+function limitPctOf(code) { return /^(30|68)/.test(code) ? 20 : 10; }
+/** 涨停价（四舍五入到分） */
+function priceLimit(prevClose, pctVal) { return Math.round(prevClose * (1 + pctVal / 100) * 100) / 100; }
+/** 截至最后一根 K 线的连续涨停天数（允许 -0.35pct 的取整误差） */
+function consecutiveLimitUps(closes, limitPct) {
+  let n = 0;
+  for (let i = closes.length - 1; i > 0; i -= 1) {
+    if (closes[i - 1] > 0 && (closes[i] / closes[i - 1] - 1) * 100 >= limitPct - 0.35) n += 1;
+    else break;
+  }
+  return n;
+}
+/** 分钟索引 → 交易时间（0=09:31，119=11:30，120=13:01，239=15:00） */
+function minuteIndexToTime(idx) {
+  const m = idx < 120 ? 9 * 60 + 31 + idx : 13 * 60 + 1 + (idx - 120);
+  return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+}
+module.exports = { sma, ema, macd, indicators, round, pct, limitPctOf, priceLimit, consecutiveLimitUps, minuteIndexToTime };
 

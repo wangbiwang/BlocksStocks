@@ -3,121 +3,133 @@
  * TDX-only 数据层：零 HTTP、零爬虫，全部走通达信 7709。
  *
  * 用法：
- *   node market/feed/tdx-feed.js sync --date 20261201 [--minute] [--limit 300] [--concurrency 10]
- *   node market/feed/tdx-feed.js scan --date 20261201 [--top 30]
+ *   node market/feed/tdx-feed.js daily  [--date 20261201] [--concurrency 10] [--top 20]
+ *   node market/feed/tdx-feed.js sync   [--date 20261201] [--resume] [--limit N]
+ *   node market/feed/tdx-feed.js minute [--date 20261201] [--limit N]
+ *   node market/feed/tdx-feed.js scan   [--date 20261201] [--top 20] [--require-0935] [--min-boards N]
  *
- * 产物：
- *   data/tdx-feed/daily-<date>.json    全市场日线指标（含最近 60 日收盘序列）
- *   data/tdx-feed/minute-<date>.json   全市场 1 分钟线（240 点：09:31-11:30 / 13:01-15:00）
- *   data/tdx-feed/scan-<date>.json     板块强度 + 个股信号
+ * 产物（data/tdx-feed/）：
+ *   daily-<date>.json   全市场日线指标 + 最近 60 日 close/open/high 序列
+ *   minute-<date>.json  全市场 1 分钟线（240 点）
+ *   scan-<date>.json    市场概况 + 板块强度 + 个股候选
  */
 const fs = require("node:fs");
 const path = require("node:path");
 const ROOT = path.join(__dirname, "..", "..");
 const M = require(path.join(ROOT, "market", "src"));
 const { TdxPool } = require("./lib/pool");
-const { indicators, round, pct } = require("./lib/indicators");
+const { indicators, round, pct, limitPctOf, priceLimit, consecutiveLimitUps, minuteIndexToTime } = require("./lib/indicators");
 const { loadBlocks, inferMarket, isA } = require("./lib/blocks");
 
 const FEED_DIR = path.join(ROOT, "data", "tdx-feed");
 const BLOCKS_FILE = path.join(ROOT, "data", "tdx-blocks.json");
-const arg = (name, def) => {
-  const i = process.argv.indexOf(name);
-  return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : def;
-};
+const arg = (name, def) => { const i = process.argv.indexOf(name); return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : def; };
 const has = (name) => process.argv.includes(name);
 const DATE = arg("--date", "");
 const LIMIT = Number(arg("--limit", "0"));
 const CONC = Number(arg("--concurrency", "10"));
 const TOP = Number(arg("--top", "20"));
+const RESUME = has("--resume");
+const REQUIRE_0935 = has("--require-0935");
+const MIN_BOARDS = Number(arg("--min-boards", "0"));
 const DAILY_BARS = 260;
 const KEEP = 60;
+
 
 function universe() {
   const b = loadBlocks(BLOCKS_FILE);
   const all = new Map();
   for (const list of [b.industry, b.concept, b.style, b.index]) {
-    for (const blk of list) for (const c of blk.members || []) {
-      if (isA(c) && inferMarket(c) !== null) all.set(c, true);
-    }
+    for (const blk of list) for (const c of blk.members || []) if (isA(c) && inferMarket(c) !== null) all.set(c, true);
   }
   const st = new Set();
   for (const blk of b.concept) if (blk.name === "ST板块") for (const c of blk.members || []) st.add(c);
   return [...all.keys()].filter((c) => !st.has(c)).sort();
 }
 
-async function sync() {
+
+async function sync(opts) {
   const codes = universe();
   const list = LIMIT ? codes.slice(0, LIMIT) : codes;
-  console.log("universe:", list.length, "codes");
+  const stamp0 = DATE || new Date().toISOString().slice(0, 10).replace(/-/g, "");
+  let prev = null;
+  if (RESUME) {
+    const p = path.join(FEED_DIR, "daily-" + stamp0 + ".json");
+    if (fs.existsSync(p)) { prev = JSON.parse(fs.readFileSync(p, "utf8")); console.log("resume: 已有", Object.keys(prev.codes).length, "只"); }
+  }
+  const skip = prev ? new Set(Object.keys(prev.codes)) : new Set();
+  const todo = list.filter((c) => !skip.has(c));
+  console.log("universe:", list.length, "todo:", todo.length, "clients:", Math.min(CONC, 12));
   const pool = await new TdxPool(Math.min(CONC, 12)).connect();
-  console.log("clients:", pool.clients.length);
   const t0 = Date.now();
   let done = 0;
-  const results = await pool.run(list, async (client, code) => {
+  const results = await pool.run(todo, async (client, code) => {
     const market = inferMarket(code);
     const bars = await client.getSecurityBars(M.Kline.DAY, market, code, 0, DAILY_BARS);
     if (!bars || bars.length < 30) return null;
     const closes = bars.map((b) => b.close);
+    const opens = bars.map((b) => b.open);
+    const highs = bars.map((b) => b.high);
     const ind = indicators(closes);
     const n = bars.length;
-    const chg = pct(closes[n - 1], closes[n - 2]);
+    const prevClose = n >= 2 ? closes[n - 2] : null;
+    const chg = prevClose ? pct(closes[n - 1], prevClose) : null;
+    const limit = limitPctOf(code);
     const vol = bars[n - 1].vol;
-    const prev5 = closes.slice(-6, -1);
     const vols = bars.slice(-6, -1).map((b) => b.vol);
     const vol5 = vols.length ? vols.reduce((a, b) => a + b, 0) / vols.length : vol;
-    const high5 = Math.max(...prev5);
+    const high5 = n >= 6 ? Math.max(...highs.slice(-6, -1)) : Math.max(...highs);
+    const boards = consecutiveLimitUps(closes, limit);
     done += 1;
-    if (done % 500 === 0) console.log("daily", done + "/" + list.length, ((Date.now() - t0) / 1000).toFixed(0) + "s");
+    if (done % 500 === 0) console.log("daily", done + "/" + todo.length, ((Date.now() - t0) / 1000).toFixed(0) + "s");
     return {
       code, market, name: "",
       dates: bars.map((b) => b.date),
-      closes60: bars.slice(-KEEP).map((b) => b.close),
-      close: ind.close, chg, vol, vol5: Math.round(vol5), volRatio: round(vol / (vol5 || 1), 2),
-      high5: round(high5, 2),
+      closes60: closes.slice(-KEEP), opens60: opens.slice(-KEEP), highs60: highs.slice(-KEEP),
+      close: ind.close, open: round(opens[n - 1], 2), prevClose: round(prevClose, 2), chg,
+      gapPct: prevClose ? round((opens[n - 1] / prevClose - 1) * 100, 2) : null,
+      vol, vol5: Math.round(vol5), volRatio: round(vol / (vol5 || 1), 2),
+      high5: round(high5, 2), breakout5: closes[n - 1] >= high5,
+      limitPct: limit, limitUp: chg !== null && chg >= limit - 0.35,
+      boards, boardFirst: boards === 1,
+      limitPrice: prevClose ? priceLimit(prevClose, limit) : null,
       ma5: ind.ma5, ma10: ind.ma10, ma21: ind.ma21, ma60: ind.ma60, ma5Prev: ind.ma5Prev,
       dif: ind.dif, dea: ind.dea, hist: ind.macdHist, difPrev: ind.difPrev, histPrev: ind.histPrev,
     };
   }, pool.clients.length);
-  await pool.close();
-
   const ok = results.filter((r) => r && !r.__error);
-  const ref = ok.reduce((a, b) => (b.dates && b.dates.length > (a ? a.dates.length : 0) ? b : a), null);
+  const ref = ok.reduce((a, b) => (b.dates && !a ? b : a), null);
   const dates = ref ? ref.dates.slice(-KEEP) : [];
-  const byCode = {};
+  const byCode = prev ? Object.assign({}, prev.codes) : {};
+  let added = 0;
   for (const r of ok) {
-    const map = new Map(r.dates.map((d, i) => [d, r.closes60[i - Math.max(0, r.dates.length - KEEP)] ?? r.closes60[i]]));
-    const aligned = dates.map((d) => (r.dates.includes(d) ? r.closes60[r.dates.indexOf(d) - (r.dates.length - r.closes60.length)] : null));
+    const aligned = (series) => dates.map((d) => { const i = r.dates.indexOf(d); return i >= 0 ? series[i - (r.dates.length - series.length)] : null; });
+    r.closes60 = aligned(r.closes60); r.opens60 = aligned(r.opens60); r.highs60 = aligned(r.highs60);
     delete r.dates;
-    r.closes60 = aligned;
-    byCode[r.code] = r;
+    byCode[r.code] = r; added += 1;
   }
+  const stamp = DATE || (ref && ref.dates[ref.dates.length - 1]) || stamp0;
+  const out = { date: stamp, generatedAt: new Date().toISOString(), source: "tdx-7709", count: Object.keys(byCode).length, dates, codes: byCode };
   fs.mkdirSync(FEED_DIR, { recursive: true });
-  const stamp = DATE || (ref && ref.dates[ref.dates.length - 1]) || new Date().toISOString().slice(0, 10).replace(/-/g, "");
-  const out = { date: stamp, generatedAt: new Date().toISOString(), source: "tdx-7709", count: ok.length, dates, codes: byCode };
   fs.writeFileSync(path.join(FEED_DIR, "daily-" + stamp + ".json"), JSON.stringify(out));
-  console.log("daily saved", ok.length, "codes,", ((Date.now() - t0) / 1000).toFixed(1) + "s");
-
-  if (has("--minute")) {
-    await syncMinute(stamp, ok.map((r) => r.code), pool.clients.length);
-  }
+  await pool.close();
+  console.log("daily saved", added, "new /", Object.keys(byCode).length, "total,", ((Date.now() - t0) / 1000).toFixed(1) + "s");
+  return stamp;
 }
 
 async function syncMinute(date, codes, concurrency) {
-  console.log("minute: codes", codes.length, "concurrency", concurrency);
   const hosts = M.tdxServers.localHosts();
   const t0 = Date.now();
   const out = {};
-  let done = 0;
-  let idx = 0;
-  // 通达信服务器对同一连接上的第二个 history_minute_time 不再响应；
-  // 每请求独立连接（握手上限几百毫秒），总耗时反而更低。
+  let done = 0, idx = 0;
+  console.log("minute:", codes.length, "codes,", concurrency, "workers");
   const worker = async () => {
     while (idx < codes.length) {
       const my = idx++;
       const code = codes[my];
       const market = inferMarket(code);
       const rotated = hosts.slice(my % hosts.length).concat(hosts.slice(0, my % hosts.length));
+      // 服务器对同一连接上的第二个 history_minute_time 不再响应：每请求独立连接
       const client = new M.TdxClient({ requestTimeout: 10000, hosts: rotated });
       try {
         await client.connect();
@@ -125,26 +137,31 @@ async function syncMinute(date, codes, concurrency) {
         if (m && m.length >= 60) out[code] = m.map((p) => [round(p.price, 2), p.vol]);
       } catch (e) {
         /* 单只失败跳过 */
-      } finally {
-        try { await client.close(); } catch (e) {}
-      }
+      } finally { try { await client.close(); } catch (e) {} }
       done += 1;
-      if (done % 200 === 0) console.log("minute", done + "/" + codes.length, ((Date.now() - t0) / 1000).toFixed(0) + "s");
+      if (done % 500 === 0) console.log("minute", done + "/" + codes.length, ((Date.now() - t0) / 1000).toFixed(0) + "s");
     }
   };
   await Promise.all(Array.from({ length: Math.min(concurrency, codes.length) }, worker));
-  const ok = Object.keys(out).length;
-  const data = { date, generatedAt: new Date().toISOString(), source: "tdx-7709", count: ok, pointsPerDay: 240, codes: out };
+  const data = { date, generatedAt: new Date().toISOString(), source: "tdx-7709", count: Object.keys(out).length, pointsPerDay: 240, codes: out };
   fs.writeFileSync(path.join(FEED_DIR, "minute-" + date + ".json"), JSON.stringify(data));
-  console.log("minute saved", ok, "codes,", ((Date.now() - t0) / 1000).toFixed(1) + "s");
+  console.log("minute saved", data.count, "codes,", ((Date.now() - t0) / 1000).toFixed(1) + "s");
 }
 
-/** 09:35 = 第 5 个点（索引 4） */
-function chg0935(pts, prevClose) {
-  if (!pts || pts.length < 5 || !prevClose) return null;
-  return pct(pts[4][0], prevClose);
+function loadDaily(date) {
+  const p = path.join(FEED_DIR, "daily-" + date + ".json");
+  if (!fs.existsSync(p)) throw new Error("缺少日线缓存 " + p + "，先跑 sync");
+  return JSON.parse(fs.readFileSync(p, "utf8"));
 }
-const LIMIT_UP = (code) => (/^(30|68)/.test(code) ? 19.8 : 9.8);
+function loadMinute(date) {
+  const p = path.join(FEED_DIR, "minute-" + date + ".json");
+  return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf8")) : null;
+}
+function latestDailyDate() {
+  const files = fs.readdirSync(FEED_DIR).filter((f) => /^daily-\d{8}\.json$/.test(f)).sort();
+  if (!files.length) throw new Error("data/tdx-feed 下没有日线缓存");
+  return files[files.length - 1].slice(6, 14);
+}
 
 function blockMetrics(block, daily) {
   const members = (block.members || []).filter((c) => daily.codes[c]);
@@ -164,49 +181,54 @@ function blockMetrics(block, daily) {
   const n = idx.length;
   if (n < 25) return null;
   const ma5 = idx.slice(-5).reduce((a, b) => a + b, 0) / 5;
-  const ma5Prev = idx.slice(-6, -1).reduce((a, b) => a + b, 0) / 5;
   const ma21 = idx.slice(-21).reduce((a, b) => a + b, 0) / 21;
+  const chg = (idx[n - 1] / idx[n - 2] - 1) * 100;
+  const chg3 = (idx[n - 1] / idx[n - 4] - 1) * 100;
   const chg5 = (idx[n - 1] / idx[n - 6] - 1) * 100;
-  const today = (idx[n - 1] / idx[n - 2] - 1) * 100;
+  const chg10 = (idx[n - 1] / idx[n - 11] - 1) * 100;
   const breadth = members.filter((c) => daily.codes[c].chg > 0).length / members.length * 100;
-  const limitUp = members.filter((c) => daily.codes[c].chg >= LIMIT_UP(c)).length;
+  const bands = { first: 0, second: 0, thirdPlus: 0 };
+  for (const c of members) { const b = daily.codes[c].boards || 0; if (b === 1) bands.first += 1; else if (b === 2) bands.second += 1; else if (b >= 3) bands.thirdPlus += 1; }
+  const limitUp = bands.first + bands.second + bands.thirdPlus;
   const volSum = members.reduce((a, c) => a + daily.codes[c].vol, 0);
   const vol5Sum = members.reduce((a, c) => a + daily.codes[c].vol5, 0);
   const cond = {
     aboveMA21: idx[n - 1] > ma21, maUp: ma5 > ma21, chg5Up: chg5 > 3,
-    breadthOk: breadth >= 55, limitUpOk: limitUp >= 1, todayUp: today > 0.3,
+    breadthOk: breadth >= 55, limitUpOk: limitUp >= 1, todayUp: chg > 0.3, sustained: chg3 > 0.5,
   };
   const score = Object.values(cond).filter(Boolean).length;
   return {
-    name: block.name, code: block.code || null, type: block.type || null, n: members.length, score, cond,
-    idx: round(idx[n - 1], 2), chg: round(today, 2), chg5: round(chg5, 2),
-    ma5: round(ma5, 2), ma21: round(ma21, 2), breadth: round(breadth, 1), limitUp,
-    volRatio: round(volSum / (vol5Sum || 1), 2),
-    members,
+    name: block.name, code: block.code || null, type: block.type || null, n: members.length,
+    score, scoreMax: 7, cond,
+    idx: round(idx[n - 1], 2), chg: round(chg, 2), chg3: round(chg3, 2), chg5: round(chg5, 2), chg10: round(chg10, 2),
+    ma5: round(ma5, 2), ma21: round(ma21, 2), breadth: round(breadth, 1), limitUp, bands,
+    volRatio: round(volSum / (vol5Sum || 1), 2), members,
   };
 }
 
-function loadDaily(date) {
-  const p = path.join(FEED_DIR, "daily-" + date + ".json");
-  if (!fs.existsSync(p)) throw new Error("缺少日线缓存 " + p + "，先跑 sync");
-  return JSON.parse(fs.readFileSync(p, "utf8"));
-}
-function loadMinute(date) {
-  const p = path.join(FEED_DIR, "minute-" + date + ".json");
-  if (!fs.existsSync(p)) return null;
-  return JSON.parse(fs.readFileSync(p, "utf8"));
-}
-
 function scan() {
-  const daily = loadDaily(DATE || fs.readdirSync(FEED_DIR).filter((f) => f.startsWith("daily-")).sort().pop().slice(6, 14));
-  const minute = loadMinute(daily.date);
+  const date = DATE || latestDailyDate();
+  const daily = loadDaily(date);
+  const minute = loadMinute(date);
   const b = loadBlocks(BLOCKS_FILE);
   const blocks = [];
-  for (const blk of b.concept) { const m = blockMetrics(blk, daily); if (m) blocks.push(m); }
-  for (const blk of b.industry) { const m = blockMetrics(blk, daily); if (m) { m.type = m.type || "行业"; blocks.push(m); } }
-  for (const m of blocks) { m.strong = m.score >= 6; m.watch = !m.strong && m.score >= 4; }
-  const strong = blocks.filter((m) => m.strong).sort((a, b2) => b2.chg5 - a.chg5);
-  const watch = blocks.filter((m) => m.watch).sort((a, b2) => b2.score - a.score || b2.chg5 - a.chg5);
+  for (const blk of b.concept) { const m = blockMetrics(blk, daily); if (m) { m.type = m.type || "概念"; blocks.push(m); } }
+  for (const blk of b.industry) { const m = blockMetrics(blk, daily); if (m) { m.type = "行业"; blocks.push(m); } }
+  blocks.sort((a, c) => c.chg5 - a.chg5);
+  blocks.forEach((m, i) => { m.chg5Rank = i + 1; m.rps = round((1 - i / Math.max(1, blocks.length - 1)) * 100, 1); });
+
+  for (const m of blocks) { m.strong = m.score >= 7; m.watch = !m.strong && m.score >= 5; }
+  const strong = blocks.filter((m) => m.strong);
+  const watch = blocks.filter((m) => m.watch);
+
+  const codesAll = Object.keys(daily.codes);
+  const market = {
+    meanChg: round(codesAll.reduce((a, c) => a + (daily.codes[c].chg || 0), 0) / codesAll.length, 2),
+    upRatio: round(codesAll.filter((c) => daily.codes[c].chg > 0).length / codesAll.length * 100, 1),
+    limitUp: codesAll.filter((c) => daily.codes[c].limitUp).length,
+    boards2: codesAll.filter((c) => daily.codes[c].boards === 2).length,
+    boards3: codesAll.filter((c) => daily.codes[c].boards >= 3).length,
+  };
 
   const picks = [];
   const seen = new Set();
@@ -216,33 +238,49 @@ function scan() {
       seen.add(code);
       const d = daily.codes[code];
       if (!d) continue;
-      const limit = LIMIT_UP(code);
-      const canBuy0935 = minute && minute.codes[code] ? chg0935(minute.codes[code], d.close / (1 + d.chg / 100)) : null;
+      const pts = minute && minute.codes[code] ? minute.codes[code] : null;
+      const prevClose = d.prevClose;
+      const chg0935 = pts && prevClose ? pct(pts[4][0], prevClose) : null;
+      const chg1000 = pts && prevClose ? pct(pts[29][0], prevClose) : null;
+      let limitIdx = -1;
+      if (pts && d.limitPrice) for (let i = 0; i < pts.length; i += 1) { if (pts[i][0] >= d.limitPrice - 0.001) { limitIdx = i; break; } }
+      const limitTime = limitIdx >= 0 ? minuteIndexToTime(limitIdx) : null;
+      const canBuy0935 = chg0935 !== null && d.limitPct !== null ? chg0935 < d.limitPct - 0.5 : null;
       const passTech = d.chg >= 3 && d.close >= d.ma5 && d.ma5 >= d.ma10 && d.hist > 0 && d.volRatio >= 1;
       if (!passTech) continue;
+      if (d.boards < MIN_BOARDS) continue;
+      if (REQUIRE_0935 && !(chg0935 !== null && chg0935 > 0 && canBuy0935 !== false)) continue;
       picks.push({
-        code, block: blk.name, blockChg5: blk.chg5, chg: d.chg, close: d.close,
-        volRatio: d.volRatio, hist: d.hist, chg0935: canBuy0935,
-        limitDistance: round((limit - d.chg) / limit * 100, 1),
+        code, block: blk.name, blockType: blk.type, blockScore: blk.score, blockChg5: blk.chg5, rps: blk.rps,
+        chg: d.chg, close: d.close, gapPct: d.gapPct, boards: d.boards, boardFirst: d.boardFirst,
+        limitUp: d.limitUp, limitTime, breakout5: !!d.breakout5, volRatio: d.volRatio, hist: d.hist,
+        chg0935, chg1000, canBuy0935,
       });
     }
   }
-  picks.sort((a, x) => (x.blockChg5 - a.blockChg5) || (x.chg - a.chg));
-  const stamp = daily.date;
-  const out = { date: stamp, generatedAt: new Date().toISOString(), source: "tdx-7709", strong, watch, picks: picks.slice(0, TOP) };
-  fs.writeFileSync(path.join(FEED_DIR, "scan-" + stamp + ".json"), JSON.stringify(out, null, 2));
-  console.log("=== " + stamp + " 板块 " + blocks.length + " 个，强板块 " + strong.length + " 个 ===");
-  for (const s of strong.slice(0, TOP)) console.log(["[强]", s.name, "5日" + s.chg5 + "%", "今" + s.chg + "%", "广度" + s.breadth, "涨停" + s.limitUp, "量比" + s.volRatio].join(" "));
-  for (const s of watch.slice(0, TOP)) console.log(["[看]", s.name, s.score + "/6", "5日" + s.chg5 + "%", "今" + s.chg + "%", "广度" + s.breadth, "涨停" + s.limitUp].join(" "));
-  console.log("=== 候选 " + picks.length + " 只，取前 " + Math.min(TOP, picks.length) + " ===");
-  for (const p2 of out.picks) console.log([p2.code, p2.block, "涨" + p2.chg + "%", "量比" + p2.volRatio, p2.chg0935 === null ? "0935-" : "0935 " + p2.chg0935 + "%"].join(" "));
+  picks.sort((a, c) => (c.blockScore - a.blockScore) || (c.boards - a.boards) || (c.chg - a.chg));
+  const out = { date, generatedAt: new Date().toISOString(), source: "tdx-7709", market, strong, watch, picks: picks.slice(0, TOP) };
+  fs.writeFileSync(path.join(FEED_DIR, "scan-" + date + ".json"), JSON.stringify(out, null, 2));
+
+  console.log("=== " + date + " 市场 均涨" + market.meanChg + "% 上涨占比" + market.upRatio + "% 涨停" + market.limitUp + "（2板" + market.boards2 + " / 3板+" + market.boards3 + "）");
+  console.log("板块 " + blocks.length + " 个：强 " + strong.length + " / 观察 " + watch.length);
+  for (const s of strong.slice(0, TOP)) console.log(["[强]", s.name, s.score + "/7", "今" + s.chg + "%", "3日" + s.chg3 + "%", "5日" + s.chg5 + "%", "RPS" + s.rps, "广度" + s.breadth, "涨停梯队" + s.bands.first + "/" + s.bands.second + "/" + s.bands.thirdPlus].join(" "));
+  for (const s of watch.slice(0, Math.min(TOP, 10))) console.log(["[看]", s.name, s.score + "/7", "今" + s.chg + "%", "5日" + s.chg5 + "%", "RPS" + s.rps, "广度" + s.breadth, "涨停" + s.limitUp].join(" "));
+  console.log("候选 " + picks.length + " 只，展示前 " + Math.min(TOP, picks.length));
+  for (const p of out.picks) console.log([p.code, p.block, "涨" + p.chg + "%", "板" + p.boards, p.limitTime ? "封" + p.limitTime : "未封", "量比" + p.volRatio, p.chg0935 === null ? "0935-" : "0935 " + p.chg0935 + "%", p.canBuy0935 === false ? "买不进" : ""].join(" "));
 }
 
 (async () => {
   const cmd = process.argv[2];
-  if (cmd === "sync") await sync();
-  else if (cmd === "minute") { const d = loadDaily(DATE); let codes = Object.keys(d.codes); if (LIMIT) codes = codes.slice(0, LIMIT); await syncMinute(d.date, codes, CONC); }
+  if (cmd === "sync") { const stamp = await sync(); if (has("--minute")) { const d = loadDaily(stamp); await syncMinute(stamp, Object.keys(d.codes), CONC); } }
+  else if (cmd === "minute") { const date = DATE || latestDailyDate(); const d = loadDaily(date); let codes = Object.keys(d.codes); if (LIMIT) codes = codes.slice(0, LIMIT); await syncMinute(date, codes, CONC); }
   else if (cmd === "scan") scan();
-  else { console.log("用法: sync | scan"); process.exit(1); }
-})().catch((e) => { console.error("FAILED:", e.message); process.exit(1); });
+  else if (cmd === "daily") {
+    const stamp = await sync();
+    const d = loadDaily(stamp);
+    await syncMinute(stamp, Object.keys(d.codes), CONC);
+    process.argv.push("--date", stamp);
+    scan();
+  } else { console.log("用法: daily | sync | minute | scan"); process.exit(1); }
+})().catch((e) => { console.error("FAILED:", e.message, "\n", e.stack); process.exit(1); });
 
