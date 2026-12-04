@@ -99,6 +99,7 @@ async function sync(opts) {
   }, pool.clients.length);
   const ok = results.filter((r) => r && !r.__error);
   const ref = ok.reduce((a, b) => (b.dates && !a ? b : a), null);
+  const actualDate = ref && Array.isArray(ref.dates) && ref.dates.length ? String(ref.dates[ref.dates.length - 1]).replace(/-/g, "") : null;
   const dates = prev && Array.isArray(prev.dates) && prev.dates.length
     ? prev.dates.slice(-KEEP)
     : (ref ? ref.dates.slice(-KEEP) : []);
@@ -110,7 +111,7 @@ async function sync(opts) {
     delete r.dates;
     byCode[r.code] = r; added += 1;
   }
-  const actual = ref && ref.dates.length ? ref.dates[ref.dates.length - 1] : null;
+  const actual = actualDate;
   if (DATE && actual && DATE !== actual) console.warn("警告: --date " + DATE + " 与行情最后交易日 " + actual + " 不一致，按 " + actual + " 落盘");
   const stamp = actual || DATE || stamp0;
   const out = { date: stamp, generatedAt: new Date().toISOString(), source: "tdx-7709", count: Object.keys(byCode).length, dates, codes: byCode };
