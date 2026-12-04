@@ -16,6 +16,7 @@ node market/feed/tdx-feed.js daily --concurrency 10
 # 分步
 node market/feed/tdx-feed.js sync   --date 20261203 --concurrency 10   # 日线，~26s
 node market/feed/tdx-feed.js minute --date 20261203 --concurrency 10   # 分钟，~74s
+node market/feed/tdx-feed.js names                                      # 证券名称缓存（~52k 条，16s）
 node market/feed/tdx-feed.js scan   --date 20261203 --top 20
 
 # 断点续跑（失败/中断后只补缺失的股票）
@@ -31,7 +32,8 @@ node market/feed/tdx-feed.js scan --date 20261203 --require-0935 --min-boards 2
 |---|---|---|
 | `daily-<date>.json` | ~6 MB | close/open/prevClose/chg/gapPct/vol/volRatio/high5/breakout5/limitPrice/limitUp/boards + MA/MACD + 60 日 close/open/high 序列 |
 | `minute-<date>.json` | ~11 MB | 每只 240 个 `[price, vol]` 点 |
-| `scan-<date>.json` | ~50 KB | 市场概况 + 强/观察板块 + 候选个股 |
+| `scan-<date>.json` | ~50 KB | 市场概况 + 强/观察板块 + 候选个股（含股票名称） |
+| `names.json` | ~1.5 MB | 代码 → 名称（52k 条，含指数/基金） |
 
 ## 板块强度（7 项，7/7 为强，5–6 为观察）
 

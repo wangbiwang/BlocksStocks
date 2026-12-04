@@ -152,6 +152,31 @@ async function syncMinute(date, codes, concurrency) {
   console.log("minute saved", data.count, "codes,", ((Date.now() - t0) / 1000).toFixed(1) + "s");
 }
 
+async function syncNames() {
+  const hosts = M.tdxServers.localHosts();
+  const names = {};
+  const t0 = Date.now();
+  for (const market of [1, 0]) {
+    for (let page = 0; page < 40; page += 1) {
+      const client = new M.TdxClient({ requestTimeout: 12000, hosts });
+      try {
+        await client.connect();
+        const list = await client.getSecurityList(market, page * 1000);
+        for (const s of list) if (s && s.code && s.name && /^\d{6}$/.test(s.code)) names[s.code] = String(s.name).trim();
+        if (!list || list.length < 1000) break;
+      } finally { try { await client.close(); } catch (e) {} }
+    }
+  }
+  const data = { generatedAt: new Date().toISOString(), source: "tdx-7709", count: Object.keys(names).length, names };
+  fs.writeFileSync(path.join(FEED_DIR, "names.json"), JSON.stringify(data));
+  console.log("names saved", data.count, "codes,", ((Date.now() - t0) / 1000).toFixed(1) + "s");
+}
+
+function loadNames() {
+  const p = path.join(FEED_DIR, "names.json");
+  return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf8")).names || {} : {};
+}
+
 function loadDaily(date) {
   const p = path.join(FEED_DIR, "daily-" + date + ".json");
   if (!fs.existsSync(p)) throw new Error("缺少日线缓存 " + p + "，先跑 sync");
@@ -215,6 +240,7 @@ function scan(dateArg) {
   const daily = loadDaily(date);
   const minute = loadMinute(date);
   const b = loadBlocks(BLOCKS_FILE);
+  const names = loadNames();
   const blocks = [];
   for (const blk of b.concept) { const m = blockMetrics(blk, daily); if (m) { m.type = m.type || "概念"; blocks.push(m); } }
   for (const blk of b.industry) { const m = blockMetrics(blk, daily); if (m) { m.type = "行业"; blocks.push(m); } }
@@ -255,7 +281,7 @@ function scan(dateArg) {
       if (d.boards < MIN_BOARDS) continue;
       if (REQUIRE_0935 && !(chg0935 !== null && chg0935 > 0 && canBuy0935 !== false)) continue;
       picks.push({
-        code, block: blk.name, blockType: blk.type, blockScore: blk.score, blockChg5: blk.chg5, rps: blk.rps,
+        code, name: names[code] || "", block: blk.name, blockType: blk.type, blockScore: blk.score, blockChg5: blk.chg5, rps: blk.rps,
         chg: d.chg, close: d.close, gapPct: d.gapPct, boards: d.boards, boardFirst: d.boardFirst,
         limitUp: d.limitUp, limitTime, breakout5: !!d.breakout5, volRatio: d.volRatio, hist: d.hist,
         chg0935, chg1000, canBuy0935,
@@ -271,19 +297,21 @@ function scan(dateArg) {
   for (const s of strong.slice(0, TOP)) console.log(["[强]", s.name, s.score + "/7", "今" + s.chg + "%", "3日" + s.chg3 + "%", "5日" + s.chg5 + "%", "RPS" + s.rps, "广度" + s.breadth, "涨停梯队" + s.bands.first + "/" + s.bands.second + "/" + s.bands.thirdPlus].join(" "));
   for (const s of watch.slice(0, Math.min(TOP, 10))) console.log(["[看]", s.name, s.score + "/7", "今" + s.chg + "%", "5日" + s.chg5 + "%", "RPS" + s.rps, "广度" + s.breadth, "涨停" + s.limitUp].join(" "));
   console.log("候选 " + picks.length + " 只，展示前 " + Math.min(TOP, picks.length));
-  for (const p of out.picks) console.log([p.code, p.block, "涨" + p.chg + "%", "板" + p.boards, p.limitTime ? "封" + p.limitTime : "未封", "量比" + p.volRatio, p.chg0935 === null ? "0935-" : "0935 " + p.chg0935 + "%", p.canBuy0935 === false ? "买不进" : ""].join(" "));
+  for (const p of out.picks) console.log([p.code, p.name || "-", p.block, "涨" + p.chg + "%", "板" + p.boards, p.limitTime ? "封" + p.limitTime : "未封", "量比" + p.volRatio, p.chg0935 === null ? "0935-" : "0935 " + p.chg0935 + "%", p.canBuy0935 === false ? "买不进" : ""].join(" "));
 }
 
 (async () => {
   const cmd = process.argv[2];
   if (cmd === "sync") { const stamp = await sync(); if (has("--minute")) { const d = loadDaily(stamp); await syncMinute(stamp, Object.keys(d.codes), CONC); } }
   else if (cmd === "minute") { const date = DATE || latestDailyDate(); const d = loadDaily(date); let codes = Object.keys(d.codes); if (LIMIT) codes = codes.slice(0, LIMIT); await syncMinute(date, codes, CONC); }
+  else if (cmd === "names") await syncNames();
   else if (cmd === "scan") scan();
   else if (cmd === "daily") {
+    if (!fs.existsSync(path.join(FEED_DIR, "names.json"))) await syncNames();
     const stamp = await sync();
     const d = loadDaily(stamp);
     await syncMinute(stamp, Object.keys(d.codes), CONC);
     scan(stamp);
-  } else { console.log("用法: daily | sync | minute | scan"); process.exit(1); }
+  } else { console.log("用法: daily | sync | minute | names | scan"); process.exit(1); }
 })().catch((e) => { console.error("FAILED:", e.message, "\n", e.stack); process.exit(1); });
 
