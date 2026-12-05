@@ -32,6 +32,7 @@ const TOP = Number(arg("--top", "20"));
 const RESUME = has("--resume");
 const REQUIRE_0935 = has("--require-0935");
 const MIN_BOARDS = Number(arg("--min-boards", "0"));
+const INCLUDE_WATCH = has("--include-watch");
 const DAILY_BARS = 260;
 const KEEP = 60;
 
@@ -262,6 +263,7 @@ function scan(dateArg) {
   };
 
   const picks = [];
+  const watchPicks = [];
   const seen = new Set();
   for (const blk of strong.concat(watch)) {
     for (const code of blk.members) {
@@ -281,24 +283,35 @@ function scan(dateArg) {
       if (!passTech) continue;
       if (d.boards < MIN_BOARDS) continue;
       if (REQUIRE_0935 && !(chg0935 !== null && chg0935 > 0 && canBuy0935 !== false)) continue;
-      picks.push({
+      const sealed = d.limitUp || d.boards > 0;
+      const tier = sealed ? "watch" : (d.chg > 7 ? "buy" : "buy_mid");
+      const row = {
         code, name: names[code] || "", block: blk.name, blockType: blk.type, blockScore: blk.score, blockChg5: blk.chg5, rps: blk.rps,
-        chg: d.chg, close: d.close, gapPct: d.gapPct, boards: d.boards, boardFirst: d.boardFirst,
+        chg: d.chg, close: d.close, limitGap: round((d.limitPct || 0) - d.chg, 2), gapPct: d.gapPct, boards: d.boards, boardFirst: d.boardFirst,
         limitUp: d.limitUp, limitTime, breakout5: !!d.breakout5, volRatio: d.volRatio, hist: d.hist,
-        chg0935, chg1000, canBuy0935,
-      });
+        chg0935, chg1000, canBuy0935, tier,
+      };
+      if (sealed) watchPicks.push(row); else picks.push(row);
     }
   }
-  picks.sort((a, c) => (c.blockScore - a.blockScore) || (c.boards - a.boards) || (c.chg - a.chg));
-  const out = { date, generatedAt: new Date().toISOString(), source: "tdx-7709", market, strong, watch, picks: picks.slice(0, TOP) };
+  // 回测结论：次日开盘买入时，只有「未封板 + 涨幅 7%~涨停」有正期望（avg +0.91%/1日）
+  const tierRank = { buy: 0, buy_mid: 1, watch: 2 };
+  const sorter = (a, c) => (tierRank[a.tier] - tierRank[c.tier]) || (c.blockScore - a.blockScore) || (c.chg - a.chg);
+  picks.sort(sorter);
+  watchPicks.sort((a, c) => (c.blockScore - a.blockScore) || (c.chg - a.chg));
+  const outPicks = INCLUDE_WATCH ? picks.concat(watchPicks).sort(sorter) : picks;
+
+  const out = { date, generatedAt: new Date().toISOString(), source: "tdx-7709", market, strong, watch, picks: outPicks.slice(0, TOP), watchPicks: INCLUDE_WATCH ? [] : watchPicks.slice(0, TOP) };
   fs.writeFileSync(path.join(FEED_DIR, "scan-" + date + ".json"), JSON.stringify(out, null, 2));
 
   console.log("=== " + date + " 市场 均涨" + market.meanChg + "% 上涨占比" + market.upRatio + "% 涨停" + market.limitUp + "（2板" + market.boards2 + " / 3板+" + market.boards3 + "）");
   console.log("板块 " + blocks.length + " 个：强 " + strong.length + " / 观察 " + watch.length);
   for (const s of strong.slice(0, TOP)) console.log(["[强]", s.name, s.score + "/7", "今" + s.chg + "%", "3日" + s.chg3 + "%", "5日" + s.chg5 + "%", "RPS" + s.rps, "广度" + s.breadth, "涨停梯队" + s.bands.first + "/" + s.bands.second + "/" + s.bands.thirdPlus].join(" "));
   for (const s of watch.slice(0, Math.min(TOP, 10))) console.log(["[看]", s.name, s.score + "/7", "今" + s.chg + "%", "5日" + s.chg5 + "%", "RPS" + s.rps, "广度" + s.breadth, "涨停" + s.limitUp].join(" "));
-  console.log("候选 " + picks.length + " 只，展示前 " + Math.min(TOP, picks.length));
-  for (const p of out.picks) console.log([p.code, p.name || "-", p.block, "涨" + p.chg + "%", "板" + p.boards, p.limitTime ? "封" + p.limitTime : "未封", "量比" + p.volRatio, p.chg0935 === null ? "0935-" : "0935 " + p.chg0935 + "%", p.canBuy0935 === false ? "买不进" : ""].join(" "));
+  console.log("可买候选 " + picks.length + " 只（近涨停 " + picks.filter((p) => p.tier === 'buy').length + " / 中阳 " + picks.filter((p) => p.tier === 'buy_mid').length + "），封板观察 " + watchPicks.length + " 只");
+  console.log("可买候选（展示前 " + Math.min(TOP, outPicks.length) + "，次日开盘买入、1 日持有）");
+  for (const p of out.picks) console.log([p.tier === "buy" ? "[可买]" : "[可买-中]", p.code, p.name || "-", p.block, "涨" + p.chg + "%", "距涨停" + p.limitGap + "%", "量比" + p.volRatio, p.chg0935 === null ? "0935-" : "0935 " + p.chg0935 + "%"].join(" "));
+  if (!INCLUDE_WATCH && out.watchPicks.length) { console.log("封板观察（次日开盘买不进/溢价高，仅跟踪）"); for (const p of out.watchPicks) console.log(["  [观察]", p.code, p.name || "-", p.block, "涨" + p.chg + "%", "板" + p.boards, p.limitTime ? "封" + p.limitTime : ""].join(" ")); }
 }
 
 (async () => {
