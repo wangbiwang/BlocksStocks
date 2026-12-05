@@ -23,6 +23,7 @@ const FEED_DIR = path.join(ROOT, "data", "tdx-feed");
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
 const DAYS = Number(arg("--days", "100"));
 const CONC = Number(arg("--concurrency", "10"));
+const CODES = arg("--codes", "") ? arg("--codes", "").split(",").map((x) => x.trim()).filter(Boolean) : null;
 const BARS = 260;
 
 async function fetchAll() {
@@ -145,7 +146,7 @@ function seriesAt(m, ci, g) {
 
   // 3) 逐日生成信号
   const startG = m.n - Math.min(DAYS, m.n - 10);
-  const signals = [];
+  let signals = [];
   const marketFwd = new Map();
   for (let g = startG; g < m.n - 5; g += 1) {
     // 市场前瞻（等权）
@@ -189,7 +190,9 @@ function seriesAt(m, ci, g) {
         if (!Number.isFinite(vr) || !Number.isFinite(h) || !Number.isFinite(ma5v)) continue;
         signals.push({
           d: m.dates[g], code, block: s.blk.name, blockType: s.blk.type, score: s.score,
-          chg: round(chg, 2), limitGap: round(limitPctOf(code) - chg, 2), volRatio: round(vr, 2), hist: round(h, 3), boards: bds,
+          chg: round(chg, 2), limitGap: round(limitPctOf(code) - chg, 2), volRatio: round(vr, 2),
+          p20: g >= 20 ? round((c / m.close[ci * m.n + g - 20] - 1) * 100, 1) : null,
+          distMA60: g >= 59 ? round((c / (Array.from({ length: 60 }, (_, k) => m.close[ci * m.n + g - k]).reduce((a, x) => a + x, 0) / 60) - 1) * 100, 1) : null, hist: round(h, 3), boards: bds,
           amountYi: round(amount / 1e8, 2), maOk: c >= ma5v && ma5v >= ma10v,
           r1: round((c1 / c - 1) * 100, 2),
           r1open: o1 > 0 ? round((o1 / c - 1) * 100, 2) : null,
@@ -202,6 +205,15 @@ function seriesAt(m, ci, g) {
         });
       }
     }
+  }
+  {
+    const seenKey = new Set();
+    signals = signals.filter((x) => {
+      const k = x.d + "|" + x.code;
+      if (seenKey.has(k)) return false;
+      seenKey.add(k);
+      return true;
+    });
   }
   console.log("signals", signals.length);
 
@@ -235,12 +247,28 @@ function seriesAt(m, ci, g) {
     P_chg3to7: (x) => x.score >= 5 && x.boards === 0 && x.chg >= 3 && x.chg <= 7 && x.maOk && x.volRatio >= 1,
     Q_chg7toLimit: (x) => x.score >= 5 && x.boards === 0 && x.chg > 7 && x.maOk && x.volRatio >= 1,
     R_nearLimit: (x) => x.score >= 5 && x.boards === 0 && x.limitGap <= 3 && x.maOk && x.volRatio >= 1,
-    S_nearLimit_0935: (x) => x.score >= 5 && x.boards === 0 && x.limitGap <= 3 && x.maOk && x.volRatio >= 1
+    S_nearLimit_0935: (x) => x.score >= 5 && x.boards === 0 && x.limitGap <= 3 && x.maOk && x.volRatio >= 1,
+    T_lowPos: (x) => x.score >= 5 && x.boards === 0 && x.chg > 7 && x.maOk && x.volRatio >= 1 && x.distMA60 !== null && x.distMA60 < 30 && x.p20 !== null && x.p20 < 40,
+    U_highPos: (x) => x.score >= 5 && x.boards === 0 && x.chg > 7 && x.maOk && x.volRatio >= 1 && (x.distMA60 >= 30 || x.p20 >= 40)
   };
   const table = Object.entries(V).map(([k, fn]) => stats(signals.filter(fn), k));
   const base = stats(signals, "ALL(score>=5)");
   console.log("label n win1 avg1 winOC avgOC avgOC3 avgOC5");
   for (const r of [base, ...table]) console.log([r.label, r.n, r.win1, r.avg1, r.winOC, r.avgOC, r.avgOC3, r.avgOC5].join(" "));
+  if (CODES) {
+    const sel = signals.filter((x) => CODES.includes(x.code));
+    console.log("--- 指定标的（1 日持有：次日开盘买入、次日收盘卖出）---");
+    const per = [];
+    for (const code of CODES) {
+      const rows = sel.filter((x) => x.code === code && x.boards === 0 && x.chg > 7 && x.maOk && x.volRatio >= 1 && x.score >= 5);
+      const st = stats(rows, code);
+      per.push(st);
+      console.log([st.label, "n=" + st.n, "winOC=" + st.winOC, "avgOC=" + st.avgOC, "avgOC3=" + st.avgOC3].join(" "));
+      for (const r of rows.slice(-10)) console.log(["  ", r.d, "涨" + r.chg + "%", "距涨停" + r.limitGap + "%", "oc1=" + r.oc1 + "%", "r1=" + r.r1 + "%"].join(" "));
+    }
+    fs.writeFileSync(path.join(FEED_DIR, "backtest-codes.json"), JSON.stringify({ generatedAt: new Date().toISOString(), codes: CODES, stats: per, rows: sel }, null, 2));
+    console.log("saved", path.join(FEED_DIR, "backtest-codes.json"));
+  }
   fs.writeFileSync(path.join(FEED_DIR, "backtest.json"), JSON.stringify({ generatedAt: new Date().toISOString(), days: DAYS, base, table, sample: signals.slice(0, 200) }, null, 2));
   console.log("saved", path.join(FEED_DIR, "backtest.json"));
 })().catch((e) => { console.error("FAILED:", e.message, e.stack); process.exit(1); });

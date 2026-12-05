@@ -33,6 +33,7 @@ const RESUME = has("--resume");
 const REQUIRE_0935 = has("--require-0935");
 const MIN_BOARDS = Number(arg("--min-boards", "0"));
 const INCLUDE_WATCH = has("--include-watch");
+const LOW_POS = has("--low-pos");
 const DAILY_BARS = 260;
 const KEEP = 60;
 
@@ -283,11 +284,24 @@ function scan(dateArg) {
       if (!passTech) continue;
       if (d.boards < MIN_BOARDS) continue;
       if (REQUIRE_0935 && !(chg0935 !== null && chg0935 > 0 && canBuy0935 !== false)) continue;
+      // 位置特征：距 MA60、前 20 日涨幅、近 10 日涨停数
+      const cl = Array.isArray(d.closes60) ? d.closes60 : [];
+      const lastI = cl.length - 1;
+      const p20 = lastI >= 20 && cl[lastI - 20] > 0 ? (d.close / cl[lastI - 20] - 1) * 100 : null;
+      const distMA60 = d.ma60 ? (d.close / d.ma60 - 1) * 100 : null;
+      let lu10 = 0;
+      for (let t2 = Math.max(1, lastI - 9); t2 <= lastI; t2 += 1) {
+        const a = cl[t2 - 1], x = cl[t2];
+        if (a > 0 && x > 0 && (x / a - 1) * 100 >= (d.limitPct || 10) - 0.35) lu10 += 1;
+      }
+      const lowPos = distMA60 !== null && p20 !== null ? (distMA60 < 30 && p20 < 40 && lu10 <= 2) : false;
+      if (LOW_POS && !lowPos) continue;
       const sealed = d.limitUp || d.boards > 0;
       const tier = sealed ? "watch" : (d.chg > 7 ? "buy" : "buy_mid");
       const row = {
         code, name: names[code] || "", block: blk.name, blockType: blk.type, blockScore: blk.score, blockChg5: blk.chg5, rps: blk.rps,
         chg: d.chg, close: d.close, limitGap: round((d.limitPct || 0) - d.chg, 2), gapPct: d.gapPct, boards: d.boards, boardFirst: d.boardFirst,
+        p20: p20 === null ? null : round(p20, 1), distMA60: distMA60 === null ? null : round(distMA60, 1), lu10, lowPos,
         limitUp: d.limitUp, limitTime, breakout5: !!d.breakout5, volRatio: d.volRatio, hist: d.hist,
         chg0935, chg1000, canBuy0935, tier,
       };
@@ -310,7 +324,7 @@ function scan(dateArg) {
   for (const s of watch.slice(0, Math.min(TOP, 10))) console.log(["[看]", s.name, s.score + "/7", "今" + s.chg + "%", "5日" + s.chg5 + "%", "RPS" + s.rps, "广度" + s.breadth, "涨停" + s.limitUp].join(" "));
   console.log("可买候选 " + picks.length + " 只（近涨停 " + picks.filter((p) => p.tier === 'buy').length + " / 中阳 " + picks.filter((p) => p.tier === 'buy_mid').length + "），封板观察 " + watchPicks.length + " 只");
   console.log("可买候选（展示前 " + Math.min(TOP, outPicks.length) + "，次日开盘买入、1 日持有）");
-  for (const p of out.picks) console.log([p.tier === "buy" ? "[可买]" : "[可买-中]", p.code, p.name || "-", p.block, "涨" + p.chg + "%", "距涨停" + p.limitGap + "%", "量比" + p.volRatio, p.chg0935 === null ? "0935-" : "0935 " + p.chg0935 + "%"].join(" "));
+  for (const p of out.picks) console.log([p.tier === "buy" ? "[可买]" : "[可买-中]", p.code, p.name || "-", p.block, "涨" + p.chg + "%", "距涨停" + p.limitGap + "%", "MA60偏离" + p.distMA60 + "%", "前20日" + p.p20 + "%", "10日板" + p.lu10, "量比" + p.volRatio, p.chg0935 === null ? "0935-" : "0935 " + p.chg0935 + "%"].join(" "));
   if (!INCLUDE_WATCH && out.watchPicks.length) { console.log("封板观察（次日开盘买不进/溢价高，仅跟踪）"); for (const p of out.watchPicks) console.log(["  [观察]", p.code, p.name || "-", p.block, "涨" + p.chg + "%", "板" + p.boards, p.limitTime ? "封" + p.limitTime : ""].join(" ")); }
 }
 
