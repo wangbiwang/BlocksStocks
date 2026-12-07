@@ -84,6 +84,13 @@ node market/feed/tdx-feed.js scan --date 20261203 --require-0935 --min-boards 2
 5. 分钟级 09:35 只用于「能不能买」（是否已封板），不参与历史回测（历史分时未回补）。
 
 评分口径：`--include-watch` 可把封板股并入输出；`--require-0935` 仍可叠加。
+## 交易跟踪
+
+```bash
+node market/feed/track.js --signal 20261204 --exec 20261207 --codes 002642,000158,002104,301225
+# 结果追加到 data/tdx-feed/track.json：逐笔 开盘买→收盘卖、扣费、组合均值、低位置组均值
+```
+
 ## 已知限制
 
 - **无资金流/大单净额/热度排名**：通达信 7709 标准行情没有，用趋势+量能+板块广度+涨停梯队替代。
