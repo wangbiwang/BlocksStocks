@@ -141,7 +141,8 @@ async function syncMinute(date, codes, concurrency) {
       try {
         await client.connect();
         const m = await client.getHistoryMinuteTimeData(market, code, Number(date));
-        if (m && m.length >= 60) out[code] = m.map((p) => [round(p.price, 2), p.vol]);
+        const minPts = Number(process.env.MINUTE_MIN_POINTS || 60);
+        if (m && m.length >= minPts) out[code] = m.map((p) => [round(p.price, 2), p.vol]);
       } catch (e) {
         /* 单只失败跳过 */
       } finally { try { await client.close(); } catch (e) {} }
