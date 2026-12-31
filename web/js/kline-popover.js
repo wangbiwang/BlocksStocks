@@ -21,6 +21,9 @@
     let statusEl = null;
     let rangeEl = null;
     let sourceEl = null;
+    let zoomInBtn = null;
+    let zoomOutBtn = null;
+    let zoomResetBtn = null;
 
     let current = null;
     let pendingInfo = null;
@@ -30,6 +33,9 @@
     let requestSeq = 0;
     let abortController = null;
     let anchor = { x: 0, y: 0 };
+    let zoomStart = 0;
+    let zoomEnd = 100;
+    let currentBarCount = 0;
 
     function ensureDom() {
         if (root) return;
@@ -52,7 +58,14 @@
             '</div>',
             '<div class="kline-foot">',
             '  <span class="kline-range">日K · 加载中…</span>',
-            '  <span class="kline-source">前120 / 后30交易日 · 同花顺</span>',
+            '  <div class="kline-foot-right">',
+            '    <span class="kline-source">前120 / 后30交易日 · 同花顺</span>',
+            '    <div class="kline-tools" role="group" aria-label="走势图缩放">',
+            '      <button type="button" class="kline-tool" data-kline-zoom="in" title="放大（或向上滚动鼠标滚轮）" aria-label="放大走势图">＋</button>',
+            '      <button type="button" class="kline-tool" data-kline-zoom="out" title="缩小（或向下滚动鼠标滚轮）" aria-label="缩小走势图">－</button>',
+            '      <button type="button" class="kline-tool kline-tool-reset" data-kline-zoom="reset" title="重置显示全部区间" aria-label="重置走势图缩放">重置</button>',
+            '    </div>',
+            '  </div>',
             '</div>',
         ].join('');
         document.body.appendChild(root);
@@ -65,9 +78,22 @@
         statusEl = root.querySelector('.kline-status');
         rangeEl = root.querySelector('.kline-range');
         sourceEl = root.querySelector('.kline-source');
+        zoomInBtn = root.querySelector('[data-kline-zoom="in"]');
+        zoomOutBtn = root.querySelector('[data-kline-zoom="out"]');
+        zoomResetBtn = root.querySelector('[data-kline-zoom="reset"]');
 
         root.addEventListener('mouseenter', cancelHide);
         root.addEventListener('mouseleave', scheduleHide);
+        root.querySelectorAll('[data-kline-zoom]').forEach((button) => {
+            button.addEventListener('click', (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                const action = button.dataset.klineZoom;
+                if (action === 'in') changeZoom(0.7);
+                else if (action === 'out') changeZoom(1 / 0.7);
+                else if (action === 'reset') resetZoom();
+            });
+        });
         window.addEventListener('resize', hide);
         document.addEventListener('scroll', hide, true);
     }
@@ -161,6 +187,67 @@
         root.classList.toggle('is-error', type === 'error');
     }
 
+    function minZoomSpan() {
+        if (!currentBarCount) return 100;
+        return Math.max(4, Math.min(100, (12 / currentBarCount) * 100));
+    }
+
+    function updateZoomControls() {
+        if (!zoomInBtn) return;
+        const ready = Boolean(chart && root.classList.contains('is-ready') && currentBarCount > 0);
+        const span = zoomEnd - zoomStart;
+        zoomInBtn.disabled = !ready || span <= minZoomSpan() + 0.1;
+        zoomOutBtn.disabled = !ready || span >= 99.8;
+        zoomResetBtn.disabled = !ready || (zoomStart <= 0.2 && zoomEnd >= 99.8);
+    }
+
+    function setZoomWindow(start, end) {
+        if (!chart || !root.classList.contains('is-ready') || !currentBarCount) return;
+        zoomStart = Math.max(0, Math.min(100, start));
+        zoomEnd = Math.max(zoomStart, Math.min(100, end));
+        chart.dispatchAction({ type: 'dataZoom', dataZoomIndex: 0, start: zoomStart, end: zoomEnd });
+        updateZoomControls();
+    }
+
+    function changeZoom(factor) {
+        if (!chart || !root.classList.contains('is-ready') || !currentBarCount) return;
+        const span = zoomEnd - zoomStart;
+        const nextSpan = Math.min(100, Math.max(minZoomSpan(), span * factor));
+        if (Math.abs(nextSpan - span) < 0.1) return;
+        const center = (zoomStart + zoomEnd) / 2;
+        let start = center - nextSpan / 2;
+        let end = center + nextSpan / 2;
+        if (start < 0) {
+            end -= start;
+            start = 0;
+        }
+        if (end > 100) {
+            start -= end - 100;
+            end = 100;
+        }
+        setZoomWindow(start, end);
+    }
+
+    function resetZoom() {
+        setZoomWindow(0, 100);
+    }
+
+    function ensureChart() {
+        if (chart) return;
+        chart = window.echarts.init(chartEl, null, { renderer: 'canvas' });
+        chart.on('datazoom', () => {
+            const zoom = chart.getOption()?.dataZoom?.[0];
+            if (!zoom) return;
+            const start = Number(zoom.start);
+            const end = Number(zoom.end);
+            if (Number.isFinite(start) && Number.isFinite(end)) {
+                zoomStart = start;
+                zoomEnd = end;
+            }
+            updateZoomControls();
+        });
+    }
+
     function position(x, y) {
         const margin = 12;
         const gap = 20;
@@ -178,6 +265,10 @@
     function open(info, x, y) {
         if (current?.key !== info.key) {
             current = info;
+            currentBarCount = 0;
+            zoomStart = 0;
+            zoomEnd = 100;
+            updateZoomControls();
             metaEl.textContent = '';
             metaEl.className = 'kline-meta';
             badgeEl.textContent = info.badge;
@@ -217,6 +308,8 @@
             renderChart(payload);
         } catch (err) {
             if (err.name === 'AbortError' || seq !== requestSeq || current?.key !== info.key) return;
+            currentBarCount = 0;
+            updateZoomControls();
             metaEl.textContent = '获取失败';
             metaEl.className = 'kline-meta is-error';
             setStatus(err.message || '日K数据获取失败', 'error');
@@ -277,7 +370,10 @@
         const down = '#4ade80';
         const colors = { up, down, ma5: '#f5c542', ma10: '#58a6ff', ma20: '#c084fc' };
 
-        if (!chart) chart = window.echarts.init(chartEl, null, { renderer: 'canvas' });
+        ensureChart();
+        currentBarCount = bars.length;
+        zoomStart = 0;
+        zoomEnd = 100;
         chart.resize();
         chart.setOption({
             animation: false,
@@ -317,6 +413,20 @@
             grid: [
                 { left: 48, right: 10, top: 12, height: 132 },
                 { left: 48, right: 10, top: 162, height: 38 },
+            ],
+            dataZoom: [
+                {
+                    type: 'inside',
+                    xAxisIndex: [0, 1],
+                    start: 0,
+                    end: 100,
+                    minValueSpan: 12,
+                    filterMode: 'filter',
+                    zoomOnMouseWheel: true,
+                    moveOnMouseMove: true,
+                    moveOnMouseWheel: false,
+                    preventDefaultMouseMove: true,
+                },
             ],
             xAxis: [
                 {
@@ -444,6 +554,7 @@
             sourceEl.textContent = `前${payload.beforeCount} / 后${payload.afterCount} · 同花顺`;
         }
         setStatus('', 'ready');
+        updateZoomControls();
     }
 
     window.KlinePopover = { enter, leave, hide };

@@ -890,11 +890,66 @@ body.light-theme .kline-popover {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 5px 12px;
+    gap: 6px;
+    padding: 4px 10px 4px 12px;
     color: var(--text-secondary);
     font-size: 10px;
     background: var(--bg-panel);
     border-top: 1px solid var(--border-panel);
+}
+.kline-range {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.kline-foot-right {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 6px;
+}
+.kline-source {
+    white-space: nowrap;
+}
+.kline-tools {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+.kline-tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 5px;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 11px;
+    line-height: 1;
+    background: var(--bg-table-header);
+    border: 1px solid var(--border-control);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+}
+.kline-tool:hover:not(:disabled) {
+    color: var(--color-accent);
+    background: var(--bg-table-hover);
+    border-color: var(--color-accent);
+}
+.kline-tool:focus-visible {
+    outline: 1px solid var(--color-accent);
+    outline-offset: 1px;
+}
+.kline-tool:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+.kline-tool-reset {
+    padding: 0 6px;
+    font-size: 10px;
 }
 @keyframes kline-spin {
     to { transform: rotate(360deg); }
