@@ -1,4 +1,7 @@
 {
+  "scripts": {
+    "test": "node --test web/test/*.test.js"
+  },
   "dependencies": {
     "playwright": "^1.62.0"
   }

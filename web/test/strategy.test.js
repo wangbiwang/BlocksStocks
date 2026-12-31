@@ -1,0 +1,100 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const vm = require('node:vm');
+
+const source = fs.readFileSync(path.join(__dirname, '..', 'js', 'strategy.js'), 'utf8');
+const ctx = vm.createContext({});
+vm.runInContext(source, ctx, { filename: 'web/js/strategy.js' });
+
+const dates = {
+  td: '20261231',
+  pd1: '20261230',
+  pd2: '20261229',
+  pd3: '20261228',
+  pd4: '20261225',
+  nd1: '20270104',
+};
+
+test('板块数据解析保留资金、早盘与3/5/10日区间字段', () => {
+  const obj = {};
+  ctx.handleRate(obj, {
+    '指数简称': '测试板块',
+    'code': '881000',
+    '指数@涨跌幅:前复权[20261230]': '1.5',
+    '指数@分时涨跌幅:前复权[20261231 09:35]': '1.8',
+    '指数@分时涨跌幅:前复权[20261231 09:33]': '1.5',
+    '指数@dde大单净额[20261230]': '1200000',
+    '指数@分时资金流向[20261231 09:35]': '300000',
+    '指数@分时dde大单净额[20261231 09:35]': '200000',
+    '指数@分时主力资金流向[20261231 09:35]': '260000',
+    '指数@分时dde大单净量[20261231 09:35]': '0.42',
+    '指数@区间涨跌幅:不复权[20261228-20261230]': '3.1',
+    '指数@区间涨跌幅:不复权[20261224-20261230]': '5.2',
+    '指数@区间涨跌幅:不复权[20261217-20261230]': '9.8',
+  }, 'block', dates);
+
+  assert.equal(obj.blockMetrics.ydChg, 1.5);
+  assert.equal(obj.blockMetrics.ret3, 3.1);
+  assert.equal(obj.blockMetrics.ret5, 5.2);
+  assert.equal(obj.blockMetrics.ret10, 9.8);
+  assert.equal(obj.blockMetrics.earlyChg, 1.8);
+  assert.ok(Math.abs(obj.blockMetrics.earlyDelta - 0.3) < 1e-12);
+  assert.equal(obj.blockMetrics.mainFlow0935, 260000);
+  assert.equal(obj.blockMetrics.ddeRatio0935, 0.42);
+});
+
+test('板块结构链只取通过闸门且评分前5的板块', () => {
+  const makeItem = (name, metricValue, overrides = {}) => ({
+    code: name,
+    指数简称: name,
+    M01: 110, M05: 108, M10: 107, M21: 100, M60: 90,
+    prevM05: 106, prevM60: 89,
+    macdDiff: 2, macdDea: 1, macdMacd: 1, prevMacdDiff: 0.9, prevMacdDea: 0.8, prevMacdMacd: 0.9,
+    blockMetrics: {
+      ydChg: metricValue, ret3: metricValue, ret5: metricValue, ret10: metricValue,
+      earlyChg: metricValue, earlyDelta: 0.5,
+      ydDdeNet: metricValue * 1000, flow0935: metricValue * 1000,
+      ddeNet0935: metricValue * 1000, mainFlow0935: metricValue * 1000, ddeRatio0935: metricValue / 10,
+    },
+    ...overrides,
+  });
+
+  const items = [
+    makeItem('弱1', 1),
+    makeItem('弱2', 2),
+    ...Array.from({ length: 6 }, (_, i) => makeItem('强' + (i + 1), 5)),
+  ];
+  ctx.computeBlockCrossSection(items);
+
+  const eligible = items.filter((item) => item.structureEligible);
+  const strong = items.filter((item) => ctx.evaluateBlockStrong(item).isStrong);
+  assert.equal(eligible.length, 6);
+  assert.equal(strong.length, 5);
+  assert.ok(strong.every((item) => item.structureRank >= 1 && item.structureRank <= 5));
+  assert.equal(items.find((item) => item.structureRank === 6).structureStrong, false);
+});
+
+test('资金字段缺失、板块过热或早盘回落都会被闸门淘汰', () => {
+  const base = {
+    M01: 110, M05: 108, M10: 107, M21: 100, M60: 90,
+    prevM05: 106, prevM60: 89,
+    macdDiff: 2, macdDea: 1, macdMacd: 1, prevMacdDiff: 0.9, prevMacdDea: 0.8, prevMacdMacd: 0.9,
+    blockMetrics: {
+      ydChg: 2, ret3: 4, ret5: 6, ret10: 10,
+      earlyChg: 1.5, earlyDelta: 0.4,
+      ydDdeNet: 1000, flow0935: 1000, ddeNet0935: 1000, mainFlow0935: 1000, ddeRatio0935: 0.3,
+    },
+  };
+  const missingFund = { ...base, 指数简称: '缺资金', blockMetrics: { ...base.blockMetrics, mainFlow0935: null } };
+  const overheat = { ...base, 指数简称: '过热', M10: 103, M01: 120, M60: 100 };
+  const fading = { ...base, 指数简称: '回落', blockMetrics: { ...base.blockMetrics, earlyDelta: -0.5 } };
+  const items = [missingFund, overheat, fading];
+  ctx.computeBlockCrossSection(items);
+
+  assert.equal(missingFund.structureConditions.fundMainOk, false);
+  assert.equal(overheat.structureConditions.notOverheat, false);
+  assert.equal(fading.structureConditions.earlyFadeOk, false);
+  assert.equal(items.some((item) => item.structureStrong), false);
+});

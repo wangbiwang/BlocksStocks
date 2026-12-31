@@ -141,7 +141,7 @@
                     <div class="industry-panel">
                         <div class="panel-header">
                             <div class="panel-title-wrapper">
-                                <span>行业策略（{{Dates.shareDate.pd1cn}}涨跌幅降序）</span>
+                                <span>行业策略（结构评分降序）</span>
                                 <el-button-group size="small" class="filter-button-group">
                                     <el-button
                                         :type="MatchChart.industryFilterMode === 'all' ? 'primary' : ''"
@@ -201,6 +201,23 @@
                                     fixed="left"
                                     show-overflow-tooltip
                                 ></el-table-column>
+                                <el-table-column width="88" align="center">
+                                    <template #header>
+                                        <div class="column-header-with-subtitle">
+                                            <div>结构分</div>
+                                            <div class="column-subtitle">(强度/资金/早盘)</div>
+                                        </div>
+                                    </template>
+                                    <template #default="{ row }">
+                                        <span
+                                            class="score-pill"
+                                            :class="{ 'is-strong': row.structureStrong }"
+                                            :title="row.blockScores ? '相对强度 ' + row.blockScores.relative + ' / 资金 ' + row.blockScores.funds + ' / 09:35 ' + row.blockScores.early : '结构指标数据不足'"
+                                        >
+                                            {{ row.structureScore == null ? '—' : row.structureScore.toFixed(1) }}
+                                        </span>
+                                    </template>
+                                </el-table-column>
                                 <el-table-column width="65" align="center">
                                     <template #header>
                                         <div class="column-header-with-subtitle">
@@ -371,7 +388,7 @@
                                     <template v-else>
                                         <div class="empty-title">当前没有强势行业</div>
                                         <div class="empty-desc">
-                                            已加载 {{ Industries.Data[0].filters.length }} 个行业，暂无同时满足全部强势条件的行业
+                                            已加载 {{ Industries.Data[0].filters.length }} 个行业，暂无同时通过趋势、防追高、资金与 09:35 确认的行业
                                         </div>
                                         <el-button
                                             type="primary"
@@ -390,7 +407,7 @@
                     <div class="concept-panel">
                         <div class="panel-header">
                             <div class="panel-title-wrapper">
-                                <span>概念策略（{{Dates.shareDate.pd1cn}}涨跌幅降序）</span>
+                                <span>概念策略（结构评分降序）</span>
                                 <el-button-group size="small" class="filter-button-group">
                                     <el-button
                                         :type="MatchChart.conceptFilterMode === 'all' ? 'primary' : ''"
@@ -450,6 +467,23 @@
                                     fixed="left"
                                     show-overflow-tooltip
                                 ></el-table-column>
+                                <el-table-column width="88" align="center">
+                                    <template #header>
+                                        <div class="column-header-with-subtitle">
+                                            <div>结构分</div>
+                                            <div class="column-subtitle">(强度/资金/早盘)</div>
+                                        </div>
+                                    </template>
+                                    <template #default="{ row }">
+                                        <span
+                                            class="score-pill"
+                                            :class="{ 'is-strong': row.structureStrong }"
+                                            :title="row.blockScores ? '相对强度 ' + row.blockScores.relative + ' / 资金 ' + row.blockScores.funds + ' / 09:35 ' + row.blockScores.early : '结构指标数据不足'"
+                                        >
+                                            {{ row.structureScore == null ? '—' : row.structureScore.toFixed(1) }}
+                                        </span>
+                                    </template>
+                                </el-table-column>
                                 <el-table-column width="65" align="center">
                                     <template #header>
                                         <div class="column-header-with-subtitle">
@@ -620,7 +654,7 @@
                                     <template v-else>
                                         <div class="empty-title">当前没有强势概念</div>
                                         <div class="empty-desc">
-                                            已加载 {{ Concepts.Data[0].filters.length }} 个概念，暂无同时满足全部强势条件的概念
+                                            已加载 {{ Concepts.Data[0].filters.length }} 个概念，暂无同时通过趋势、防追高、资金与 09:35 确认的概念
                                         </div>
                                         <el-button
                                             type="primary"

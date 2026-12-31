@@ -1,9 +1,26 @@
 /**
  * BlocksStocks 策略函数模块
  *
- * 个股：趋势、资金、涨幅、开盘质量、加速度
- * 板块：趋势、资金、涨幅、量能、趋势阶段、涨停龙头
+ * 板块层（结构强势链）：
+ *   B1 自身趋势 → B2 防追高 → B3 资金 → B4 09:35早盘确认 → B-R评分排序 → 前N
+ * 个股层：暂时保持原策略不变
  */
+
+const STRATEGY_CONFIG = Object.freeze({
+    block: Object.freeze({
+        maxStrongBlocks: 5,
+        minFundScore: 55,
+        minEarlyScore: 55,
+        maxEarlyDrop: 0.2,
+        overheatMa10Ratio: 1.055,
+        overheatMa60Ratio: 1.15,
+        weights: Object.freeze({
+            relative: 0.4,
+            funds: 0.35,
+            early: 0.25,
+        }),
+    }),
+})
 
 /* ================================================================
  * 基础数据处理 (与原版 handleRate 相同)
@@ -99,6 +116,36 @@ function handleRate(obj, ele, type, dates) {
         obj.volPd3 = num(ele[`${t}成交量[${pd3}]`] || 0)
         obj.volPd4 = num(ele[`${t}成交量[${pd4}]`] || 0)
         obj.limitUpCount = num(ele[`${t}涨停家数[${pd1}]`] || 0)
+
+        // 板块层结构化策略所需：保留缺失值，避免把“字段缺失”误当成 0
+        const rawNum = (value) => {
+            if (value === undefined || value === null || value === '') return null
+            const n = Number(value)
+            return Number.isFinite(n) ? n : null
+        }
+        const ranges = Object.keys(ele)
+            .map((key) => {
+                const match = key.match(/区间涨跌幅[^\[]*\[(\d{8})-(\d{8})\]/)
+                return match ? { start: match[1], value: rawNum(ele[key]) } : null
+            })
+            .filter((item) => item && item.value !== null)
+            .sort((a, b) => b.start.localeCompare(a.start))
+
+        const early = rawNum(ele[`${t}分时涨跌幅:前复权[${td} 09:35]`])
+        const earlyPrev = rawNum(ele[`${t}分时涨跌幅:前复权[${td} 09:33]`])
+        obj.blockMetrics = {
+            ydChg: rawNum(ele[`${t}涨跌幅:前复权[${pd1}]`]),
+            ret3: ranges[0]?.value ?? null,
+            ret5: ranges[1]?.value ?? null,
+            ret10: ranges[2]?.value ?? null,
+            earlyChg: early,
+            earlyDelta: early !== null && earlyPrev !== null ? early - earlyPrev : null,
+            ydDdeNet: rawNum(ele[`${t}dde大单净额[${pd1}]`]),
+            flow0935: rawNum(ele[`${t}分时资金流向[${td} 09:35]`]),
+            ddeNet0935: rawNum(ele[`${t}分时dde大单净额[${td} 09:35]`]),
+            mainFlow0935: rawNum(ele[`${t}分时主力资金流向[${td} 09:35]`]),
+            ddeRatio0935: rawNum(ele[`${t}分时dde大单净量[${td} 09:35]`]),
+        }
     }
 }
 
@@ -141,53 +188,137 @@ function evaluateStockStrong(item, dates) {
 }
 
 /* ================================================================
- * 板块强势策略（趋势阶段 + 板块涨停龙头）
+ * 板块层筛选链（结构强势）
+ *   B1 自身趋势 → B2 防追高 → B3 资金 → B4 09:35早盘确认
+ *   → B-R 相对强度综合排序 → B-L 前N
  * ================================================================ */
 
-function evaluateBlockStrong(item, dates) {
-    const { pd1 } = dates
+function averageFinite(values) {
+    const valid = values.filter((value) => value !== null && value !== undefined && Number.isFinite(value))
+    return valid.length ? valid.reduce((sum, value) => sum + value, 0) / valid.length : null
+}
 
-    const trend12 = item.M01 > item.M05 && item.M01 > item.M10 && item.M01 > item.M21 && item.M01 > item.M60 && item.M05 > item.prevM05
-    const trend3 = item.macdDiff > item.macdDea || item.macdMacd > item.prevMacdMacd
-    const trend4 = item.macdMacd > item.prevMacdMacd && item.macdDiff > item.prevMacdDiff
-    // 防高位透支 —— 价格同时远离短期和长期均线 = 赶顶
-    const trendStage = item.M60 > 0 && !(item.M01 / item.M10 > 1.055 && item.M01 / item.M60 > 1.15)
-    const fund1 = (item[pd1]?.大单净额 || 0) > 0
-    const change1 = (item[pd1]?.涨跌幅 || 0) > 0
-    const change2 = (item[`${dates.td} 09:35`]?.涨跌幅 || 0) > 0.5
-    // 前1交易日成交量 > pd2（较前日放量）
-    const volBreak = (item.volPd1 || 0) > (item.volPd2 || 0)
-    // 09:35资金恶化筛除
-    const f0935 = item[`${dates.td} 09:35`]?.资金流向 || 0
-    const n0935 = item[`${dates.td} 09:35`]?.大单净额 || 0
-    const f0933 = item[`${dates.td} 09:33`]?.资金流向 || 0
-    const n0933 = item[`${dates.td} 09:33`]?.大单净额 || 0
-    const flowOk = !(f0935 < 0 && n0935 < 0)
-    const hasLeader = (item.limitUpCount || 0) > 0               // 板块内有涨停龙头
+/** 将一组数值转换为 0~100 的横截面百分位，缺失值返回 null */
+function percentileScores(values) {
+    const valid = values.filter((value) => value !== null && value !== undefined && Number.isFinite(value))
+    if (!valid.length) return values.map(() => null)
+    const sorted = [...valid].sort((a, b) => a - b)
+    return values.map((value) => {
+        if (value === null || value === undefined || !Number.isFinite(value)) return null
+        const below = sorted.findIndex((item) => item >= value)
+        const above = sorted.findIndex((item) => item > value)
+        const equalStart = below === -1 ? sorted.length : below
+        const equalEnd = above === -1 ? sorted.length : above
+        const equal = equalEnd - equalStart
+        return ((equalStart + equal / 2) / sorted.length) * 100
+    })
+}
 
-    // 特殊强势：前1日+09:35 资金/大单/涨跌全正，且09:35>09:33
-    const pd1Flow = item[pd1]?.资金流向 || 0
-    const pd1Net  = item[pd1]?.大单净额 || 0
-    const pd1Chg  = item[pd1]?.涨跌幅 || 0
-    const c0935   = item[`${dates.td} 09:35`]?.涨跌幅 || 0
-    const c0933   = item[`${dates.td} 09:33`]?.涨跌幅 || 0
-    const pd1AllPositive = pd1Flow > 0 && pd1Net > 0 && pd1Chg > 0
-    const td0935Positive  = f0935 > 0 && n0935 > 0 && c0935 > 0
-    const td0933Positive  = f0933 > 0 && n0933 > 0 && c0933 > 0
-    const tdImproving     = f0935 > f0933 && n0935 > n0933 && c0935 > c0933
-    const superHot = pd1AllPositive && td0935Positive && td0933Positive && tdImproving
-        && item.M05 > item.M10 && item.M05 > item.prevM05
+/**
+ * 对同一类型（行业或概念）的板块列表计算结构指标、闸门结果与最终前N名额。
+ * 这是板块层的唯一计算入口；evaluateBlockStrong 只读取这里写入的结果。
+ */
+function computeBlockCrossSection(items) {
+    if (!Array.isArray(items) || !items.length) return items || []
+    const cfg = STRATEGY_CONFIG.block
 
-    // 共同前提：昨日排名前20 或 昨日涨跌幅>2%
-    const rankTop20 = (item['昨日涨跌幅排名'] || 9999) <= 20
-    const pd1ChgGt2 = pd1Chg > 2
-    const rankOrChg = rankTop20 || pd1ChgGt2
+    const withMetrics = items.filter((item) => item.blockMetrics)
+    if (!withMetrics.length) {
+        items.forEach((item) => {
+            item.blockScores = null
+            item.structureScore = null
+            item.structureStrong = false
+            item.structureRank = null
+            item.structureConditions = {}
+            item.structureEligible = false
+        })
+        return items
+    }
 
-    const normalStrong = trend12 && trend3 && trend4 && trendStage && fund1 && change1 && change2 && volBreak && flowOk && hasLeader
+    const pct = {}
+    for (const key of ['ydChg', 'ret3', 'ret5', 'ret10', 'earlyChg', 'earlyDelta', 'ydDdeNet', 'flow0935', 'ddeNet0935', 'mainFlow0935', 'ddeRatio0935']) {
+        pct[key] = percentileScores(withMetrics.map((item) => item.blockMetrics[key]))
+    }
 
+    withMetrics.forEach((item, index) => {
+        const metrics = item.blockMetrics
+        const relativeParts = [pct.ydChg[index], pct.ret3[index], pct.ret5[index], pct.ret10[index]].filter((value) => value !== null)
+        const fundParts = [pct.ydDdeNet[index], pct.flow0935[index], pct.ddeNet0935[index], pct.mainFlow0935[index], pct.ddeRatio0935[index]].filter((value) => value !== null)
+        const earlyParts = [pct.earlyChg[index], pct.earlyDelta[index]].filter((value) => value !== null)
+
+        const relativeScore = relativeParts.length >= 3 ? averageFinite(relativeParts) : null
+        const fundScore = fundParts.length >= 3 ? averageFinite(fundParts) : null
+        const earlyScore = earlyParts.length ? averageFinite(earlyParts) : null
+        const totalScore = relativeScore !== null && fundScore !== null && earlyScore !== null
+            ? relativeScore * cfg.weights.relative + fundScore * cfg.weights.funds + earlyScore * cfg.weights.early
+            : null
+
+        const trendOk = item.M60 > 0 && item.M01 > item.M21 && item.M05 > item.M21
+            && item.M05 > item.prevM05
+            && (item.macdDiff > item.macdDea || item.macdMacd >= item.prevMacdMacd)
+        const notOverheat = item.M60 > 0 && item.M10 > 0
+            && !(item.M01 / item.M10 > cfg.overheatMa10Ratio && item.M01 / item.M60 > cfg.overheatMa60Ratio)
+        const fundYdOk = metrics.ydDdeNet !== null && metrics.ydDdeNet > 0
+        const fundMainOk = metrics.mainFlow0935 !== null && metrics.mainFlow0935 > 0
+        const fundDdeNetOk = metrics.ddeNet0935 !== null && metrics.ddeNet0935 > 0
+        const fundDdeRatioOk = metrics.ddeRatio0935 !== null && metrics.ddeRatio0935 > 0
+        const fundScoreOk = fundScore !== null && fundScore >= cfg.minFundScore
+        const earlyScoreOk = earlyScore !== null && earlyScore >= cfg.minEarlyScore
+        const earlyFadeOk = metrics.earlyDelta !== null && metrics.earlyDelta >= -cfg.maxEarlyDrop
+        const relativeScoreOk = relativeScore !== null
+
+        const conditions = {
+            trendOk,
+            notOverheat,
+            fundYdOk,
+            fundMainOk,
+            fundDdeNetOk,
+            fundDdeRatioOk,
+            fundScoreOk,
+            earlyScoreOk,
+            earlyFadeOk,
+            relativeScoreOk,
+        }
+        item.blockScores = {
+            relative: relativeScore === null ? null : Math.round(relativeScore * 10) / 10,
+            funds: fundScore === null ? null : Math.round(fundScore * 10) / 10,
+            early: earlyScore === null ? null : Math.round(earlyScore * 10) / 10,
+            total: totalScore === null ? null : Math.round(totalScore * 10) / 10,
+        }
+        item.structureScore = item.blockScores.total
+        item.structureConditions = conditions
+        item.structureEligible = Object.values(conditions).every(Boolean)
+        item.structureStrong = false
+        item.structureRank = null
+    })
+
+    for (const item of items) {
+        if (!item.blockMetrics) {
+            item.blockScores = null
+            item.structureScore = null
+            item.structureConditions = {}
+            item.structureEligible = false
+            item.structureStrong = false
+            item.structureRank = null
+        }
+    }
+
+    items
+        .filter((item) => item.structureEligible)
+        .sort((a, b) => (b.structureScore - a.structureScore)
+            || ((b.blockMetrics?.earlyChg ?? -1e9) - (a.blockMetrics?.earlyChg ?? -1e9)))
+        .forEach((item, index) => {
+            item.structureRank = index + 1
+            item.structureStrong = index < cfg.maxStrongBlocks
+        })
+    return items
+}
+
+function evaluateBlockStrong(item) {
     return {
-        isStrong: (normalStrong || superHot) && rankOrChg && trendStage,
-        conditions: { trend12, trend3, trend4, trendStage, fund1, change1, change2, volBreak, flowOk, hasLeader, superHot, rankOrChg },
+        isStrong: item?.structureStrong === true,
+        score: item?.structureScore ?? null,
+        conditions: item?.structureConditions || {},
     }
 }
 
@@ -204,12 +335,14 @@ function getQuestions(type, datas, BlockType, BlockName) {
 
     if (type === 'block-行业') {
         questions[0] = `${td}涨跌幅;${td} 09:35涨跌幅降序;${td} 09:35资金流向大单净额;${td} 09:33涨跌幅资金流向大单净额;${pd2}涨跌幅成交量大单净额;${td}前3交易日涨跌幅;${td}前3交易日资金流向;${pd1}前5交易日区间最高价;${pd1}资金流向大单净额;二级行业`
-        questions[1] = `${pd1}涨跌幅降序;${pd1}成交量;${pd2}成交量;${pd3}成交量;${pd1}涨停家数;${maBlock};二级行业`
-        questions[2] = `${pd1}涨跌幅降序;${td}涨跌幅;${macdBlock};二级行业`
+        questions[1] = `${td} 09:35涨跌幅降序;${pd1}涨跌幅;${pd1}成交量;${pd2}成交量;${pd3}成交量;${pd1}涨停家数;${maBlock};二级行业`
+        questions[2] = `${td} 09:35涨跌幅降序;${pd1}涨跌幅;${td}涨跌幅;${macdBlock};二级行业`
+        questions[3] = `${td} 09:35主力资金流向;dde大单净量;${td}前5交易日涨跌幅;${td}前10交易日涨跌幅;${td} 09:35涨跌幅降序;二级行业`
     } else if (type === 'block-概念') {
         questions[0] = `${td}涨跌幅;${td} 09:35涨跌幅降序;${td} 09:35资金流向大单净额;${td} 09:33涨跌幅资金流向大单净额;${pd2}涨跌幅成交量大单净额;${td}前3交易日涨跌幅;${td}前3交易日资金流向;${pd1}前5交易日区间最高价;${pd1}资金流向大单净额;概念`
-        questions[1] = `${pd1}涨跌幅降序;${pd1}成交量;${pd2}成交量;${pd3}成交量;${pd1}涨停家数;${maBlock};概念`
-        questions[2] = `${pd1}涨跌幅降序;${td}涨跌幅;${macdBlock};概念`
+        questions[1] = `${td} 09:35涨跌幅降序;${pd1}涨跌幅;${pd1}成交量;${pd2}成交量;${pd3}成交量;${pd1}涨停家数;${maBlock};概念`
+        questions[2] = `${td} 09:35涨跌幅降序;${pd1}涨跌幅;${td}涨跌幅;${macdBlock};概念`
+        questions[3] = `${td} 09:35主力资金流向;dde大单净量;${td}前5交易日涨跌幅;${td}前10交易日涨跌幅;${td} 09:35涨跌幅降序;概念`
     }
     if (type === 'stock') {
         BlockType = BlockType == '行业' ? '所属行业包含' : '所属概念包含'

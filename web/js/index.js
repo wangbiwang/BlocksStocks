@@ -291,11 +291,12 @@ const Industries = createDataModule({
         const m0 = new Map((results[0] || []).map((item, i) => [item['code'], { item, rank: i + 1 }]))
         const m1 = new Map((results[1] || []).map(item => [item['code'], item]))
         const m2 = new Map((results[2] || []).map(item => [item['code'], item]))
+        const m3 = new Map((results[3] || []).map(item => [item['code'], item]))
 
         const mergedArr = []
         m0.forEach((v0, code) => {
             if (m1.has(code) && m2.has(code)) {
-                const merged = { ...v0.item, ...m1.get(code), ...m2.get(code) }
+                const merged = { ...v0.item, ...m1.get(code), ...m2.get(code), ...(m3.get(code) || {}) }
                 merged['09:35涨跌幅排名'] = v0.rank
                 const obj = {}
                 handleRate(obj, merged, 'block', Dates.shareDate)
@@ -304,6 +305,7 @@ const Industries = createDataModule({
         })
         const ranked = [...mergedArr].sort((a, b) => (b[Dates.shareDate.pd1]?.涨跌幅 ?? -1e9) - (a[Dates.shareDate.pd1]?.涨跌幅 ?? -1e9))
         ranked.forEach((item, i) => { item['昨日涨跌幅排名'] = i + 1 })
+        computeBlockCrossSection(mergedArr)
         Industries.Data[0].filters = mergedArr
     },
 })
@@ -324,11 +326,12 @@ const Concepts = createDataModule({
         const m0 = new Map((results[0] || []).map((item, i) => [item['code'], { item, rank: i + 1 }]))
         const m1 = new Map((results[1] || []).map(item => [item['code'], item]))
         const m2 = new Map((results[2] || []).map(item => [item['code'], item]))
+        const m3 = new Map((results[3] || []).map(item => [item['code'], item]))
 
         const mergedArr = []
         m0.forEach((v0, code) => {
             if (m1.has(code) && m2.has(code)) {
-                const merged = { ...v0.item, ...m1.get(code), ...m2.get(code) }
+                const merged = { ...v0.item, ...m1.get(code), ...m2.get(code), ...(m3.get(code) || {}) }
                 merged['09:35涨跌幅排名'] = v0.rank
                 const obj = {}
                 handleRate(obj, merged, 'block', Dates.shareDate)
@@ -337,6 +340,7 @@ const Concepts = createDataModule({
         })
         const ranked = [...mergedArr].sort((a, b) => (b[Dates.shareDate.pd1]?.涨跌幅 ?? -1e9) - (a[Dates.shareDate.pd1]?.涨跌幅 ?? -1e9))
         ranked.forEach((item, i) => { item['昨日涨跌幅排名'] = i + 1 })
+        computeBlockCrossSection(mergedArr)
         Concepts.Data[0].filters = mergedArr
     },
 })
@@ -611,6 +615,8 @@ const App = {
             }
 
             result.sort((a, b) => {
+                const scoreDiff = (b.structureScore ?? -Infinity) - (a.structureScore ?? -Infinity)
+                if (scoreDiff) return scoreDiff
                 const aChange = a[`${Dates.shareDate.td} 09:35`]?.涨跌幅 ?? -Infinity
                 const bChange = b[`${Dates.shareDate.td} 09:35`]?.涨跌幅 ?? -Infinity
                 return bChange - aChange
@@ -635,6 +641,8 @@ const App = {
             }
 
             result.sort((a, b) => {
+                const scoreDiff = (b.structureScore ?? -Infinity) - (a.structureScore ?? -Infinity)
+                if (scoreDiff) return scoreDiff
                 const aChange = a[`${Dates.shareDate.td} 09:35`]?.涨跌幅 ?? -Infinity
                 const bChange = b[`${Dates.shareDate.td} 09:35`]?.涨跌幅 ?? -Infinity
                 return bChange - aChange
