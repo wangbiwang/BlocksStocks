@@ -1,0 +1,413 @@
+/**
+ * 桌面端日K悬浮弹框
+ * 鼠标在行业、概念、个股行上停留后拉取日K，移出后自动关闭。
+ */
+(function () {
+    'use strict';
+
+    const API_URL = '/api/kline';
+    const SHOW_DELAY = 260;
+    const HIDE_DELAY = 220;
+    const CACHE_TTL = 10 * 60 * 1000;
+    const cache = new Map();
+
+    let root = null;
+    let chartEl = null;
+    let chart = null;
+    let badgeEl = null;
+    let titleEl = null;
+    let codeEl = null;
+    let metaEl = null;
+    let statusEl = null;
+
+    let current = null;
+    let pendingInfo = null;
+    let pendingKey = '';
+    let showTimer = null;
+    let hideTimer = null;
+    let requestSeq = 0;
+    let abortController = null;
+    let anchor = { x: 0, y: 0 };
+
+    function ensureDom() {
+        if (root) return;
+        root = document.createElement('div');
+        root.id = 'kline-popover';
+        root.className = 'kline-popover';
+        root.setAttribute('role', 'tooltip');
+        root.innerHTML = [
+            '<div class="kline-head">',
+            '  <div class="kline-title-row">',
+            '    <span class="kline-badge"></span>',
+            '    <strong class="kline-title"></strong>',
+            '    <span class="kline-code"></span>',
+            '  </div>',
+            '  <span class="kline-meta"></span>',
+            '</div>',
+            '<div class="kline-body">',
+            '  <div class="kline-chart"></div>',
+            '  <div class="kline-status">正在加载日K…</div>',
+            '</div>',
+            '<div class="kline-foot">',
+            '  <span>日K · 近90个交易日</span>',
+            '  <span>数据来源：同花顺</span>',
+            '</div>',
+        ].join('');
+        document.body.appendChild(root);
+
+        chartEl = root.querySelector('.kline-chart');
+        badgeEl = root.querySelector('.kline-badge');
+        titleEl = root.querySelector('.kline-title');
+        codeEl = root.querySelector('.kline-code');
+        metaEl = root.querySelector('.kline-meta');
+        statusEl = root.querySelector('.kline-status');
+
+        root.addEventListener('mouseenter', cancelHide);
+        root.addEventListener('mouseleave', scheduleHide);
+        window.addEventListener('resize', hide);
+        document.addEventListener('scroll', hide, true);
+    }
+
+    function normalizeRow(kind, row) {
+        if (!row) return null;
+        const code = String(row.code || row['指数代码'] || '').trim();
+        if (!/^\d{6}$/.test(code)) return null;
+
+        if (kind === 'stock') {
+            return {
+                kind,
+                apiKind: 'stock',
+                code,
+                name: row['股票简称'] || code,
+                badge: '个股',
+                badgeClass: 'stock',
+                key: `stock:${code}`,
+            };
+        }
+        const isConcept = kind === 'concept';
+        return {
+            kind: isConcept ? 'concept' : 'industry',
+            apiKind: 'index',
+            code,
+            name: row['指数简称'] || code,
+            badge: isConcept ? '概念指数' : '行业指数',
+            badgeClass: isConcept ? 'concept' : 'industry',
+            key: `index:${code}`,
+        };
+    }
+
+    function enter(kind, row, cell, event) {
+        ensureDom();
+        const info = normalizeRow(kind, row);
+        if (!info) return;
+
+        cancelHide();
+        anchor = {
+            x: Number.isFinite(event?.clientX) ? event.clientX : (cell?.getBoundingClientRect().right || 100),
+            y: Number.isFinite(event?.clientY) ? event.clientY : (cell?.getBoundingClientRect().top || 100),
+        };
+
+        if (current?.key === info.key && root.classList.contains('visible')) return;
+        if (pendingKey === info.key) return;
+
+        clearTimeout(showTimer);
+        pendingInfo = info;
+        pendingKey = info.key;
+        showTimer = setTimeout(() => {
+            pendingInfo = null;
+            pendingKey = '';
+            open(info, anchor.x, anchor.y);
+        }, SHOW_DELAY);
+    }
+
+    function leave() {
+        if (pendingKey) {
+            clearTimeout(showTimer);
+            pendingKey = '';
+            pendingInfo = null;
+        }
+        scheduleHide();
+    }
+
+    function scheduleHide() {
+        cancelHide();
+        hideTimer = setTimeout(hide, HIDE_DELAY);
+    }
+
+    function cancelHide() {
+        clearTimeout(hideTimer);
+        hideTimer = null;
+    }
+
+    function hide() {
+        clearTimeout(showTimer);
+        clearTimeout(hideTimer);
+        pendingKey = '';
+        pendingInfo = null;
+        if (root) root.classList.remove('visible');
+    }
+
+    function setStatus(text, type) {
+        statusEl.textContent = text;
+        root.classList.toggle('is-loading', type === 'loading');
+        root.classList.toggle('is-ready', type === 'ready');
+        root.classList.toggle('is-error', type === 'error');
+    }
+
+    function position(x, y) {
+        const margin = 12;
+        const gap = 20;
+        const width = root.offsetWidth || 392;
+        const height = root.offsetHeight || 318;
+        let left = x + gap;
+        if (left + width > window.innerWidth - margin) left = x - width - gap;
+        left = Math.max(margin, Math.min(window.innerWidth - width - margin, left));
+        let top = y - 48;
+        top = Math.max(margin, Math.min(window.innerHeight - height - margin, top));
+        root.style.left = `${Math.round(left)}px`;
+        root.style.top = `${Math.round(top)}px`;
+    }
+
+    function open(info, x, y) {
+        if (current?.key !== info.key) {
+            current = info;
+            metaEl.textContent = '';
+            metaEl.className = 'kline-meta';
+            badgeEl.textContent = info.badge;
+            badgeEl.className = `kline-badge ${info.badgeClass}`;
+            titleEl.textContent = info.name;
+            codeEl.textContent = info.code;
+        }
+        root.style.left = '0px';
+        root.style.top = '0px';
+        root.classList.add('visible');
+        position(x, y);
+
+        const cached = cache.get(info.key);
+        if (cached && cached.expires > Date.now()) {
+            renderChart(cached.data);
+            return;
+        }
+        loadKline(info, x, y);
+    }
+
+    async function loadKline(info, x, y) {
+        const seq = ++requestSeq;
+        if (abortController) abortController.abort();
+        abortController = new AbortController();
+        setStatus('正在加载日K…', 'loading');
+
+        try {
+            const params = new URLSearchParams({ kind: info.apiKind, code: info.code });
+            const resp = await fetch(`${API_URL}?${params.toString()}`, { signal: abortController.signal });
+            const payload = await resp.json().catch(() => null);
+            if (!resp.ok || !payload) throw new Error(payload?.error || `HTTP ${resp.status}`);
+            if (!Array.isArray(payload.bars) || payload.bars.length === 0) throw new Error('暂无日K数据');
+
+            cache.set(info.key, { data: payload, expires: Date.now() + CACHE_TTL });
+            if (seq !== requestSeq || current?.key !== info.key) return;
+            renderChart(payload);
+        } catch (err) {
+            if (err.name === 'AbortError' || seq !== requestSeq || current?.key !== info.key) return;
+            metaEl.textContent = '获取失败';
+            metaEl.className = 'kline-meta is-error';
+            setStatus(err.message || '日K数据获取失败', 'error');
+            position(x, y);
+        }
+    }
+
+    function calcMA(closes, period) {
+        const result = [];
+        let sum = 0;
+        for (let i = 0; i < closes.length; i += 1) {
+            sum += closes[i];
+            if (i >= period) sum -= closes[i - period];
+            result.push(i >= period - 1 ? Number((sum / period).toFixed(3)) : null);
+        }
+        return result;
+    }
+
+    function formatVolume(value) {
+        if (!Number.isFinite(value)) return '--';
+        if (value >= 1e8) return `${(value / 1e8).toFixed(2)}亿`;
+        if (value >= 1e4) return `${(value / 1e4).toFixed(1)}万`;
+        return String(Math.round(value));
+    }
+
+    function renderChart(payload) {
+        if (!window.echarts) {
+            setStatus('图表组件未加载', 'error');
+            return;
+        }
+        const bars = payload.bars;
+        const dates = bars.map((bar) => `${bar.date.slice(4, 6)}-${bar.date.slice(6, 8)}`);
+        const opens = bars.map((bar) => bar.open);
+        const closes = bars.map((bar) => bar.close);
+        const volumes = bars.map((bar) => bar.volume);
+        const ohlc = bars.map((bar) => [bar.open, bar.close, bar.low, bar.high]);
+        const ma5 = calcMA(closes, 5);
+        const ma10 = calcMA(closes, 10);
+        const ma20 = calcMA(closes, 20);
+
+        const style = getComputedStyle(document.body);
+        const cssVar = (name, fallback) => style.getPropertyValue(name).trim() || fallback;
+        const axisColor = cssVar('--text-secondary', '#8896a6');
+        const gridColor = cssVar('--border-row', '#1a212c');
+        const tooltipBg = cssVar('--bg-control-bar', '#141922');
+        const tooltipBorder = cssVar('--border-control', '#262d38');
+        const up = '#f87171';
+        const down = '#4ade80';
+        const colors = { up, down, ma5: '#f5c542', ma10: '#58a6ff', ma20: '#c084fc' };
+
+        if (!chart) chart = window.echarts.init(chartEl, null, { renderer: 'canvas' });
+        chart.resize();
+        chart.setOption({
+            animation: false,
+            backgroundColor: 'transparent',
+            tooltip: {
+                trigger: 'axis',
+                confine: true,
+                backgroundColor: tooltipBg,
+                borderColor: tooltipBorder,
+                borderWidth: 1,
+                padding: [8, 10],
+                textStyle: { color: cssVar('--text-table', '#c4c9d1'), fontSize: 11 },
+                axisPointer: { type: 'cross', lineStyle: { color: axisColor, opacity: 0.45 } },
+                formatter(params) {
+                    const i = params?.[0]?.dataIndex;
+                    if (i == null || !bars[i]) return '';
+                    const bar = bars[i];
+                    const prev = i > 0 ? bars[i - 1].close : bar.open;
+                    const pct = prev ? (bar.close / prev - 1) * 100 : 0;
+                    const color = pct >= 0 ? colors.up : colors.down;
+                    const sign = pct > 0 ? '+' : '';
+                    const row = (label, value, valueColor) =>
+                        `<span style="color:${axisColor}">${label}</span> <b style="color:${valueColor || 'inherit'}">${value}</b>`;
+                    return [
+                        `<div style="font-weight:700;margin-bottom:5px">${bar.date}</div>`,
+                        `<div style="display:grid;grid-template-columns:auto auto;gap:3px 14px;min-width:168px">`,
+                        row('开盘', bar.open.toFixed(2)),
+                        row('最高', bar.high.toFixed(2), colors.up),
+                        row('收盘', bar.close.toFixed(2), color),
+                        row('最低', bar.low.toFixed(2), colors.down),
+                        row('涨跌幅', `${sign}${pct.toFixed(2)}%`, color),
+                        row('成交量', formatVolume(bar.volume)),
+                        `</div>`,
+                    ].join('');
+                },
+            },
+            grid: [
+                { left: 48, right: 10, top: 12, height: 132 },
+                { left: 48, right: 10, top: 162, height: 38 },
+            ],
+            xAxis: [
+                {
+                    type: 'category',
+                    data: dates,
+                    boundaryGap: true,
+                    axisLine: { lineStyle: { color: gridColor } },
+                    axisTick: { show: false },
+                    axisLabel: { show: false },
+                    splitLine: { show: false },
+                },
+                {
+                    type: 'category',
+                    gridIndex: 1,
+                    data: dates,
+                    boundaryGap: true,
+                    axisLine: { lineStyle: { color: gridColor } },
+                    axisTick: { show: false },
+                    axisLabel: { color: axisColor, fontSize: 9, interval: 'auto', margin: 8 },
+                    splitLine: { show: false },
+                },
+            ],
+            yAxis: [
+                {
+                    scale: true,
+                    splitNumber: 3,
+                    axisLine: { show: false },
+                    axisTick: { show: false },
+                    axisLabel: {
+                        color: axisColor,
+                        fontSize: 9,
+                        formatter: (value) => (value >= 100 ? value.toFixed(0) : value.toFixed(2)),
+                    },
+                    splitLine: { lineStyle: { color: gridColor, opacity: 0.8 } },
+                },
+                {
+                    gridIndex: 1,
+                    scale: true,
+                    axisLine: { show: false },
+                    axisTick: { show: false },
+                    axisLabel: { show: false },
+                    splitLine: { show: false },
+                },
+            ],
+            series: [
+                {
+                    name: '日K',
+                    type: 'candlestick',
+                    data: ohlc,
+                    barMaxWidth: 8,
+                    itemStyle: {
+                        color: up,
+                        color0: down,
+                        borderColor: up,
+                        borderColor0: down,
+                    },
+                },
+                {
+                    name: 'MA5',
+                    type: 'line',
+                    data: ma5,
+                    symbol: 'none',
+                    smooth: true,
+                    lineStyle: { width: 1, color: colors.ma5 },
+                    emphasis: { disabled: true },
+                },
+                {
+                    name: 'MA10',
+                    type: 'line',
+                    data: ma10,
+                    symbol: 'none',
+                    smooth: true,
+                    lineStyle: { width: 1, color: colors.ma10 },
+                    emphasis: { disabled: true },
+                },
+                {
+                    name: 'MA20',
+                    type: 'line',
+                    data: ma20,
+                    symbol: 'none',
+                    smooth: true,
+                    lineStyle: { width: 1, color: colors.ma20 },
+                    emphasis: { disabled: true },
+                },
+                {
+                    name: '成交量',
+                    type: 'bar',
+                    xAxisIndex: 1,
+                    yAxisIndex: 1,
+                    data: volumes,
+                    barMaxWidth: 8,
+                    itemStyle: {
+                        color: (params) => {
+                            const i = params.dataIndex;
+                            return closes[i] >= opens[i] ? 'rgba(248,113,113,.62)' : 'rgba(74,222,128,.62)';
+                        },
+                    },
+                },
+            ],
+        }, true);
+
+        const last = bars[bars.length - 1];
+        const prev = bars[bars.length - 2];
+        const pct = prev && prev.close ? (last.close / prev.close - 1) * 100 : 0;
+        const sign = pct > 0 ? '+' : '';
+        metaEl.textContent = `${last.close.toFixed(2)}  ${sign}${pct.toFixed(2)}%`;
+        metaEl.className = `kline-meta ${pct > 0 ? 'up' : pct < 0 ? 'down' : ''}`;
+        setStatus('', 'ready');
+    }
+
+    window.KlinePopover = { enter, leave, hide };
+})();

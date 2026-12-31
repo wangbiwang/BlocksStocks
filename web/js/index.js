@@ -723,6 +723,23 @@ const App = {
         }
 
         /* ================================================================
+         * 日K悬浮弹框
+         * ================================================================ */
+
+        const onIndustryCellEnter = (row, column, cell, event) => {
+            window.KlinePopover?.enter('industry', row, cell, event)
+        }
+        const onConceptCellEnter = (row, column, cell, event) => {
+            window.KlinePopover?.enter('concept', row, cell, event)
+        }
+        const onStockCellEnter = (row, column, cell, event) => {
+            window.KlinePopover?.enter('stock', row, cell, event)
+        }
+        const onKlineCellLeave = () => {
+            window.KlinePopover?.leave()
+        }
+
+        /* ================================================================
          * 缓存管理
          * ================================================================ */
 
@@ -1018,6 +1035,10 @@ const App = {
             handleIndustryRowClick,
             handleConceptRowClick,
             handleStockRowClick,
+            onIndustryCellEnter,
+            onConceptCellEnter,
+            onStockCellEnter,
+            onKlineCellLeave,
             industryRowClassName,
             conceptRowClassName,
             stockRowClassName,

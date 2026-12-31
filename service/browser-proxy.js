@@ -393,6 +393,82 @@ app.post('/api/query', async (req, res) => {
 });
 
 
+// ===== 日K数据（同花顺公开行情端点，服务端代理并缓存） =====
+const KLINE_CACHE = new Map();
+const KLINE_INFLIGHT = new Map();
+const KLINE_TTL_MS = 5 * 60 * 1000;
+const KLINE_LIMIT = 90;
+
+function parseThsKlinePayload(text) {
+  const left = text.indexOf('(');
+  const right = text.lastIndexOf(')');
+  if (left < 0 || right <= left) throw new Error('日K响应格式异常');
+  const payload = JSON.parse(text.slice(left + 1, right));
+  const bars = String(payload.data || '')
+    .split(';')
+    .filter(Boolean)
+    .map((line) => {
+      const cols = line.split(',');
+      return {
+        date: cols[0],
+        open: Number(cols[1]),
+        high: Number(cols[2]),
+        low: Number(cols[3]),
+        close: Number(cols[4]),
+        volume: Number(cols[5]),
+        amount: Number(cols[6]),
+      };
+    })
+    .filter((bar) => /^\d{8}$/.test(bar.date) && [bar.open, bar.high, bar.low, bar.close].every(Number.isFinite));
+  if (!bars.length) throw new Error('未获取到日K数据');
+  return { name: payload.name || '', today: payload.today || '', bars: bars.slice(-KLINE_LIMIT) };
+}
+
+async function fetchThsKline(kind, code) {
+  const prefix = kind === 'stock' ? 'hs' : '48';
+  const url = `https://d.10jqka.com.cn/v6/line/${prefix}_${code}/01/last.js`;
+  const resp = await fetch(url, {
+    headers: {
+      'User-Agent': UA,
+      Referer: 'https://q.10jqka.com.cn/',
+    },
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!resp.ok) throw new Error(`日K数据源 HTTP ${resp.status}`);
+  const parsed = parseThsKlinePayload(await resp.text());
+  return { kind, code, ...parsed };
+}
+
+app.get('/api/kline', async (req, res) => {
+  const kind = String(req.query.kind || '');
+  const code = String(req.query.code || '');
+  if (!['stock', 'index'].includes(kind) || !/^\d{6}$/.test(code)) {
+    return res.status(400).json({ error: '参数错误：kind 仅支持 stock/index，code 须为 6 位数字' });
+  }
+
+  const cacheKey = `${kind}:${code}`;
+  const now = Date.now();
+  const cached = KLINE_CACHE.get(cacheKey);
+  if (cached && cached.expires > now) {
+    return res.json({ ...cached.data, cached: true });
+  }
+
+  try {
+    let pending = KLINE_INFLIGHT.get(cacheKey);
+    if (!pending) {
+      pending = fetchThsKline(kind, code).finally(() => KLINE_INFLIGHT.delete(cacheKey));
+      KLINE_INFLIGHT.set(cacheKey, pending);
+    }
+    const data = await pending;
+    KLINE_CACHE.set(cacheKey, { data, expires: Date.now() + KLINE_TTL_MS });
+    res.json({ ...data, cached: false });
+  } catch (err) {
+    console.log('[kline] fetch failed:', kind, code, err.message);
+    res.status(502).json({ error: err.message || '日K数据获取失败' });
+  }
+});
+
+
 // 预筛缓存保存
 const PRESET_DIR = path.join(__dirname, '../data/preset');
 app.post('/api/preset', (req, res) => {

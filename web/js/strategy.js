@@ -89,6 +89,7 @@ function handleRate(obj, ele, type, dates) {
         obj['昨日涨跌幅排名'] = ele['昨日涨跌幅排名'] || 9999
     } else {
         obj['指数简称'] = ele['指数简称'] || ''
+        obj.code = ele['code'] || ele['指数代码'] || ''
         obj[`${td} 09:35`]['成交量'] = num(ele[`${t}分时成交量[${td} 09:35]`])
         obj['09:35涨跌幅排名'] = ele['09:35涨跌幅排名'] || 9999
         obj['昨日涨跌幅排名'] = ele['昨日涨跌幅排名'] || 9999

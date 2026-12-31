@@ -190,6 +190,8 @@
                                 size="small"
                                 style="width: 100%"
                                 @row-click="handleIndustryRowClick"
+                                @cell-mouse-enter="onIndustryCellEnter"
+                                @cell-mouse-leave="onKlineCellLeave"
                                 :row-class-name="industryRowClassName"
                             >
                                 <el-table-column
@@ -437,6 +439,8 @@
                                 size="small"
                                 style="width: 100%"
                                 @row-click="handleConceptRowClick"
+                                @cell-mouse-enter="onConceptCellEnter"
+                                @cell-mouse-leave="onKlineCellLeave"
                                 :row-class-name="conceptRowClassName"
                             >
                                 <el-table-column
@@ -692,6 +696,8 @@
                                 size="small"
                                 style="width: 100%"
                                 @row-click="handleStockRowClick"
+                                @cell-mouse-enter="onStockCellEnter"
+                                @cell-mouse-leave="onKlineCellLeave"
                                 :row-class-name="stockRowClassName"
                             >
                                 <el-table-column
@@ -953,6 +959,7 @@
         <script src="./js/utils.js"></script>
         <script src="./js/strategy.js?v=20260716-9"></script>
         <script src="./js/proxy-client.js"></script>
+        <script src="./js/kline-popover.js"></script>
         <script src="./js/index.js"></script>
     </body>
 </html>
