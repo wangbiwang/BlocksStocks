@@ -19,6 +19,8 @@
     let codeEl = null;
     let metaEl = null;
     let statusEl = null;
+    let rangeEl = null;
+    let sourceEl = null;
 
     let current = null;
     let pendingInfo = null;
@@ -49,8 +51,8 @@
             '  <div class="kline-status">正在加载日K…</div>',
             '</div>',
             '<div class="kline-foot">',
-            '  <span>日K · 近90个交易日</span>',
-            '  <span>数据来源：同花顺</span>',
+            '  <span class="kline-range">日K · 加载中…</span>',
+            '  <span class="kline-source">前120 / 后30交易日 · 同花顺</span>',
             '</div>',
         ].join('');
         document.body.appendChild(root);
@@ -61,6 +63,8 @@
         codeEl = root.querySelector('.kline-code');
         metaEl = root.querySelector('.kline-meta');
         statusEl = root.querySelector('.kline-status');
+        rangeEl = root.querySelector('.kline-range');
+        sourceEl = root.querySelector('.kline-source');
 
         root.addEventListener('mouseenter', cancelHide);
         root.addEventListener('mouseleave', scheduleHide);
@@ -68,10 +72,11 @@
         document.addEventListener('scroll', hide, true);
     }
 
-    function normalizeRow(kind, row) {
+    function normalizeRow(kind, row, date) {
         if (!row) return null;
         const code = String(row.code || row['指数代码'] || '').trim();
         if (!/^\d{6}$/.test(code)) return null;
+        const anchorDate = /^\d{8}$/.test(String(date || '')) ? String(date) : '';
 
         if (kind === 'stock') {
             return {
@@ -81,7 +86,8 @@
                 name: row['股票简称'] || code,
                 badge: '个股',
                 badgeClass: 'stock',
-                key: `stock:${code}`,
+                date: anchorDate,
+                key: `stock:${code}:${anchorDate || 'latest'}`,
             };
         }
         const isConcept = kind === 'concept';
@@ -92,13 +98,14 @@
             name: row['指数简称'] || code,
             badge: isConcept ? '概念指数' : '行业指数',
             badgeClass: isConcept ? 'concept' : 'industry',
-            key: `index:${code}`,
+            date: anchorDate,
+            key: `index:${code}:${anchorDate || 'latest'}`,
         };
     }
 
-    function enter(kind, row, cell, event) {
+    function enter(kind, row, cell, event, date) {
         ensureDom();
-        const info = normalizeRow(kind, row);
+        const info = normalizeRow(kind, row, date);
         if (!info) return;
 
         cancelHide();
@@ -199,6 +206,7 @@
 
         try {
             const params = new URLSearchParams({ kind: info.apiKind, code: info.code });
+            if (info.date) params.set('date', info.date);
             const resp = await fetch(`${API_URL}?${params.toString()}`, { signal: abortController.signal });
             const payload = await resp.json().catch(() => null);
             if (!resp.ok || !payload) throw new Error(payload?.error || `HTTP ${resp.status}`);
@@ -240,6 +248,16 @@
             return;
         }
         const bars = payload.bars;
+        const anchorDate = String(payload.anchorDate || '');
+        const exactIndex = bars.findIndex((bar) => bar.date === anchorDate);
+        let selectedIndex = exactIndex;
+        if (selectedIndex < 0) {
+            for (let i = 0; i < bars.length; i += 1) {
+                if (bars[i].date <= anchorDate) selectedIndex = i;
+                else break;
+            }
+        }
+        if (selectedIndex < 0) selectedIndex = 0;
         const dates = bars.map((bar) => `${bar.date.slice(4, 6)}-${bar.date.slice(6, 8)}`);
         const opens = bars.map((bar) => bar.open);
         const closes = bars.map((bar) => bar.close);
@@ -349,6 +367,20 @@
                     type: 'candlestick',
                     data: ohlc,
                     barMaxWidth: 8,
+                    markLine: exactIndex >= 0 ? {
+                        silent: true,
+                        symbol: ['none', 'none'],
+                        animation: false,
+                        lineStyle: { color: colors.ma10, type: 'dashed', width: 1, opacity: 0.75 },
+                        label: {
+                            show: true,
+                            formatter: '所选日',
+                            color: colors.ma10,
+                            fontSize: 9,
+                            position: 'insideEndTop',
+                        },
+                        data: [{ xAxis: dates[exactIndex] }],
+                    } : undefined,
                     itemStyle: {
                         color: up,
                         color0: down,
@@ -400,12 +432,17 @@
             ],
         }, true);
 
-        const last = bars[bars.length - 1];
-        const prev = bars[bars.length - 2];
-        const pct = prev && prev.close ? (last.close / prev.close - 1) * 100 : 0;
+        const selected = bars[selectedIndex];
+        const prev = selectedIndex > 0 ? bars[selectedIndex - 1] : null;
+        const pct = prev && prev.close ? (selected.close / prev.close - 1) * 100 : 0;
         const sign = pct > 0 ? '+' : '';
-        metaEl.textContent = `${last.close.toFixed(2)}  ${sign}${pct.toFixed(2)}%`;
+        metaEl.textContent = `${selected.close.toFixed(2)}  ${sign}${pct.toFixed(2)}%`;
         metaEl.className = `kline-meta ${pct > 0 ? 'up' : pct < 0 ? 'down' : ''}`;
+        const fmtDate = (value) => `${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6, 8)}`;
+        rangeEl.textContent = `${fmtDate(bars[0].date)} ~ ${fmtDate(bars[bars.length - 1].date)} · ${bars.length}根`;
+        if (Number.isFinite(payload.beforeCount) && Number.isFinite(payload.afterCount)) {
+            sourceEl.textContent = `前${payload.beforeCount} / 后${payload.afterCount} · 同花顺`;
+        }
         setStatus('', 'ready');
     }
 

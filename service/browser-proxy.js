@@ -401,14 +401,14 @@ app.post('/api/query', async (req, res) => {
 const KLINE_CACHE = new Map();
 const KLINE_INFLIGHT = new Map();
 const KLINE_TTL_MS = 5 * 60 * 1000;
-const KLINE_LIMIT = 90;
+const KLINE_YEAR_TTL_MS = 30 * 60 * 1000;
+const KLINE_YEAR_CACHE = new Map();
+const KLINE_YEAR_INFLIGHT = new Map();
+const KLINE_BEFORE_BARS = 120;
+const KLINE_AFTER_BARS = 30;
 
-function parseThsKlinePayload(text) {
-  const left = text.indexOf('(');
-  const right = text.lastIndexOf(')');
-  if (left < 0 || right <= left) throw new Error('日K响应格式异常');
-  const payload = JSON.parse(text.slice(left + 1, right));
-  const bars = String(payload.data || '')
+function parseThsKlineBars(data) {
+  return String(data || '')
     .split(';')
     .filter(Boolean)
     .map((line) => {
@@ -424,33 +424,105 @@ function parseThsKlinePayload(text) {
       };
     })
     .filter((bar) => /^\d{8}$/.test(bar.date) && [bar.open, bar.high, bar.low, bar.close].every(Number.isFinite));
-  if (!bars.length) throw new Error('未获取到日K数据');
-  return { name: payload.name || '', today: payload.today || '', bars: bars.slice(-KLINE_LIMIT) };
 }
 
-async function fetchThsKline(kind, code) {
-  const prefix = kind === 'stock' ? 'hs' : '48';
-  const url = `https://d.10jqka.com.cn/v6/line/${prefix}_${code}/01/last.js`;
-  const resp = await fetch(url, {
-    headers: {
-      'User-Agent': UA,
-      Referer: 'https://q.10jqka.com.cn/',
-    },
-    signal: AbortSignal.timeout(12000),
-  });
-  if (!resp.ok) throw new Error(`日K数据源 HTTP ${resp.status}`);
-  const parsed = parseThsKlinePayload(await resp.text());
-  return { kind, code, ...parsed };
+function parseThsKlinePayload(text) {
+  const left = text.indexOf('(');
+  const right = text.lastIndexOf(')');
+  if (left < 0 || right <= left) throw new Error('日K响应格式异常');
+  const payload = JSON.parse(text.slice(left + 1, right));
+  return parseThsKlineBars(payload.data);
+}
+
+function normalizeTradeDate(input) {
+  const value = String(input || '').trim().replace(/-/g, '');
+  if (!/^\d{8}$/.test(value)) return '';
+  const year = Number(value.slice(0, 4));
+  const month = Number(value.slice(4, 6));
+  const day = Number(value.slice(6, 8));
+  const check = new Date(Date.UTC(year, month - 1, day));
+  if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) return '';
+  return value;
+}
+
+function currentShanghaiDate() {
+  return new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' }).replace(/-/g, '');
+}
+
+async function fetchThsYearBars(kind, code, year) {
+  const cacheKey = `${kind}:${code}:${year}`;
+  const now = Date.now();
+  const cached = KLINE_YEAR_CACHE.get(cacheKey);
+  if (cached && cached.expires > now) return cached.bars;
+
+  let pending = KLINE_YEAR_INFLIGHT.get(cacheKey);
+  if (!pending) {
+    const prefix = kind === 'stock' ? 'hs' : '48';
+    pending = (async () => {
+      const url = `https://d.10jqka.com.cn/v6/line/${prefix}_${code}/01/${year}.js`;
+      const resp = await fetch(url, {
+        headers: { 'User-Agent': UA, Referer: 'https://q.10jqka.com.cn/' },
+        signal: AbortSignal.timeout(12000),
+      });
+      if (resp.status === 404) return [];
+      if (!resp.ok) throw new Error(`日K数据源 HTTP ${resp.status}`);
+      return parseThsKlinePayload(await resp.text());
+    })().finally(() => KLINE_YEAR_INFLIGHT.delete(cacheKey));
+    KLINE_YEAR_INFLIGHT.set(cacheKey, pending);
+  }
+
+  const bars = await pending;
+  const yearTTL = year === Number(currentShanghaiDate().slice(0, 4)) ? 60 * 1000 : KLINE_YEAR_TTL_MS;
+  KLINE_YEAR_CACHE.set(cacheKey, { bars, expires: Date.now() + yearTTL });
+  return bars;
+}
+
+async function fetchThsKlineWindow(kind, code, anchorDate) {
+  const year = Number(anchorDate.slice(0, 4));
+  const maxYear = Number(currentShanghaiDate().slice(0, 4));
+  const years = [year - 1, year, year + 1].filter((y) => y >= 1990 && y <= maxYear);
+  const chunks = await Promise.all(years.map((y) => fetchThsYearBars(kind, code, y)));
+  const byDate = new Map();
+  chunks.flat().forEach((bar) => byDate.set(bar.date, bar));
+  const bars = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+  if (!bars.length) throw new Error('未获取到日K数据');
+
+  let anchorIndex = bars.findIndex((bar) => bar.date === anchorDate);
+  const foundAnchor = anchorIndex >= 0;
+  if (!foundAnchor) anchorIndex = bars.findIndex((bar) => bar.date > anchorDate);
+  if (anchorIndex < 0) anchorIndex = bars.length;
+
+  const start = Math.max(0, anchorIndex - KLINE_BEFORE_BARS);
+  const end = foundAnchor
+    ? Math.min(bars.length, anchorIndex + KLINE_AFTER_BARS + 1)
+    : Math.min(bars.length, anchorIndex + KLINE_AFTER_BARS);
+  const windowBars = bars.slice(start, end);
+  if (!windowBars.length) throw new Error('所选日期附近暂无日K数据');
+
+  return {
+    kind,
+    code,
+    anchorDate,
+    anchorFound: foundAnchor,
+    beforeCount: anchorIndex - start,
+    afterCount: foundAnchor ? end - anchorIndex - 1 : end - anchorIndex,
+    bars: windowBars,
+  };
 }
 
 app.get('/api/kline', async (req, res) => {
   const kind = String(req.query.kind || '');
   const code = String(req.query.code || '');
+  const rawDate = req.query.date == null || req.query.date === '' ? currentShanghaiDate() : req.query.date;
+  const anchorDate = normalizeTradeDate(rawDate);
   if (!['stock', 'index'].includes(kind) || !/^\d{6}$/.test(code)) {
     return res.status(400).json({ error: '参数错误：kind 仅支持 stock/index，code 须为 6 位数字' });
   }
+  if (!anchorDate) {
+    return res.status(400).json({ error: '参数错误：date 须为 YYYYMMDD 或 YYYY-MM-DD' });
+  }
 
-  const cacheKey = `${kind}:${code}`;
+  const cacheKey = `${kind}:${code}:${anchorDate}`;
   const now = Date.now();
   const cached = KLINE_CACHE.get(cacheKey);
   if (cached && cached.expires > now) {
@@ -460,7 +532,7 @@ app.get('/api/kline', async (req, res) => {
   try {
     let pending = KLINE_INFLIGHT.get(cacheKey);
     if (!pending) {
-      pending = fetchThsKline(kind, code).finally(() => KLINE_INFLIGHT.delete(cacheKey));
+      pending = fetchThsKlineWindow(kind, code, anchorDate).finally(() => KLINE_INFLIGHT.delete(cacheKey));
       KLINE_INFLIGHT.set(cacheKey, pending);
     }
     const data = await pending;

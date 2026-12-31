@@ -735,13 +735,13 @@ const App = {
          * ================================================================ */
 
         const onIndustryCellEnter = (row, column, cell, event) => {
-            window.KlinePopover?.enter('industry', row, cell, event)
+            window.KlinePopover?.enter('industry', row, cell, event, Dates.shareDate?.td)
         }
         const onConceptCellEnter = (row, column, cell, event) => {
-            window.KlinePopover?.enter('concept', row, cell, event)
+            window.KlinePopover?.enter('concept', row, cell, event, Dates.shareDate?.td)
         }
         const onStockCellEnter = (row, column, cell, event) => {
-            window.KlinePopover?.enter('stock', row, cell, event)
+            window.KlinePopover?.enter('stock', row, cell, event, Dates.shareDate?.td)
         }
         const onKlineCellLeave = () => {
             window.KlinePopover?.leave()
