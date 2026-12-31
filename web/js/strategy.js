@@ -253,9 +253,11 @@ function computeBlockCrossSection(items) {
             ? relativeScore * cfg.weights.relative + fundScore * cfg.weights.funds + earlyScore * cfg.weights.early
             : null
 
-        const trendOk = item.M60 > 0 && item.M01 > item.M21 && item.M05 > item.M21
-            && item.M05 > item.prevM05
-            && (item.macdDiff > item.macdDea || item.macdMacd >= item.prevMacdMacd)
+        // B1 沿用原 V7 板块趋势口径（不要求 MA5 > MA21）
+        const trendMaOk = item.M01 > item.M05 && item.M01 > item.M10 && item.M01 > item.M21
+            && item.M01 > item.M60 && item.M05 > item.prevM05
+        const trendMacdOk = item.macdMacd > item.prevMacdMacd && item.macdDiff > item.prevMacdDiff
+        const trendOk = item.M60 > 0 && item.M10 > 0 && trendMaOk && trendMacdOk
         const notOverheat = item.M60 > 0 && item.M10 > 0
             && !(item.M01 / item.M10 > cfg.overheatMa10Ratio && item.M01 / item.M60 > cfg.overheatMa60Ratio)
         const fundYdOk = metrics.ydDdeNet !== null && metrics.ydDdeNet > 0

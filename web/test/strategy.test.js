@@ -98,3 +98,21 @@ test('资金字段缺失、板块过热或早盘回落都会被闸门淘汰', ()
   assert.equal(fading.structureConditions.earlyFadeOk, false);
   assert.equal(items.some((item) => item.structureStrong), false);
 });
+
+test('B1 沿用原 V7 口径：允许 MA5 低于 MA21，只要 M01 高于各均线且均线与 MACD 改善', () => {
+  const item = {
+    M01: 2623.892, M05: 2541.984, M10: 2565.814, M21: 2607.572, M60: 2561.994,
+    prevM05: 2519.173, prevM60: 2560.485,
+    macdDiff: -13.604, macdDea: -8.691, macdMacd: -9.826,
+    prevMacdDiff: -19.596, prevMacdDea: -7.463, prevMacdMacd: -24.266,
+    blockMetrics: {
+      ydChg: 2.0016, ret3: 5.4158, ret5: 4.5444, ret10: 0.801,
+      earlyChg: 0.9123, earlyDelta: 0.1506,
+      ydDdeNet: 23321366, flow0935: 30629473, ddeNet0935: 9046061,
+      mainFlow0935: 8916565, ddeRatio0935: 0.0777,
+    },
+  };
+  ctx.computeBlockCrossSection([item]);
+
+  assert.equal(item.structureConditions.trendOk, true);
+});
