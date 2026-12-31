@@ -144,7 +144,6 @@ function handleRate(obj, ele, type, dates) {
             flow0935: rawNum(ele[`${t}分时资金流向[${td} 09:35]`]),
             ddeNet0935: rawNum(ele[`${t}分时dde大单净额[${td} 09:35]`]),
             mainFlow0935: rawNum(ele[`${t}分时主力资金流向[${td} 09:35]`]),
-            ddeRatio0935: rawNum(ele[`${t}分时dde大单净量[${td} 09:35]`]),
         }
     }
 }
@@ -236,14 +235,14 @@ function computeBlockCrossSection(items) {
     }
 
     const pct = {}
-    for (const key of ['ydChg', 'ret3', 'ret5', 'ret10', 'earlyChg', 'earlyDelta', 'ydDdeNet', 'flow0935', 'ddeNet0935', 'mainFlow0935', 'ddeRatio0935']) {
+    for (const key of ['ydChg', 'ret3', 'ret5', 'ret10', 'earlyChg', 'earlyDelta', 'ydDdeNet', 'flow0935', 'ddeNet0935', 'mainFlow0935']) {
         pct[key] = percentileScores(withMetrics.map((item) => item.blockMetrics[key]))
     }
 
     withMetrics.forEach((item, index) => {
         const metrics = item.blockMetrics
         const relativeParts = [pct.ydChg[index], pct.ret3[index], pct.ret5[index], pct.ret10[index]].filter((value) => value !== null)
-        const fundParts = [pct.ydDdeNet[index], pct.flow0935[index], pct.ddeNet0935[index], pct.mainFlow0935[index], pct.ddeRatio0935[index]].filter((value) => value !== null)
+        const fundParts = [pct.ydDdeNet[index], pct.flow0935[index], pct.ddeNet0935[index], pct.mainFlow0935[index]].filter((value) => value !== null)
         const earlyParts = [pct.earlyChg[index], pct.earlyDelta[index]].filter((value) => value !== null)
 
         const relativeScore = relativeParts.length >= 3 ? averageFinite(relativeParts) : null
@@ -263,7 +262,6 @@ function computeBlockCrossSection(items) {
         const fundYdOk = metrics.ydDdeNet !== null && metrics.ydDdeNet > 0
         const fundMainOk = metrics.mainFlow0935 !== null && metrics.mainFlow0935 > 0
         const fundDdeNetOk = metrics.ddeNet0935 !== null && metrics.ddeNet0935 > 0
-        const fundDdeRatioOk = metrics.ddeRatio0935 !== null && metrics.ddeRatio0935 > 0
         const fundScoreOk = fundScore !== null && fundScore >= cfg.minFundScore
         const earlyScoreOk = earlyScore !== null && earlyScore >= cfg.minEarlyScore
         const earlyFadeOk = metrics.earlyDelta !== null && metrics.earlyDelta >= -cfg.maxEarlyDrop
@@ -275,7 +273,6 @@ function computeBlockCrossSection(items) {
             fundYdOk,
             fundMainOk,
             fundDdeNetOk,
-            fundDdeRatioOk,
             fundScoreOk,
             earlyScoreOk,
             earlyFadeOk,
@@ -339,12 +336,12 @@ function getQuestions(type, datas, BlockType, BlockName) {
         questions[0] = `${td}涨跌幅;${td} 09:35涨跌幅降序;${td} 09:35资金流向大单净额;${td} 09:33涨跌幅资金流向大单净额;${pd2}涨跌幅成交量大单净额;${td}前3交易日涨跌幅;${td}前3交易日资金流向;${pd1}前5交易日区间最高价;${pd1}资金流向大单净额;二级行业`
         questions[1] = `${td} 09:35涨跌幅降序;${pd1}涨跌幅;${pd1}成交量;${pd2}成交量;${pd3}成交量;${pd1}涨停家数;${maBlock};二级行业`
         questions[2] = `${td} 09:35涨跌幅降序;${pd1}涨跌幅;${td}涨跌幅;${macdBlock};二级行业`
-        questions[3] = `${td} 09:35主力资金流向;dde大单净量;${td}前5交易日涨跌幅;${td}前10交易日涨跌幅;${td} 09:35涨跌幅降序;二级行业`
+        questions[3] = `${td} 09:35主力资金流向;${td}前5交易日涨跌幅;${td}前10交易日涨跌幅;${td} 09:35涨跌幅降序;二级行业`
     } else if (type === 'block-概念') {
         questions[0] = `${td}涨跌幅;${td} 09:35涨跌幅降序;${td} 09:35资金流向大单净额;${td} 09:33涨跌幅资金流向大单净额;${pd2}涨跌幅成交量大单净额;${td}前3交易日涨跌幅;${td}前3交易日资金流向;${pd1}前5交易日区间最高价;${pd1}资金流向大单净额;概念`
         questions[1] = `${td} 09:35涨跌幅降序;${pd1}涨跌幅;${pd1}成交量;${pd2}成交量;${pd3}成交量;${pd1}涨停家数;${maBlock};概念`
         questions[2] = `${td} 09:35涨跌幅降序;${pd1}涨跌幅;${td}涨跌幅;${macdBlock};概念`
-        questions[3] = `${td} 09:35主力资金流向;dde大单净量;${td}前5交易日涨跌幅;${td}前10交易日涨跌幅;${td} 09:35涨跌幅降序;概念`
+        questions[3] = `${td} 09:35主力资金流向;${td}前5交易日涨跌幅;${td}前10交易日涨跌幅;${td} 09:35涨跌幅降序;概念`
     }
     if (type === 'stock') {
         BlockType = BlockType == '行业' ? '所属行业包含' : '所属概念包含'

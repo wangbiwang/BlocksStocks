@@ -29,7 +29,6 @@ test('板块数据解析保留资金、早盘与3/5/10日区间字段', () => {
     '指数@分时资金流向[20261231 09:35]': '300000',
     '指数@分时dde大单净额[20261231 09:35]': '200000',
     '指数@分时主力资金流向[20261231 09:35]': '260000',
-    '指数@分时dde大单净量[20261231 09:35]': '0.42',
     '指数@区间涨跌幅:不复权[20261228-20261230]': '3.1',
     '指数@区间涨跌幅:不复权[20261224-20261230]': '5.2',
     '指数@区间涨跌幅:不复权[20261217-20261230]': '9.8',
@@ -42,7 +41,7 @@ test('板块数据解析保留资金、早盘与3/5/10日区间字段', () => {
   assert.equal(obj.blockMetrics.earlyChg, 1.8);
   assert.ok(Math.abs(obj.blockMetrics.earlyDelta - 0.3) < 1e-12);
   assert.equal(obj.blockMetrics.mainFlow0935, 260000);
-  assert.equal(obj.blockMetrics.ddeRatio0935, 0.42);
+  assert.equal(obj.blockMetrics.ddeRatio0935, undefined);
 });
 
 test('板块结构链只取通过闸门且评分前5的板块', () => {
@@ -56,7 +55,7 @@ test('板块结构链只取通过闸门且评分前5的板块', () => {
       ydChg: metricValue, ret3: metricValue, ret5: metricValue, ret10: metricValue,
       earlyChg: metricValue, earlyDelta: 0.5,
       ydDdeNet: metricValue * 1000, flow0935: metricValue * 1000,
-      ddeNet0935: metricValue * 1000, mainFlow0935: metricValue * 1000, ddeRatio0935: metricValue / 10,
+      ddeNet0935: metricValue * 1000, mainFlow0935: metricValue * 1000,
     },
     ...overrides,
   });
@@ -84,7 +83,7 @@ test('资金字段缺失、板块过热或早盘回落都会被闸门淘汰', ()
     blockMetrics: {
       ydChg: 2, ret3: 4, ret5: 6, ret10: 10,
       earlyChg: 1.5, earlyDelta: 0.4,
-      ydDdeNet: 1000, flow0935: 1000, ddeNet0935: 1000, mainFlow0935: 1000, ddeRatio0935: 0.3,
+      ydDdeNet: 1000, flow0935: 1000, ddeNet0935: 1000, mainFlow0935: 1000,
     },
   };
   const missingFund = { ...base, 指数简称: '缺资金', blockMetrics: { ...base.blockMetrics, mainFlow0935: null } };
@@ -109,10 +108,32 @@ test('B1 沿用原 V7 口径：允许 MA5 低于 MA21，只要 M01 高于各均�
       ydChg: 2.0016, ret3: 5.4158, ret5: 4.5444, ret10: 0.801,
       earlyChg: 0.9123, earlyDelta: 0.1506,
       ydDdeNet: 23321366, flow0935: 30629473, ddeNet0935: 9046061,
-      mainFlow0935: 8916565, ddeRatio0935: 0.0777,
+      mainFlow0935: 8916565,
     },
   };
   ctx.computeBlockCrossSection([item]);
 
   assert.equal(item.structureConditions.trendOk, true);
+});
+
+test('板块查询和结构闸门不再使用分时DDE大单净量', () => {
+  const industryQuestions = ctx.getQuestions('block-行业', dates, null, null);
+  const conceptQuestions = ctx.getQuestions('block-概念', dates, null, null);
+  assert.ok([...industryQuestions, ...conceptQuestions].every((question) => !question.includes('dde大单净量')));
+
+  const item = {
+    code: '885753',
+    指数简称: '网约车',
+    M01: 110, M05: 108, M10: 107, M21: 100, M60: 90,
+    prevM05: 106, prevM60: 89,
+    macdDiff: 2, macdDea: 1, macdMacd: 1, prevMacdDiff: 0.9, prevMacdDea: 0.8, prevMacdMacd: 0.9,
+    blockMetrics: {
+      ydChg: 3.2, ret3: 3.7, ret5: 2.8, ret10: 2.7,
+      earlyChg: 2.5, earlyDelta: -0.27,
+      ydDdeNet: 353638900, flow0935: 382944070, ddeNet0935: 281939150, mainFlow0935: 345109480,
+    },
+  };
+  ctx.computeBlockCrossSection([item]);
+  assert.equal('fundDdeRatioOk' in item.structureConditions, false);
+  assert.equal('ddeRatio0935' in item.blockMetrics, false);
 });

@@ -39,8 +39,7 @@
 - 大单净额；
 - 超大单净额；
 - 主力净流入/主力资金流向；
-- 主动买入金额、主动卖出金额；
-- DDE 大单净量。
+- 主动买入金额、主动卖出金额。
 
 资金条件不能只看绝对金额是否大于 0，应结合板块成交额、相对排名和持续性判断。
 
@@ -111,7 +110,7 @@ L5 输出：强势板块候选（进入个股筛选）
 
 4. **B3 板块资金闸门**
    - 使用问财同花顺板块资金字段：大单净额、超大单净额、主力净流入、
-     主动买入/卖出金额、DDE 大单净量等。
+     主动买入/卖出金额等。
    - 看资金流入强度、相对排名和持续性。
    - 不能只用“某个净额大于 0”作为唯一判定。
    - 资金不通过直接淘汰，不进入后续排序。
@@ -235,7 +234,7 @@ H-L 最终限额：每个强势板块最多保留少量个股
   1. Q0：当日涨幅、09:35 涨幅、09:35/09:33 资金流向与大单净额、近 3 日区间涨幅等。
   2. Q1：昨日涨幅、昨日/前日/前 3 日成交量、昨日涨停家数、MA1/5/10/21/60（当前及前一日）。
   3. Q2：昨日/当日涨幅、当前及前一日 MACD 的 DIF/DEA/MACD 柱。
-  4. Q3：09:35 主力资金流向、09:35 DDE 大单净量、近 5/10 日区间涨幅。
+  4. Q3：09:35 主力资金流向、近 5/10 日区间涨幅。
 - 四组板块查询统一按当日 09:35 涨幅降序取数，减少不同排序造成的前 100 条交集偏移。
 - 合并规则：
   - 只保留同时出现在 Q0、Q1、Q2 中的板块代码；
@@ -259,7 +258,6 @@ H-L 最终限额：每个强势板块最多保留少量个股
 | `blockMetrics.flow0935` | 09:35 分时资金流向（元） | `指数@分时资金流向[td 09:35]` |
 | `blockMetrics.ddeNet0935` | 09:35 分时 DDE 大单净额（元） | `指数@分时dde大单净额[td 09:35]` |
 | `blockMetrics.mainFlow0935` | 09:35 分时主力资金流向（元） | `指数@分时主力资金流向[td 09:35]` |
-| `blockMetrics.ddeRatio0935` | 09:35 分时 DDE 大单净量 | `指数@分时dde大单净量[td 09:35]` |
 
 说明：原文提到的“超大单净额”“主动买入金额”“主动卖出金额”目前尚未进入首版公式；首版只使用当前查询中已确认能返回并被解析的资金字段。后续接入前不能把它们写成已生效条件。
 
@@ -296,20 +294,19 @@ relativeScore = mean(pct(ydChg), pct(ret3), pct(ret5), pct(ret10))
 
 **资金分 `fundScore`**
 
-对以下五项分别求百分位，再取算术平均：
+对以下四项分别求百分位，再取算术平均：
 
 ```text
 fundScore = mean(
   pct(ydDdeNet),
   pct(flow0935),
   pct(ddeNet0935),
-  pct(mainFlow0935),
-  pct(ddeRatio0935)
+  pct(mainFlow0935)
 )
 ```
 
-- 五项中至少要有 3 项有效，`fundScore` 才非空；
-- 昨日大单净额与当天 09:35 的四个资金字段同时进入，兼顾隔日与早盘；
+- 四项中至少要有 3 项有效，`fundScore` 才非空；
+- 昨日大单净额与当天 09:35 的三个资金字段同时进入，兼顾隔日与早盘；
 - 所有资金分都按横截面百分位标准化，避免单纯因为板块体量大而产生绝对金额偏差。
 
 **早盘分 `earlyScore`**
@@ -366,13 +363,12 @@ NOT ( M01 / M10 > 1.055 AND M01 / M60 > 1.15 )
 ydDdeNet > 0
 mainFlow0935 > 0
 ddeNet0935 > 0
-ddeRatio0935 > 0
 fundScore >= 55
 ```
 
 - `flow0935` 参与资金评分，但不是独立硬性条件；
 - 任一资金字段为 `null`（缺失）都会导致对应正值判断失败；
-- `fundScore >= 55` 表示五个资金指标综合百分位位于可比集合中上位置。
+- `fundScore >= 55` 表示四个资金指标综合百分位位于可比集合中上位置。
 
 **B4 09:35 早盘确认闸门**
 
@@ -394,7 +390,7 @@ earlyDelta >= -0.2
 
 ```text
 relativeScore = mean(pct(ydChg), pct(ret3), pct(ret5), pct(ret10))
-fundScore     = mean(pct(ydDdeNet), pct(flow0935), pct(ddeNet0935), pct(mainFlow0935), pct(ddeRatio0935))
+fundScore     = mean(pct(ydDdeNet), pct(flow0935), pct(ddeNet0935), pct(mainFlow0935))
 earlyScore    = mean(pct(earlyChg), pct(earlyDelta))
 
 structureScore =
@@ -425,8 +421,8 @@ structureScore =
 #### 5.1.8 失败原因与边界情况
 
 - 任一闸门失败的原因保存在 `structureConditions` 中，字段包括：
-  `trendOk`、`notOverheat`、`fundYdOk`、`fundMainOk`、`fundDdeNetOk`、`fundDdeRatioOk`、`fundScoreOk`、`earlyScoreOk`、`earlyFadeOk`、`relativeScoreOk`。
-- 如果 Q3 字段缺失：`mainFlow0935`、`ddeRatio0935`、`ret5`、`ret10` 为空，B3 的资金正值判断和相对强度有效项数会触发淘汰；
+  `trendOk`、`notOverheat`、`fundYdOk`、`fundMainOk`、`fundDdeNetOk`、`fundScoreOk`、`earlyScoreOk`、`earlyFadeOk`、`relativeScoreOk`。
+- 如果 Q3 字段缺失：`mainFlow0935`、`ret5`、`ret10` 为空，B3 的资金正值判断和相对强度有效项数会触发淘汰；
 - 如果某板块没有 `blockMetrics`：结构分、分项、闸门结果均为空，不参与排名；
 - 如果某日所有板块都未通过：`strong = []`，这是有效的空命中，不放宽规则；页面给出提示并可切换“全部”查看各板块的结构分与失败情况；
 - 不翻页：只用本次单页返回集合计算相对分位。若单页集合大小小于正常范围，需要视为数据覆盖问题而非市场结论。
