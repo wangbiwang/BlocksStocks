@@ -17,6 +17,6 @@ if not exist "node_modules\" (
 
 echo 🚀 启动代理服务...
 echo.
-node proxy-server.js
+node browser-proxy.js
 
 pause

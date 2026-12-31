@@ -1,5 +1,5 @@
 /**
- * V5 浏览器代理
+ * BlocksStocks 浏览器代理
  * Playwright Chromium → iwencai.com 同源 XHR（chameleon 自动注入 hexin-v）
  */
 const express = require('express');
@@ -8,14 +8,34 @@ const fs = require('fs');
 const { chromium } = require('playwright');
 
 // 缓存目录（绝对路径避免 __dirname 歧义）
-const CACHE_DIR = path.join(__dirname, '../v8/cache');
+const CACHE_DIR = path.join(__dirname, '../web/cache');
 if (!fs.existsSync(CACHE_DIR)) {
   try { fs.mkdirSync(CACHE_DIR, { recursive: true }); } catch (e) { console.log('Cache dir error:', e.message); }
 }
 
 const PORT = 3001;
-const PROXY_FILE = path.join(__dirname, '../v8/proxies.json');
+const PROXY_FILE = path.join(__dirname, '../web/proxies.json');
 const COOKIE_FILE = path.join(__dirname, '../data/iwencai-cookies.json');
+
+// 优先使用显式指定的浏览器；否则复用系统 Chrome/Edge，最后回退到 Playwright 自带 Chromium
+function resolveBrowserExecutable() {
+  const programFiles = process.env.PROGRAMFILES || '';
+  const programFilesX86 = process.env['PROGRAMFILES(X86)'] || '';
+  const localAppData = process.env.LOCALAPPDATA || '';
+  const candidates = [
+    process.env.BLOCKSSTOCKS_BROWSER_PATH,
+    chromium.executablePath(),
+    path.join(programFiles, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+    path.join(programFilesX86, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+    path.join(localAppData, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+    path.join(programFiles, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+    path.join(programFilesX86, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+    path.join(localAppData, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+  ].filter(Boolean);
+  return candidates.find(candidate => fs.existsSync(candidate));
+}
+
+const BROWSER_EXECUTABLE = resolveBrowserExecutable();
 
 let browser, context, page;
 let isReady = false;
@@ -72,6 +92,7 @@ function getNextProxy() {
 
 async function initBrowser() {
   console.log('Starting browser...');
+  console.log('Browser executable:', BROWSER_EXECUTABLE || 'Playwright default');
 
   // 尝试用代理启动（最多尝试 3 个代理）
   for (let attempt = 0; attempt < Math.max(1, proxyList.length); attempt++) {
@@ -81,6 +102,7 @@ async function initBrowser() {
     try {
       browser = await chromium.launch({
         headless: true,
+        ...(BROWSER_EXECUTABLE ? { executablePath: BROWSER_EXECUTABLE } : {}),
         args: [
           '--disable-blink-features=AutomationControlled',
           '--no-sandbox',
@@ -95,7 +117,7 @@ async function initBrowser() {
       });
 
 
-      // V8: 注入问财登录 cookies（data/iwencai-cookies.json，由 start.js / v8/login.js 生成）
+      // 注入问财登录 cookies（data/iwencai-cookies.json）
       try {
         if (fs.existsSync(COOKIE_FILE)) {
           const cookies = JSON.parse(fs.readFileSync(COOKIE_FILE, 'utf8'));
@@ -371,7 +393,7 @@ app.post('/api/query', async (req, res) => {
 });
 
 
-// V8 预筛缓存保存
+// 预筛缓存保存
 const PRESET_DIR = path.join(__dirname, '../data/preset');
 app.post('/api/preset', (req, res) => {
   const { targetDate, blocks, stocks, meta } = req.body || {};
@@ -389,7 +411,7 @@ app.post('/api/preset', (req, res) => {
 // ⚠ 文件名用「计划夜 sourceDate」，不用「计划指向 planDate」——
 //    收盘后立刻做计划时，次一交易日尚不可知（交易日历里没有），用 planDate 命名会导致当天无法保存。
 //    次日验证页按「所选日期的前一交易日」读取，正好命中这份文件。
-// 计划对象由浏览器端（v9/js/plan.js 的 PlanCore.assemblePlan）组装并已做过无前视断言，
+// 计划对象由浏览器端组装并已做过无前视断言，
 // 服务端只负责原子写入，不重新计算，避免两侧判据分叉。
 const PLAN_DIR = path.join(__dirname, '../data/plan');
 app.post('/api/plan', (req, res) => {
@@ -422,18 +444,16 @@ app.use('/data', express.static(path.join(__dirname, '../data')));
 app.use('/data/preset', (req, res) => {
   res.type('application/json').send('{}');
 });
-// 老 V8 策略（/v8 后缀）
-app.use('/v8', express.static(path.join(__dirname, '../v8')));
-// 默认根路径 = V9 新策略
-app.use(express.static(path.join(__dirname, '../v9')));
+// 当前前端
+app.use(express.static(path.join(__dirname, '../web')));
 // 手机版
-app.use('/m', express.static(path.join(__dirname, '../v9/mobile')));
+app.use('/m', express.static(path.join(__dirname, '../web/mobile')));
 
 async function start() {
   await fetchProxyList();
   await initBrowser();
   app.listen(PORT, () => {
-    console.log('V5 ready: http://localhost:' + PORT);
+    console.log('BlocksStocks ready: http://localhost:' + PORT);
   });
 }
 

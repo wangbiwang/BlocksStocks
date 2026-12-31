@@ -1,11 +1,11 @@
 {
   "name": "blocksstocks-proxy-service",
   "version": "1.0.0",
-  "description": "代理池服务 - 为 BlocksStocks v4 提供 IP 轮换，防止同花顺 API 封 IP",
-  "main": "proxy-server.js",
+  "description": "BlocksStocks 浏览器代理服务 - 通过 Playwright 访问问财并提供本地 API",
+  "main": "browser-proxy.js",
   "scripts": {
-    "start": "node proxy-server.js",
-    "dev": "node --watch proxy-server.js"
+    "start": "node browser-proxy.js",
+    "dev": "node --watch browser-proxy.js"
   },
   "dependencies": {
     "express": "^4.21.0",

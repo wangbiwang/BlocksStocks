@@ -1,5 +1,5 @@
 const fs = require('fs');
-const html = fs.readFileSync('c:/Users/11443/Desktop/BlocksStocks/v7/index.html', 'utf8');
+const html = fs.readFileSync('c:/Users/11443/Desktop/BlocksStocks/web/index.html', 'utf8');
 const lines = html.split('\n');
 
 // FIND: 涨停详情 column - it's after 股票简称, find its start/end
@@ -50,9 +50,9 @@ if (hotColEnd === -1) { console.log('ERROR: 热度排名 not found'); process.ex
 lines.splice(hotColEnd + 1, 0, ...ztCol);
 console.log('Inserted 涨停详情 after 热度排名 (line', hotColEnd, ')');
 
-fs.writeFileSync('c:/Users/11443/Desktop/BlocksStocks/v7/index.html', lines.join('\n'));
+fs.writeFileSync('c:/Users/11443/Desktop/BlocksStocks/web/index.html', lines.join('\n'));
 console.log('Done');
 
 // Verify
-const html2 = fs.readFileSync('c:/Users/11443/Desktop/BlocksStocks/v7/index.html', 'utf8');
+const html2 = fs.readFileSync('c:/Users/11443/Desktop/BlocksStocks/web/index.html', 'utf8');
 console.log('最终 - 涨停详情出现次数:', (html2.match(/涨停详情/g) || []).length);
