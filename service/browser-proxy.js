@@ -401,37 +401,133 @@ app.post('/api/query', async (req, res) => {
 const KLINE_CACHE = new Map();
 const KLINE_INFLIGHT = new Map();
 const KLINE_TTL_MS = 5 * 60 * 1000;
-const KLINE_YEAR_TTL_MS = 30 * 60 * 1000;
-const KLINE_YEAR_CACHE = new Map();
-const KLINE_YEAR_INFLIGHT = new Map();
+const KLINE_ALL_CACHE = new Map();
+const KLINE_ALL_INFLIGHT = new Map();
 const KLINE_BEFORE_BARS = 120;
 const KLINE_AFTER_BARS = 30;
+const KLINE_REQUEST_GAP_MS = 600;
+const KLINE_MAX_ATTEMPTS = 3;
+let klineQueue = Promise.resolve();
+let klineLastRequestAt = 0;
 
-function parseThsKlineBars(data) {
-  return String(data || '')
-    .split(';')
-    .filter(Boolean)
-    .map((line) => {
-      const cols = line.split(',');
-      return {
-        date: cols[0],
-        open: Number(cols[1]),
-        high: Number(cols[2]),
-        low: Number(cols[3]),
-        close: Number(cols[4]),
-        volume: Number(cols[5]),
-        amount: Number(cols[6]),
-      };
-    })
-    .filter((bar) => /^\d{8}$/.test(bar.date) && [bar.open, bar.high, bar.low, bar.close].every(Number.isFinite));
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function enqueueKlineRequest(task) {
+  const run = klineQueue.then(async () => {
+    const wait = Math.max(0, klineLastRequestAt + KLINE_REQUEST_GAP_MS - Date.now());
+    if (wait > 0) await sleep(wait);
+    klineLastRequestAt = Date.now();
+    return task();
+  });
+  klineQueue = run.catch(() => {});
+  return run;
 }
 
-function parseThsKlinePayload(text) {
+async function requestThsAllBars(url) {
+  for (let attempt = 1; attempt <= KLINE_MAX_ATTEMPTS; attempt += 1) {
+    let text = null;
+    let httpStatus = 0;
+
+    // 优先复用已登录的 Chrome 页面请求：同花顺会按 TLS/浏览器指纹区别对待 Node 直连
+    if (page && isReady) {
+      try {
+        const viaBrowser = await page.evaluate(async (target) => {
+          try {
+            const resp = await fetch(target, { credentials: 'omit', cache: 'no-store' });
+            return { ok: resp.ok, status: resp.status, text: await resp.text() };
+          } catch (err) {
+            return { ok: false, status: 0, error: err?.message || String(err) };
+          }
+        }, url);
+        httpStatus = viaBrowser.status || 0;
+        if (viaBrowser.ok) text = viaBrowser.text;
+      } catch (err) {
+        console.log('[kline] browser fetch unavailable:', err.message.substring(0, 80));
+      }
+    }
+
+    // 浏览器通道不可用时回退到 Node 直连
+    if (text === null) {
+      let resp;
+      try {
+        resp = await fetch(url, {
+          headers: {
+            'User-Agent': UA,
+            Referer: 'https://q.10jqka.com.cn/',
+            Accept: '*/*',
+            'Accept-Language': 'zh-CN,zh;q=0.9',
+          },
+          signal: AbortSignal.timeout(12000),
+        });
+      } catch (err) {
+        if (attempt >= KLINE_MAX_ATTEMPTS) throw err;
+        await sleep(800 * attempt);
+        continue;
+      }
+      httpStatus = resp.status;
+      if (resp.ok) text = await resp.text();
+      else await resp.text().catch(() => {});
+    }
+
+    if (text !== null) {
+      try {
+        return parseThsAllPayload(text);
+      } catch (err) {
+        if (attempt >= KLINE_MAX_ATTEMPTS) throw err;
+        await sleep(800 * attempt);
+        continue;
+      }
+    }
+
+    if ([403, 429, 500, 502, 503, 504].includes(httpStatus) && attempt < KLINE_MAX_ATTEMPTS) {
+      console.log(`[kline] HTTP ${httpStatus}, retry ${attempt}/${KLINE_MAX_ATTEMPTS - 1}:`, url.split('/').slice(-2).join('/'));
+      await sleep(1200 * attempt + Math.floor(Math.random() * 250));
+      continue;
+    }
+    throw new Error(`日K数据源 HTTP ${httpStatus || '网络错误'}`);
+  }
+  throw new Error('日K数据源请求失败');
+}
+
+function parseThsAllPayload(text) {
   const left = text.indexOf('(');
   const right = text.lastIndexOf(')');
   if (left < 0 || right <= left) throw new Error('日K响应格式异常');
   const payload = JSON.parse(text.slice(left + 1, right));
-  return parseThsKlineBars(payload.data);
+  const factor = Number(payload.priceFactor) || 100;
+  const dateTokens = String(payload.dates || '').split(',');
+  const priceTokens = String(payload.price || '').split(',');
+  const volumeTokens = String(payload.volumn || '').split(',');
+  const years = Array.isArray(payload.sortYear) ? payload.sortYear : [];
+  const bars = [];
+  let index = 0;
+
+  for (const [year, count] of years) {
+    for (let i = 0; i < Number(count); i += 1, index += 1) {
+      const date = `${year}${String(dateTokens[index] || '').padStart(4, '0')}`;
+      const base = Number(priceTokens[index * 4]);
+      const openDiff = Number(priceTokens[index * 4 + 1]);
+      const highDiff = Number(priceTokens[index * 4 + 2]);
+      const closeDiff = Number(priceTokens[index * 4 + 3]);
+      const low = base / factor;
+      const open = (base + openDiff) / factor;
+      const high = (base + highDiff) / factor;
+      const close = (base + closeDiff) / factor;
+      if (!/^\d{8}$/.test(date) || ![open, high, low, close].every(Number.isFinite)) continue;
+      bars.push({
+        date,
+        open: Number(open.toFixed(3)),
+        high: Number(high.toFixed(3)),
+        low: Number(low.toFixed(3)),
+        close: Number(close.toFixed(3)),
+        volume: Number(volumeTokens[index]) || 0,
+        amount: 0,
+      });
+    }
+  }
+
+  if (!bars.length) throw new Error('未获取到日K数据');
+  return { name: payload.name || '', bars };
 }
 
 function normalizeTradeDate(input) {
@@ -449,43 +545,29 @@ function currentShanghaiDate() {
   return new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' }).replace(/-/g, '');
 }
 
-async function fetchThsYearBars(kind, code, year) {
-  const cacheKey = `${kind}:${code}:${year}`;
+async function fetchThsAllBars(kind, code) {
+  const cacheKey = `${kind}:${code}`;
   const now = Date.now();
-  const cached = KLINE_YEAR_CACHE.get(cacheKey);
-  if (cached && cached.expires > now) return cached.bars;
+  const cached = KLINE_ALL_CACHE.get(cacheKey);
+  if (cached && cached.expires > now) return cached;
 
-  let pending = KLINE_YEAR_INFLIGHT.get(cacheKey);
+  let pending = KLINE_ALL_INFLIGHT.get(cacheKey);
   if (!pending) {
     const prefix = kind === 'stock' ? 'hs' : '48';
-    pending = (async () => {
-      const url = `https://d.10jqka.com.cn/v6/line/${prefix}_${code}/01/${year}.js`;
-      const resp = await fetch(url, {
-        headers: { 'User-Agent': UA, Referer: 'https://q.10jqka.com.cn/' },
-        signal: AbortSignal.timeout(12000),
-      });
-      if (resp.status === 404) return [];
-      if (!resp.ok) throw new Error(`日K数据源 HTTP ${resp.status}`);
-      return parseThsKlinePayload(await resp.text());
-    })().finally(() => KLINE_YEAR_INFLIGHT.delete(cacheKey));
-    KLINE_YEAR_INFLIGHT.set(cacheKey, pending);
+    const url = `https://d.10jqka.com.cn/v6/line/${prefix}_${code}/01/all.js`;
+    pending = enqueueKlineRequest(() => requestThsAllBars(url))
+      .then((data) => {
+        KLINE_ALL_CACHE.set(cacheKey, { ...data, expires: Date.now() + KLINE_TTL_MS });
+        return data;
+      })
+      .finally(() => KLINE_ALL_INFLIGHT.delete(cacheKey));
+    KLINE_ALL_INFLIGHT.set(cacheKey, pending);
   }
-
-  const bars = await pending;
-  const yearTTL = year === Number(currentShanghaiDate().slice(0, 4)) ? 60 * 1000 : KLINE_YEAR_TTL_MS;
-  KLINE_YEAR_CACHE.set(cacheKey, { bars, expires: Date.now() + yearTTL });
-  return bars;
+  return pending;
 }
 
 async function fetchThsKlineWindow(kind, code, anchorDate) {
-  const year = Number(anchorDate.slice(0, 4));
-  const maxYear = Number(currentShanghaiDate().slice(0, 4));
-  const years = [year - 1, year, year + 1].filter((y) => y >= 1990 && y <= maxYear);
-  const chunks = await Promise.all(years.map((y) => fetchThsYearBars(kind, code, y)));
-  const byDate = new Map();
-  chunks.flat().forEach((bar) => byDate.set(bar.date, bar));
-  const bars = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
-  if (!bars.length) throw new Error('未获取到日K数据');
+  const { name, bars } = await fetchThsAllBars(kind, code);
 
   let anchorIndex = bars.findIndex((bar) => bar.date === anchorDate);
   const foundAnchor = anchorIndex >= 0;
@@ -502,6 +584,7 @@ async function fetchThsKlineWindow(kind, code, anchorDate) {
   return {
     kind,
     code,
+    name,
     anchorDate,
     anchorFound: foundAnchor,
     beforeCount: anchorIndex - start,

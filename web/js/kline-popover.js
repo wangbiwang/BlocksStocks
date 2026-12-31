@@ -6,7 +6,7 @@
     'use strict';
 
     const API_URL = '/api/kline';
-    const SHOW_DELAY = 260;
+    const SHOW_DELAY = 320;
     const HIDE_DELAY = 220;
     const CACHE_TTL = 10 * 60 * 1000;
     const cache = new Map();
@@ -269,6 +269,9 @@
             zoomStart = 0;
             zoomEnd = 100;
             updateZoomControls();
+            if (chart) chart.clear();
+            rangeEl.textContent = '日K · 加载中…';
+            sourceEl.textContent = '前120 / 后30交易日 · 同花顺';
             metaEl.textContent = '';
             metaEl.className = 'kline-meta';
             badgeEl.textContent = info.badge;
@@ -309,7 +312,10 @@
         } catch (err) {
             if (err.name === 'AbortError' || seq !== requestSeq || current?.key !== info.key) return;
             currentBarCount = 0;
+            if (chart) chart.clear();
             updateZoomControls();
+            rangeEl.textContent = '日K · 获取失败';
+            sourceEl.textContent = '前120 / 后30交易日 · 同花顺';
             metaEl.textContent = '获取失败';
             metaEl.className = 'kline-meta is-error';
             setStatus(err.message || '日K数据获取失败', 'error');
