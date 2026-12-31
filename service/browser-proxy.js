@@ -180,7 +180,7 @@ async function initBrowser() {
   if (!isReady) throw new Error('All proxies failed');
 }
 
-async function queryAPI(question, type = 'zhishu', perpage = 100, pageNum = 1) {
+async function queryAPI(question, type = 'zhishu', perpage = 100, pageNum = 1, reloadAttempt = 0) {
   if (!isReady) throw new Error('Not ready');
 
   try {
@@ -272,11 +272,15 @@ async function queryAPI(question, type = 'zhishu', perpage = 100, pageNum = 1) {
 
     return result;
   } catch (err) {
+    if (reloadAttempt >= 1) {
+      console.log('Query failed after page reload:', err.message.substring(0, 120));
+      throw err;
+    }
     console.log('Query failed, reloading page:', err.message.substring(0, 120));
     try {
       await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
       await page.waitForTimeout(5000);
-      return queryAPI(question, type, perpage, pageNum);
+      return queryAPI(question, type, perpage, pageNum, reloadAttempt + 1);
     } catch {
       throw err;
     }
