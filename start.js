@@ -4,19 +4,31 @@
  *   node start.js          # 有 cookie 直接启动，否则尝试调用登录模块
  *   node start.js --login  # 强制重新执行登录流程
  */
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
 // 自动关闭旧进程
-try {
-  const out = execSync('netstat -ano | find ":3001" | find "LISTENING"', { encoding: 'utf8', timeout: 3000 });
-  const pid = out.trim().split(/\s+/).pop();
-  if (pid) {
-    execSync(`taskkill /f /pid ${pid}`, { timeout: 3000 });
-    console.log('Closed old process on :3001');
+if (process.platform === 'win32') {
+  try {
+    const system32 = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32');
+    const netstatOut = execFileSync(path.join(system32, 'netstat.exe'), ['-ano'], { encoding: 'utf8', timeout: 3000 });
+    const pids = new Set();
+    for (const line of netstatOut.split(/\r?\n/)) {
+      if (!/LISTENING/i.test(line) || !/:3001\s/.test(line)) continue;
+      const match = line.trim().match(/\s(\d+)$/);
+      if (match && Number(match[1]) !== process.pid) pids.add(match[1]);
+    }
+    for (const pid of pids) {
+      try {
+        execFileSync(path.join(system32, 'taskkill.exe'), ['/F', '/PID', pid], { stdio: 'ignore', timeout: 3000 });
+        console.log(`已关闭占用 3001 端口的旧进程: ${pid}`);
+      } catch {}
+    }
+  } catch (err) {
+    console.log('检查旧服务进程失败:', err.message);
   }
-} catch {}
+}
 
 (async () => {
   const COOKIE_FILE = path.join(__dirname, 'data', 'iwencai-cookies.json');
