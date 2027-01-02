@@ -75,7 +75,7 @@ test('板块结构链只取通过闸门且评分前5的板块', () => {
   assert.equal(items.find((item) => item.structureRank === 6).structureStrong, false);
 });
 
-test('资金字段缺失、板块过热或早盘回落都会被闸门淘汰', () => {
+test('关键资金字段缺失或板块过热会被硬闸门淘汰', () => {
   const base = {
     M01: 110, M05: 108, M10: 107, M21: 100, M60: 90,
     prevM05: 106, prevM60: 89,
@@ -86,16 +86,63 @@ test('资金字段缺失、板块过热或早盘回落都会被闸门淘汰', ()
       ydDdeNet: 1000, flow0935: 1000, ddeNet0935: 1000, mainFlow0935: 1000,
     },
   };
-  const missingFund = { ...base, 指数简称: '缺资金', blockMetrics: { ...base.blockMetrics, mainFlow0935: null } };
+  const missingFlow = { ...base, 指数简称: '缺资金流向', blockMetrics: { ...base.blockMetrics, flow0935: null } };
   const overheat = { ...base, 指数简称: '过热', M10: 103, M01: 120, M60: 100 };
-  const fading = { ...base, 指数简称: '回落', blockMetrics: { ...base.blockMetrics, earlyDelta: -0.5 } };
-  const items = [missingFund, overheat, fading];
+  const items = [missingFlow, overheat];
   ctx.computeBlockCrossSection(items);
 
-  assert.equal(missingFund.structureConditions.fundMainOk, false);
+  assert.equal(missingFlow.structureConditions.flowOk, false);
   assert.equal(overheat.structureConditions.notOverheat, false);
-  assert.equal(fading.structureConditions.earlyFadeOk, false);
+  assert.equal('fundMainOk' in missingFlow.structureConditions, false);
+  assert.equal('fundDdeNetOk' in missingFlow.structureConditions, false);
+  assert.equal('earlyFadeOk' in missingFlow.structureConditions, false);
   assert.equal(items.some((item) => item.structureStrong), false);
+});
+
+test('B3 沿用旧 V7 flowOk：资金流向与大单净额不能同时为负，单项为负可由评分处理', () => {
+  const makeItem = (name, flow, ddeNet) => ({
+    code: name,
+    指数简称: name,
+    M01: 110, M05: 108, M10: 107, M21: 100, M60: 90,
+    prevM05: 106, prevM60: 89,
+    macdDiff: 2, macdDea: 1, macdMacd: 1, prevMacdDiff: 0.9, prevMacdDea: 0.8, prevMacdMacd: 0.9,
+    blockMetrics: {
+      ydChg: 2, ret3: 4, ret5: 6, ret10: 10,
+      earlyChg: 1.5, earlyDelta: 0.2,
+      ydDdeNet: 1000, flow0935: flow, ddeNet0935: ddeNet, mainFlow0935: 1000,
+    },
+  });
+  const mixed = makeItem('一正一负', 1000, -200);
+  ctx.computeBlockCrossSection([mixed]);
+  assert.equal(mixed.structureConditions.flowOk, true);
+
+  const bothNegative = makeItem('同时为负', -100, -200);
+  ctx.computeBlockCrossSection([bothNegative]);
+  assert.equal(bothNegative.structureConditions.flowOk, false);
+});
+
+test('早盘回落只影响早盘评分，不再作为独立硬门槛一票否决', () => {
+  const makeItem = (name, earlyChg, earlyDelta, fundValue = 1000) => ({
+    code: name,
+    指数简称: name,
+    M01: 110, M05: 108, M10: 107, M21: 100, M60: 90,
+    prevM05: 106, prevM60: 89,
+    macdDiff: 2, macdDea: 1, macdMacd: 1, prevMacdDiff: 0.9, prevMacdDea: 0.8, prevMacdMacd: 0.9,
+    blockMetrics: {
+      ydChg: 2, ret3: 4, ret5: 6, ret10: 10,
+      earlyChg, earlyDelta,
+      ydDdeNet: fundValue, flow0935: fundValue, ddeNet0935: fundValue, mainFlow0935: fundValue,
+    },
+  });
+  const fading = makeItem('回落但早盘仍强', 2.5, -0.27, 2000);
+  const others = Array.from({ length: 9 }, (_, i) => makeItem('对比' + i, 0.5, -0.8 - i * 0.01));
+  const items = [fading, ...others];
+  ctx.computeBlockCrossSection(items);
+
+  assert.equal('earlyFadeOk' in fading.structureConditions, false);
+  assert.equal(fading.structureConditions.earlyScoreOk, true);
+  assert.equal(fading.structureEligible, true);
+  assert.ok(fading.blockScores.early < 100);
 });
 
 test('B1 沿用原 V7 口径：允许 MA5 低于 MA21，只要 M01 高于各均线且均线与 MACD 改善', () => {

@@ -361,28 +361,26 @@ NOT ( M01 / M10 > 1.055 AND M01 / M60 > 1.15 )
 
 ```text
 ydDdeNet > 0
-mainFlow0935 > 0
-ddeNet0935 > 0
+NOT ( flow0935 < 0 AND ddeNet0935 < 0 )
 fundScore >= 55
 ```
 
-- `flow0935` 参与资金评分，但不是独立硬性条件；
-- 任一资金字段为 `null`（缺失）都会导致对应正值判断失败；
+- 沿用旧 V7 的 `flowOk` 口径：09:35 资金流向与大单净额不能同时为负，不再分别要求各自为正；
+- `flow0935`、`ddeNet0935`、`mainFlow0935` 均参与资金评分；`mainFlow0935` 不单独设置硬门槛；
+- `flow0935` 或 `ddeNet0935` 为 `null` 时无法验证 `flowOk`，判定失败；
 - `fundScore >= 55` 表示四个资金指标综合百分位位于可比集合中上位置。
 
 **B4 09:35 早盘确认闸门**
 
-必须同时满足：
+必须满足：
 
 ```text
 earlyScore >= 55
-earlyDelta >= -0.2
 ```
 
-- `earlyDelta` 单位为百分点，允许最多回落 0.2 个百分点；
-- 回落超过 0.2 个百分点视为早盘走弱；
-- 缺失 `earlyDelta` 时判定失败；
-- `earlyScore` 必须非空且达到 55。
+- `earlyScore` 由 09:35 涨幅与 09:33→09:35 变化的横截面百分位平均得到，必须非空且达到 55；
+- `earlyDelta` 仅作为早盘评分的组成项，不再设置单独的回落幅度硬门槛；
+- 缺失 `earlyDelta` 时只剔除该项，仍由 `earlyChg` 计算早盘分。
 
 #### 5.1.6 综合结构分
 
@@ -421,8 +419,8 @@ structureScore =
 #### 5.1.8 失败原因与边界情况
 
 - 任一闸门失败的原因保存在 `structureConditions` 中，字段包括：
-  `trendOk`、`notOverheat`、`fundYdOk`、`fundMainOk`、`fundDdeNetOk`、`fundScoreOk`、`earlyScoreOk`、`earlyFadeOk`、`relativeScoreOk`。
-- 如果 Q3 字段缺失：`mainFlow0935`、`ret5`、`ret10` 为空，B3 的资金正值判断和相对强度有效项数会触发淘汰；
+  `trendOk`、`notOverheat`、`fundYdOk`、`flowOk`、`fundScoreOk`、`earlyScoreOk`、`relativeScoreOk`。
+- 如果 Q3 字段缺失：`flow0935` 或 `ddeNet0935` 为空会导致 `flowOk` 失败；`mainFlow0935`、`ret5`、`ret10` 缺失则只影响对应评分有效项数；
 - 如果某板块没有 `blockMetrics`：结构分、分项、闸门结果均为空，不参与排名；
 - 如果某日所有板块都未通过：`strong = []`，这是有效的空命中，不放宽规则；页面给出提示并可切换“全部”查看各板块的结构分与失败情况；
 - 不翻页：只用本次单页返回集合计算相对分位。若单页集合大小小于正常范围，需要视为数据覆盖问题而非市场结论。

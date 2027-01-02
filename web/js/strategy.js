@@ -11,7 +11,6 @@ const STRATEGY_CONFIG = Object.freeze({
         maxStrongBlocks: 5,
         minFundScore: 55,
         minEarlyScore: 55,
-        maxEarlyDrop: 0.2,
         overheatMa10Ratio: 1.055,
         overheatMa60Ratio: 1.15,
         weights: Object.freeze({
@@ -260,22 +259,20 @@ function computeBlockCrossSection(items) {
         const notOverheat = item.M60 > 0 && item.M10 > 0
             && !(item.M01 / item.M10 > cfg.overheatMa10Ratio && item.M01 / item.M60 > cfg.overheatMa60Ratio)
         const fundYdOk = metrics.ydDdeNet !== null && metrics.ydDdeNet > 0
-        const fundMainOk = metrics.mainFlow0935 !== null && metrics.mainFlow0935 > 0
-        const fundDdeNetOk = metrics.ddeNet0935 !== null && metrics.ddeNet0935 > 0
+        // 沿用旧 V7 资金口径：09:35 资金流向与大单净额不能同时为负
+        const flowOk = metrics.flow0935 !== null && metrics.ddeNet0935 !== null
+            && !(metrics.flow0935 < 0 && metrics.ddeNet0935 < 0)
         const fundScoreOk = fundScore !== null && fundScore >= cfg.minFundScore
         const earlyScoreOk = earlyScore !== null && earlyScore >= cfg.minEarlyScore
-        const earlyFadeOk = metrics.earlyDelta !== null && metrics.earlyDelta >= -cfg.maxEarlyDrop
         const relativeScoreOk = relativeScore !== null
 
         const conditions = {
             trendOk,
             notOverheat,
             fundYdOk,
-            fundMainOk,
-            fundDdeNetOk,
+            flowOk,
             fundScoreOk,
             earlyScoreOk,
-            earlyFadeOk,
             relativeScoreOk,
         }
         item.blockScores = {
